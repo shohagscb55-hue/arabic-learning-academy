@@ -102,6 +102,20 @@ class TTSTests(ApiTestCase):
         self.assertTrue(v["audio"][0]["file"].startswith("/media/audio/"))
         self.assertIn("elevenlabs.io", v["audio"][0]["attribution"])
 
+    def test_command_stops_when_voice_needs_paid_plan(self):
+        body = b'{"detail":{"status":"free_users_not_allowed","message":"You need to be on the creator tier"}}'
+        err = urllib.error.HTTPError("u", 400, "bad request", {}, io.BytesIO(body))
+        with mock.patch("audio.tts.urllib.request.urlopen", side_effect=err) as op:
+            call_command("generate_audio", stdout=io.StringIO(), stderr=io.StringIO())
+        self.assertEqual(op.call_count, 1)
+
+    def test_command_stops_after_three_consecutive_failures(self):
+        Vocabulary.objects.bulk_create([Vocabulary(lesson=self.lesson, arabic=w, pronunciation_bn="x", meaning_bn="y")
+                                        for w in ["بيت", "باب", "قلم"]])
+        with mock.patch("audio.tts.urllib.request.urlopen", side_effect=TimeoutError("slow")) as op:
+            call_command("generate_audio", stdout=io.StringIO(), stderr=io.StringIO())
+        self.assertEqual(op.call_count, 3)
+
     def test_command_stops_on_auth_error(self):
         err = urllib.error.HTTPError("u", 401, "unauthorized", {}, io.BytesIO(b"no"))
         errout = io.StringIO()

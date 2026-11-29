@@ -58,17 +58,24 @@ class Command(BaseCommand):
                 self.stdout.write(f"  {item.label}: {item.text}")
             return
 
-        spent, made, failed = 0, 0, 0
+        spent, made, failed, consecutive = 0, 0, 0, 0
         for item in planned:
             try:
                 audio = synthesize_and_store(item, provider)
             except TTSError as exc:
                 failed += 1
+                consecutive += 1
                 self.stderr.write(f"  {item.label} failed: {exc}")
-                if exc.status in (401, 402, 403, 429):
-                    self.stderr.write("Stopping: authentication, quota or rate-limit problem.")
+                account_problem = exc.status in (401, 402, 403, 429) or "free_users_not_allowed" in str(exc) \
+                    or "voice_not_found" in str(exc)
+                if account_problem:
+                    self.stderr.write("Stopping: authentication, plan/voice permission, quota or rate-limit problem.")
+                    break
+                if consecutive >= 3:
+                    self.stderr.write("Stopping: 3 failures in a row.")
                     break
                 continue
+            consecutive = 0
             made += 1
             spent += audio.characters
             self.stdout.write(f"  {item.label} ✓ {audio.characters} chars → {audio.file.name}")
