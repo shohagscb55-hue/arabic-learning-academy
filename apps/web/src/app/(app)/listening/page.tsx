@@ -20,8 +20,8 @@ import { cn } from "@/lib/utils";
 type Item = { arabic: string; pron: string; meaning: string };
 type Mode = "meaning" | "dictation";
 const SOURCES = [
-  { key: "words", label: "শব্দ", path: "curriculum/vocabulary/?page_size=200" },
-  { key: "saudi", label: "সৌদি বাক্য", path: "curriculum/expressions/?page_size=200" },
+  { key: "words", label: "শব্দ", path: "vocabulary/?page_size=200" },
+  { key: "saudi", label: "সৌদি বাক্য", path: "saudi/expressions/?page_size=200" },
 ] as const;
 
 function shuffle<T>(a: T[]) {

@@ -15,14 +15,14 @@ import type { Exam, ExamAttempt } from "@/lib/types";
 
 export default function ExamsPage() {
   const router = useRouter();
-  const { data: exams, error, isLoading, mutate } = useApi<Exam[]>("assessment/exams/");
-  const { data: attempts } = useApi<Paginated<ExamAttempt>>("assessment/attempts/?page_size=20");
+  const { data: exams, error, isLoading, mutate } = useApi<Exam[]>("exams/");
+  const { data: attempts } = useApi<Paginated<ExamAttempt>>("exams/attempts/?page_size=20");
   const [busy, setBusy] = useState(false);
 
   async function weekly() {
     setBusy(true);
     try {
-      const exam = await post<Exam>("assessment/exams/weekly/");
+      const exam = await post<Exam>("exams/weekly/");
       router.push(`/exams/${exam.id}`);
     } catch (e) {
       toast.error(errorMessage(e));

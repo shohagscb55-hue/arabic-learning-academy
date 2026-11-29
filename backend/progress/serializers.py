@@ -4,6 +4,8 @@ from .models import DailyGoal, LearningNote, LearningProgress, LearningStreak
 
 
 class DailyGoalSerializer(serializers.ModelSerializer):
+    targets = serializers.DictField(child=serializers.IntegerField(), required=False)
+    minutes_done = serializers.DictField(child=serializers.FloatField(), read_only=True)
     percent = serializers.IntegerField(read_only=True)
     is_complete = serializers.BooleanField(read_only=True)
     total_target = serializers.IntegerField(read_only=True)

@@ -1,8 +1,9 @@
-from drf_spectacular.utils import extend_schema_field
+from drf_spectacular.utils import extend_schema_field, inline_serializer
 from rest_framework import serializers
 
 from audio.serializers import AudioResourceSerializer
 from core.translation import pick, requested_language
+from progress.models import LearningProgress
 from saudi_arabic.serializers import ArabicExpressionSerializer, DialogueSerializer
 from vocabulary.serializers import VocabularySerializer
 
@@ -29,6 +30,7 @@ class LessonListSerializer(LocalizedMixin, serializers.ModelSerializer):
             "estimated_minutes", "book_volume", "source_reference", "status", "is_own",
         ]
 
+    @extend_schema_field(serializers.ChoiceField(choices=LearningProgress.Status.choices))
     def get_status(self, obj) -> str:
         # Learner progress status (not the editorial status).
         return self.context.get("progress", {}).get(obj.id, "not_started")
@@ -66,18 +68,27 @@ class LessonDetailSerializer(LessonListSerializer):
     def get_available_languages(self, obj) -> list[str]:
         return sorted(t.language for t in obj.translations.all())
 
+    @extend_schema_field(inline_serializer("LessonExerciseSummary", {
+        "id": serializers.IntegerField(), "title_bn": serializers.CharField(), "kind": serializers.CharField(),
+        "question_count": serializers.IntegerField()}, many=True))
     def get_exercises(self, obj) -> list[dict]:
         return [
             {"id": e.id, "title_bn": e.title_bn, "kind": e.kind, "question_count": e.questions.count()}
             for e in obj.exercises.all()
         ]
 
+    @extend_schema_field(inline_serializer("LessonCourseInfo", {
+        "id": serializers.IntegerField(), "slug": serializers.CharField(), "title_bn": serializers.CharField(),
+        "track": serializers.CharField(), "unit_title_bn": serializers.CharField(),
+        "chapter_title_bn": serializers.CharField()}))
     def get_course(self, obj) -> dict:
         chapter = obj.chapter
         c = chapter.unit.course
         return {"id": c.id, "slug": c.slug, "title_bn": c.title_bn, "track": c.track,
                 "unit_title_bn": chapter.unit.title_bn, "chapter_title_bn": chapter.title_bn}
 
+    @extend_schema_field(inline_serializer("LessonNeighbours", {
+        "previous": serializers.IntegerField(allow_null=True), "next": serializers.IntegerField(allow_null=True)}))
     def get_neighbours(self, obj) -> dict:
         siblings = list(Lesson.objects.filter(chapter__unit__course=obj.chapter.unit.course, created_by__isnull=True,
                                               status="published")

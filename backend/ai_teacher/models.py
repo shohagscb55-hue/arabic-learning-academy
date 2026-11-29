@@ -48,7 +48,11 @@ class AIMessage(models.Model):
     conversation = models.ForeignKey(AIConversation, on_delete=models.CASCADE, related_name="messages")
     role = models.CharField(max_length=10, choices=Role.choices)
     content = models.TextField()
-    input_mode = models.CharField(max_length=10, default="text", help_text="text or speech")
+    class InputMode(models.TextChoices):
+        TEXT = "text", "Typed"
+        SPEECH = "speech", "Speech recognition transcript"
+
+    input_mode = models.CharField(max_length=10, choices=InputMode.choices, default=InputMode.TEXT)
     input_tokens = models.PositiveIntegerField(default=0)
     output_tokens = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

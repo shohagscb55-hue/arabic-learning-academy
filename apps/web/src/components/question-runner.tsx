@@ -178,7 +178,7 @@ export function PracticeRunner({ questions, onComplete }: { questions: Question[
     setBusy(true);
     setError(null);
     try {
-      const r = await post<GradeResult>(`assessment/questions/${q.id}/check/`, answer);
+      const r = await post<GradeResult>(`exercises/questions/${q.id}/check/`, answer);
       setResult(r);
       if (r.is_correct) setCorrect((c) => c + 1);
     } catch (e) {

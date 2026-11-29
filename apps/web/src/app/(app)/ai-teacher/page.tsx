@@ -32,10 +32,10 @@ function NewConversation() {
   const [scenario, setScenario] = useState("taxi");
   const [lesson, setLesson] = useState<number | "">("");
   const [busy, setBusy] = useState(false);
-  const { data: courses } = useApi<Course[]>(mode === "lesson" ? "curriculum/courses/" : null);
-  const { data: course } = useApi<Course>(mode === "lesson" && courses?.[0] ? `curriculum/courses/${courses[0].slug}/` : null);
+  const { data: courses } = useApi<Course[]>(mode === "lesson" ? "courses/" : null);
+  const { data: course } = useApi<Course>(mode === "lesson" && courses?.[0] ? `courses/${courses[0].slug}/` : null);
   const [courseSlug, setCourseSlug] = useState<string>("");
-  const { data: picked } = useApi<Course>(courseSlug ? `curriculum/courses/${courseSlug}/` : null);
+  const { data: picked } = useApi<Course>(courseSlug ? `courses/${courseSlug}/` : null);
   const lessons = (picked ?? course)?.units?.flatMap((u) => u.chapters.flatMap((c) => c.lessons)) ?? [];
 
   async function start() {

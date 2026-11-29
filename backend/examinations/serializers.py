@@ -1,5 +1,6 @@
 import random
 
+from drf_spectacular.utils import extend_schema_field, inline_serializer
 from rest_framework import serializers
 
 from .models import Exam, ExamAttempt, Exercise, Question
@@ -18,11 +19,14 @@ class QuestionPublicSerializer(serializers.ModelSerializer):
         fields = ["id", "kind", "kind_label", "prompt_bn", "arabic_text", "audio_text", "topic", "skill",
                   "difficulty", "points", "answer_mode", "options", "tokens"]
 
+    @extend_schema_field(serializers.ChoiceField(choices=["choice", "text", "tokens"]))
     def get_answer_mode(self, obj) -> str:
         if obj.is_choice:
             return "choice"
         return "tokens" if obj.kind == Question.Kind.SENTENCE_BUILD else "text"
 
+    @extend_schema_field(inline_serializer("QuestionOption", {"id": serializers.IntegerField(),
+                                                              "text": serializers.CharField()}, many=True))
     def get_options(self, obj) -> list[dict]:
         if not obj.is_choice:
             return []

@@ -28,7 +28,7 @@ export function VocabCard({ word, onSaved }: { word: Vocabulary; onSaved?: () =>
   async function save() {
     setBusy(true);
     try {
-      await post("progress/saved-words/", { vocabulary: word.id });
+      await post("vocabulary/saved/", { vocabulary: word.id });
       setSaved(true);
       toast.success("শব্দটি রিভিশনের তালিকায় যোগ হয়েছে।");
       onSaved?.();

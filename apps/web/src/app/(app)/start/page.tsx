@@ -35,7 +35,7 @@ const DAILY = [
 ];
 
 export default function StartPage() {
-  const { data, error, isLoading, mutate } = useApi<Course[]>("curriculum/courses/");
+  const { data, error, isLoading, mutate } = useApi<Course[]>("courses/");
   if (isLoading) return <LoadingState rows={4} />;
   if (error || !data) return <ErrorState error={error} onRetry={() => mutate()} />;
 

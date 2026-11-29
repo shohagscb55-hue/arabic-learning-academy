@@ -33,7 +33,7 @@ function AddReferenceDialog({ chapter, book, open, onOpenChange, onCreated }: {
     const f = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
     setBusy(true);
     try {
-      await post("curriculum/lessons/", {
+      await post("lessons/", {
         chapter: chapter.id,
         title_bn: f.title_bn,
         source_reference: f.source_reference,
@@ -111,8 +111,8 @@ function LessonList({ lessons, emptyText }: { lessons: LessonSummary[]; emptyTex
 }
 
 export function CourseView({ slug, titleAr, intro, children }: { slug: string; titleAr?: string; intro?: React.ReactNode; children?: React.ReactNode }) {
-  const { data: course, error, isLoading, mutate } = useApi<Course>(`curriculum/courses/${slug}/`);
-  const { data: books } = useApi<Book[]>(course?.book ? "curriculum/books/" : null);
+  const { data: course, error, isLoading, mutate } = useApi<Course>(`courses/${slug}/`);
+  const { data: books } = useApi<Book[]>(course?.book ? "books/" : null);
   const courseBook = books?.find((b) => b.id === course?.book);
   const [addTo, setAddTo] = useState<Chapter | null>(null);
 

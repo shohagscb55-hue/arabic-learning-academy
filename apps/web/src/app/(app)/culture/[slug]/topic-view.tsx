@@ -11,7 +11,7 @@ import { useApi } from "@/lib/api";
 import type { CulturalTopic } from "@/lib/types";
 
 export function CultureTopicView({ slug }: { slug: string }) {
-  const { data: t, error, isLoading, mutate } = useApi<CulturalTopic>(`curriculum/culture/${slug}/`);
+  const { data: t, error, isLoading, mutate } = useApi<CulturalTopic>(`culture/topics/${slug}/`);
   if (isLoading) return <LoadingState rows={3} />;
   if (error || !t) return <ErrorState error={error} onRetry={() => mutate()} />;
   return (

@@ -34,7 +34,7 @@ function Timer({ minutes, startedAt }: { minutes: number; startedAt: number }) {
 }
 
 export function ExamView({ id }: { id: string }) {
-  const { data: exam, error, isLoading, mutate } = useApi<Exam>(`assessment/exams/${id}/`);
+  const { data: exam, error, isLoading, mutate } = useApi<Exam>(`exams/${id}/`);
   const [attempt, setAttempt] = useState<ExamAttempt | null>(null);
   const [startedAt, setStartedAt] = useState(0);
   const [result, setResult] = useState<ExamResult | null>(null);
@@ -45,7 +45,7 @@ export function ExamView({ id }: { id: string }) {
 
   async function start() {
     try {
-      setAttempt(await post<ExamAttempt>(`assessment/exams/${exam!.id}/start/`));
+      setAttempt(await post<ExamAttempt>(`exams/${exam!.id}/start/`));
       setStartedAt(Date.now());
     } catch (e) {
       toast.error(errorMessage(e));
@@ -57,7 +57,7 @@ export function ExamView({ id }: { id: string }) {
     setSubmitting(true);
     try {
       const payload = { answers: Object.entries(answers).map(([q, v]) => ({ question: Number(q), ...v })) };
-      setResult(await post<ExamResult>(`assessment/attempts/${attempt.id}/submit/`, payload));
+      setResult(await post<ExamResult>(`exams/attempts/${attempt.id}/submit/`, payload));
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       toast.error(errorMessage(e));

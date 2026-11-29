@@ -23,7 +23,7 @@ function Browse() {
   const params = new URLSearchParams({ page: String(page), page_size: "30" });
   if (q.trim()) params.set("search", q.trim());
   if (level) params.set("level", level);
-  const { data, error, isLoading, mutate } = useApi<Paginated<Vocabulary>>(`curriculum/vocabulary/?${params}`);
+  const { data, error, isLoading, mutate } = useApi<Paginated<Vocabulary>>(`vocabulary/?${params}`);
   const words = data?.results.filter((w) => w.part_of_speech !== "letter") ?? [];
 
   return (
@@ -55,7 +55,7 @@ function Browse() {
 }
 
 function Saved() {
-  const { data, error, isLoading, mutate } = useApi<Paginated<SavedWord>>("progress/saved-words/?page_size=200");
+  const { data, error, isLoading, mutate } = useApi<Paginated<SavedWord>>("vocabulary/saved/?page_size=200");
   if (isLoading) return <LoadingState />;
   if (error) return <ErrorState error={error} onRetry={() => mutate()} />;
   if (!data?.results.length) return <EmptyState title="এখনো কোনো শব্দ সংরক্ষণ করেননি।">শব্দের পাশে 🔖 চাপলে এখানে আসবে।</EmptyState>;
@@ -71,7 +71,7 @@ function Saved() {
             </p>
           </div>
           <ArabicText size="md">{s.vocabulary_detail.arabic}</ArabicText>
-          <Button variant="ghost" size="icon-sm" aria-label="মুছুন" onClick={async () => { await del(`progress/saved-words/${s.id}/`); void mutate(); }}>
+          <Button variant="ghost" size="icon-sm" aria-label="মুছুন" onClick={async () => { await del(`vocabulary/saved/${s.id}/`); void mutate(); }}>
             <Trash2 />
           </Button>
         </div>
@@ -81,7 +81,7 @@ function Saved() {
 }
 
 function Review() {
-  const { data, error, isLoading, mutate } = useApi<SavedWord[]>("progress/saved-words/due/");
+  const { data, error, isLoading, mutate } = useApi<SavedWord[]>("vocabulary/saved/due/");
   const [i, setI] = useState(0);
   const [shown, setShown] = useState(false);
   const [stats, setStats] = useState({ right: 0, wrong: 0 });
@@ -99,7 +99,7 @@ function Review() {
   const w = cards[i].vocabulary_detail;
 
   async function answer(correct: boolean) {
-    await post(`progress/saved-words/${cards[i].id}/review/`, { correct });
+    await post(`vocabulary/saved/${cards[i].id}/review/`, { correct });
     setStats((s) => (correct ? { ...s, right: s.right + 1 } : { ...s, wrong: s.wrong + 1 }));
     setShown(false);
     setI((x) => x + 1);

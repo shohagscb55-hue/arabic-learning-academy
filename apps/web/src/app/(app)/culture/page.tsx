@@ -32,7 +32,7 @@ function TopicGrid({ topics }: { topics: CulturalTopic[] }) {
 }
 
 export default function CulturePage() {
-  const { data, error, isLoading, mutate } = useApi<CulturalTopic[]>("curriculum/culture/");
+  const { data, error, isLoading, mutate } = useApi<CulturalTopic[]>("culture/topics/");
   if (isLoading) return <LoadingState rows={4} />;
   if (error || !data) return <ErrorState error={error} onRetry={() => mutate()} />;
   const customs = data.filter((t) => t.kind === "custom");

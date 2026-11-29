@@ -25,7 +25,7 @@ const TRACK_HREF: Record<string, string> = {
 
 export function LessonView({ id }: { id: string }) {
   const router = useRouter();
-  const { data: lesson, error, isLoading, mutate } = useApi<LessonDetail>(`curriculum/lessons/${id}/`);
+  const { data: lesson, error, isLoading, mutate } = useApi<LessonDetail>(`lessons/${id}/`);
   const marked = useRef(false);
   const [busy, setBusy] = useState(false);
 

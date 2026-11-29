@@ -33,7 +33,7 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
     e.preventDefault();
     setBusy(true);
     try {
-      await patch("auth/profile/", p);
+      await patch("profiles/me/", p);
       toast.success("সেটিংস সংরক্ষিত হয়েছে।");
       onSaved();
     } catch (err) {
@@ -117,7 +117,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     const form = e.currentTarget;
     setBusy(true);
     try {
-      await post("auth/change-password/", Object.fromEntries(new FormData(form).entries()));
+      await post("auth/password/change/", Object.fromEntries(new FormData(form).entries()));
       toast.success("পাসওয়ার্ড পরিবর্তন হয়েছে।");
       form.reset();
     } catch (err) {

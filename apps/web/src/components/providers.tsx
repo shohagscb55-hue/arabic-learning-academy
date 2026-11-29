@@ -23,7 +23,7 @@ type UserCtx = { user: User | undefined; isLoading: boolean; mutate: () => void 
 const Ctx = createContext<UserCtx>({ user: undefined, isLoading: true, mutate: () => undefined });
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  const { data, isLoading, mutate } = useApi<User>("auth/me/");
+  const { data, isLoading, mutate } = useApi<User>("users/me/");
   return <Ctx.Provider value={{ user: data, isLoading, mutate: () => void mutate() }}>{children}</Ctx.Provider>;
 }
 

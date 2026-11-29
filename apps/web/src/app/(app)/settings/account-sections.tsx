@@ -34,7 +34,7 @@ export function AccountCard() {
     fd.set("photo", file);
     setBusy(true);
     try {
-      await api("auth/profile/photo/", { method: "POST", body: fd });
+      await api("profiles/me/photo/", { method: "POST", body: fd });
       toast.success("ছবি আপডেট হয়েছে।");
       mutate();
     } catch (e) {
@@ -50,7 +50,7 @@ export function AccountCard() {
     const body: Record<string, string | null> = { display_name: f.display_name, email: f.email || null };
     if (phone.trim()) body.phone = toInternational(countryCode, phone);
     try {
-      await patch("auth/me/", body);
+      await patch("users/me/", body);
       toast.success("তথ্য সংরক্ষিত হয়েছে। নতুন ইমেইল/মোবাইল হলে আবার যাচাই করতে হবে।");
       setPhone("");
       mutate();
@@ -79,7 +79,7 @@ export function AccountCard() {
               {busy ? <Loader2 className="animate-spin" /> : <ImageUp />} ছবি বদলান
             </Button>
             {photo && (
-              <Button variant="ghost" size="sm" onClick={async () => { await del("auth/profile/photo/"); mutate(); }}>
+              <Button variant="ghost" size="sm" onClick={async () => { await del("profiles/me/photo/"); mutate(); }}>
                 <Trash2 /> সরান
               </Button>
             )}
@@ -128,7 +128,7 @@ export function PrivacyCard() {
   async function exportData() {
     setBusy(true);
     try {
-      const res = await fetch(backendFileUrl("auth/me/export/"));
+      const res = await fetch(backendFileUrl("users/me/export/"));
       if (!res.ok) throw new Error();
       const url = URL.createObjectURL(await res.blob());
       const a = Object.assign(document.createElement("a"), { href: url, download: `arabic-academy-data-${user!.id}.json` });
@@ -146,7 +146,7 @@ export function PrivacyCard() {
     const f = Object.fromEntries(new FormData(e.currentTarget).entries());
     setBusy(true);
     try {
-      const r = await post<{ message_bn: string }>("auth/me/delete/", f);
+      const r = await post<{ message_bn: string }>("users/me/delete/", f);
       toast.success(r.message_bn);
       await fetch("/api/auth/logout", { method: "POST" });
       router.replace("/login");

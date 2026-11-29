@@ -25,7 +25,7 @@ function Phrasebook() {
   if (q.trim()) params.set("search", q.trim());
   else params.set("situation", situation);
   if (register) params.set("register", register);
-  const { data, error, isLoading, mutate } = useApi<Paginated<Expression>>(`curriculum/expressions/?${params}`);
+  const { data, error, isLoading, mutate } = useApi<Paginated<Expression>>(`saudi/expressions/?${params}`);
 
   return (
     <div className="space-y-4">

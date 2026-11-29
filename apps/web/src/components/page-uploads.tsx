@@ -13,7 +13,7 @@ type Upload = { id: number; lesson: number; file_url: string; page_number: numbe
 
 /** Private uploads of the learner's own (legally obtained) textbook pages. */
 export function PageUploads({ lesson }: { lesson: number }) {
-  const { data, mutate } = useApi<Paginated<Upload>>(`curriculum/page-uploads/?lesson=${lesson}`);
+  const { data, mutate } = useApi<Paginated<Upload>>(`books/page-uploads/?lesson=${lesson}`);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -24,7 +24,7 @@ export function PageUploads({ lesson }: { lesson: number }) {
     fd.set("ownership_confirmed", fd.get("ownership_confirmed") ? "true" : "false");
     setBusy(true);
     try {
-      await api("curriculum/page-uploads/", { method: "POST", body: fd });
+      await api("books/page-uploads/", { method: "POST", body: fd });
       toast.success("পাতা আপলোড হয়েছে।");
       form.reset();
       void mutate();
@@ -58,7 +58,7 @@ export function PageUploads({ lesson }: { lesson: number }) {
               <a href={backendFileUrl(u.file_url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-emerald underline">
                 <FileImage className="size-4" /> পৃষ্ঠা {u.page_number ?? "—"}
               </a>
-              <Button variant="ghost" size="icon-sm" aria-label="মুছুন" onClick={async () => { await del(`curriculum/page-uploads/${u.id}/`); void mutate(); }}>
+              <Button variant="ghost" size="icon-sm" aria-label="মুছুন" onClick={async () => { await del(`books/page-uploads/${u.id}/`); void mutate(); }}>
                 <Trash2 />
               </Button>
             </div>

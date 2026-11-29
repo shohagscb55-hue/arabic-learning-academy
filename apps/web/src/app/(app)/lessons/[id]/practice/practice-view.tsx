@@ -13,9 +13,9 @@ import { cn } from "@/lib/utils";
 type FinishResult = { correct: number; total: number; percent: number; passed: boolean; message_bn: string };
 
 export function PracticeView({ id }: { id: string }) {
-  const { data: lesson, error: lErr } = useApi<LessonDetail>(`curriculum/lessons/${id}/`);
+  const { data: lesson, error: lErr } = useApi<LessonDetail>(`lessons/${id}/`);
   const exId = lesson?.exercises.find((e) => e.question_count > 0)?.id;
-  const { data: exercise, error, isLoading, mutate } = useApi<Exercise>(exId ? `assessment/exercises/${exId}/` : null);
+  const { data: exercise, error, isLoading, mutate } = useApi<Exercise>(exId ? `exercises/${exId}/` : null);
   const [finish, setFinish] = useState<FinishResult | null>(null);
 
   if (lErr) return <ErrorState error={lErr} />;
@@ -28,7 +28,7 @@ export function PracticeView({ id }: { id: string }) {
       <PageHeader title={exercise.title_bn} description={exercise.instructions_bn} />
       <PracticeRunner
         questions={exercise.questions}
-        onComplete={async () => setFinish(await post<FinishResult>(`assessment/exercises/${exercise.id}/finish/`))}
+        onComplete={async () => setFinish(await post<FinishResult>(`exercises/${exercise.id}/finish/`))}
       />
       {finish && (
         <div className={cn("rounded-xl border-2 p-4", finish.passed ? "border-emerald bg-accent" : "border-amber-400 bg-amber-50 dark:bg-amber-950/30")}>

@@ -21,6 +21,8 @@ explanation language everywhere; Arabic is always rendered RTL in its own block.
 - Install locally: [docs/INSTALL.md](docs/INSTALL.md)
 - Deploy to a VPS / CloudPanel: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 - Architecture and database: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- API v1 (conventions, errors, groups): [docs/API.md](docs/API.md) — OpenAPI: [docs/api/openapi.yaml](docs/api/openapi.yaml)
+- Production plan and milestones: [docs/PRODUCTION_ARCHITECTURE.md](docs/PRODUCTION_ARCHITECTURE.md)
 
 ## Copyright
 

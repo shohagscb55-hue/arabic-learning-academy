@@ -66,7 +66,7 @@ function Recorder({ target }: { target: string }) {
 export default function SpeakingPage() {
   const [situation, setSituation] = useState("greetings");
   const [i, setI] = useState(0);
-  const { data, error, isLoading, mutate } = useApi<Paginated<Expression>>(`curriculum/expressions/?situation=${situation}&page_size=100`);
+  const { data, error, isLoading, mutate } = useApi<Paginated<Expression>>(`saudi/expressions/?situation=${situation}&page_size=100`);
   const items = data?.results ?? [];
   const e = items[i % Math.max(items.length, 1)];
 

@@ -27,12 +27,10 @@ export function toInternational(countryCode: string, local: string) {
   return digits ? `${countryCode}${digits}` : "";
 }
 
-function firstError(data: Record<string, unknown>): string {
-  for (const [k, v] of Object.entries(data)) {
-    if (k === "message_bn" || k === "detail") continue;
-    if (Array.isArray(v) && v.length) return String(v[0]);
-  }
-  return (data.message_bn as string) || "একটি সমস্যা হয়েছে।";
+function firstError(data: { error?: { message_bn?: string; fields?: Record<string, string[]> } }): string {
+  const fields = data.error?.fields ?? {};
+  const first = Object.values(fields)[0];
+  return (Array.isArray(first) && first[0]) || data.error?.message_bn || "একটি সমস্যা হয়েছে।";
 }
 
 export function PhoneInput({ id, countryCode, setCountryCode, value, setValue }: {

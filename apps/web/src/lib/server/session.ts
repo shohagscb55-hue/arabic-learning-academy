@@ -6,6 +6,11 @@ import type { NextResponse } from "next/server";
 /** Django API base URL — server-side only, never sent to the browser. */
 export const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
+/** Same shape as the Django API errors: {error: {code, message, message_bn}}. */
+export function errorJson(code: string, status: number, message_bn: string) {
+  return Response.json({ error: { code, message: code, message_bn } }, { status });
+}
+
 export const ACCESS_COOKIE = "ala_access";
 export const REFRESH_COOKIE = "ala_refresh";
 const ACCESS_MAX_AGE = Number(process.env.JWT_ACCESS_MINUTES || 30) * 60;
@@ -45,7 +50,7 @@ export function refreshTokens(refresh: string): Promise<Tokens | null> {
   if (cached) return cached.promise;
   const promise = (async () => {
     try {
-      const r = await fetch(`${BACKEND_URL}/api/auth/refresh/`, {
+      const r = await fetch(`${BACKEND_URL}/api/v1/auth/refresh/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refresh }),

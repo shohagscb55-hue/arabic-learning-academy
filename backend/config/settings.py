@@ -199,6 +199,10 @@ SPECTACULAR_SETTINGS = {
     "SCHEMA_PATH_PREFIX": r"/api/v1",
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_INCLUDE_SCHEMA": False,
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "core.schema.responses_always_have_all_fields",
+    ],
     # Schema and Swagger UI are public in development, staff-only in production.
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"] if DEBUG else ["rest_framework.permissions.IsAdminUser"],
     "ENUM_NAME_OVERRIDES": {
@@ -210,6 +214,7 @@ SPECTACULAR_SETTINGS = {
         "ExamKindEnum": "examinations.models.Exam.Kind",
         "CulturalTopicKindEnum": "culture.models.CulturalTopic.Kind",
         "VocabularyGenderEnum": "vocabulary.models.Vocabulary.Gender",
+        "LessonProgressStatusEnum": "progress.models.LearningProgress.Status",
     },
 }
 

@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { BACKEND_URL, clearTokenCookies, readTokens, refreshTokens, setTokenCookies, type Tokens } from "@/lib/server/session";
+import { BACKEND_URL, clearTokenCookies, errorJson, readTokens, refreshTokens, setTokenCookies, type Tokens } from "@/lib/server/session";
 
 /**
  * Same-origin proxy to the Django API. The browser never sees JWTs: they live in httpOnly
  * cookies and are attached here. On 401 the access token is refreshed once and the call retried.
  */
-const PASS_REQ_HEADERS = ["content-type", "accept"];
-const PASS_RES_HEADERS = ["content-type", "content-disposition", "retry-after"];
+const PASS_REQ_HEADERS = ["content-type", "accept", "accept-language", "if-none-match"];
+const PASS_RES_HEADERS = ["content-type", "content-disposition", "retry-after", "etag"];
 
 async function forward(req: NextRequest, path: string[], access: string | undefined, body: ArrayBuffer | undefined) {
-  const url = `${BACKEND_URL}/api/${path.map(encodeURIComponent).join("/")}/${req.nextUrl.search}`;
+  const url = `${BACKEND_URL}/api/v1/${path.map(encodeURIComponent).join("/")}/${req.nextUrl.search}`;
   const headers = new Headers();
   for (const h of PASS_REQ_HEADERS) {
     const v = req.headers.get(h);
@@ -25,7 +25,7 @@ async function forward(req: NextRequest, path: string[], access: string | undefi
 async function handle(req: NextRequest, ctx: RouteContext<"/api/backend/[...path]">) {
   const { path } = await ctx.params;
   if (!path?.length || path.some((p) => p === ".." || p === "." || p.includes("\\"))) {
-    return NextResponse.json({ detail: "Bad path" }, { status: 400 });
+    return errorJson("bad_path", 400, "ভুল ঠিকানা।");
   }
   const body = ["GET", "HEAD"].includes(req.method) ? undefined : await req.arrayBuffer();
   let { access } = await readTokens();
@@ -44,13 +44,12 @@ async function handle(req: NextRequest, ctx: RouteContext<"/api/backend/[...path
       if (renewed) upstream = await forward(req, path, renewed.access, body);
     }
   } catch {
-    return NextResponse.json(
-      { detail: "Backend unreachable", message_bn: "সার্ভারের সাথে যোগাযোগ করা যাচ্ছে না। একটু পরে চেষ্টা করুন।" },
-      { status: 502 },
-    );
+    return errorJson("backend_unreachable", 502, "সার্ভারের সাথে যোগাযোগ করা যাচ্ছে না। একটু পরে চেষ্টা করুন।");
   }
 
-  const res = new NextResponse(upstream.status === 204 ? null : await upstream.arrayBuffer(), { status: upstream.status });
+  // 204 / 304 must not carry a body.
+  const noBody = upstream.status === 204 || upstream.status === 304;
+  const res = new NextResponse(noBody ? null : await upstream.arrayBuffer(), { status: upstream.status });
   for (const h of PASS_RES_HEADERS) {
     const v = upstream.headers.get(h);
     if (v) res.headers.set(h, v);

@@ -4871,8 +4871,12 @@ components:
       required:
       - created_at
       - id
+      - lesson
       - lesson_title_bn
+      - mode
       - mode_label
+      - scenario
+      - title
       - updated_at
     AIConversationDetail:
       type: object
@@ -4914,9 +4918,13 @@ components:
       required:
       - created_at
       - id
+      - lesson
       - lesson_title_bn
       - messages
+      - mode
       - mode_label
+      - scenario
+      - title
       - updated_at
     AIConversationRequest:
       type: object
@@ -4944,9 +4952,7 @@ components:
         content:
           type: string
         input_mode:
-          type: string
-          description: text or speech
-          maxLength: 10
+          $ref: '#/components/schemas/AIMessageInputModeEnum'
         created_at:
           type: string
           format: date-time
@@ -4955,7 +4961,16 @@ components:
       - content
       - created_at
       - id
+      - input_mode
       - role
+    AIMessageInputModeEnum:
+      enum:
+      - text
+      - speech
+      type: string
+      description: |-
+        * `text` - Typed
+        * `speech` - Speech recognition transcript
     AIMessageRoleEnum:
       enum:
       - user
@@ -5082,6 +5097,16 @@ components:
       - phone_verified_at
       - roles
       - username
+    AnswerModeEnum:
+      enum:
+      - choice
+      - text
+      - tokens
+      type: string
+      description: |-
+        * `choice` - choice
+        * `text` - text
+        * `tokens` - tokens
     ArabicExpression:
       type: object
       properties:
@@ -5164,14 +5189,26 @@ components:
       required:
       - arabic
       - audio
+      - example_arabic
+      - example_bn
+      - example_pronunciation_bn
+      - fusha_equivalent
       - id
+      - lesson
+      - level
       - meaning_bn
+      - meaning_en
+      - order
       - pronunciation_bn
+      - region
       - region_label
+      - register
       - register_label
+      - saudi_equivalent
       - situation
       - situation_label
       - translations
+      - usage_note_bn
     ArabicExpressionRequest:
       type: object
       properties:
@@ -5284,9 +5321,16 @@ components:
           description: Who recorded/generated it and under which licence.
           maxLength: 300
       required:
+      - attribution
+      - commercial_use_allowed
+      - dialect
       - file
       - id
       - license_note
+      - provider
+      - purpose
+      - source
+      - speaker
     AudioResourceRequest:
       type: object
       properties:
@@ -5363,8 +5407,12 @@ components:
             $ref: '#/components/schemas/BookVolume'
           readOnly: true
       required:
+      - authors
+      - copyright_note_bn
+      - description_bn
       - editions
       - id
+      - publisher
       - series
       - slug
       - title_ar
@@ -5411,9 +5459,14 @@ components:
       required:
       - book
       - id
+      - isbn
+      - language
       - name
+      - notes
+      - publisher
       - toc_verified
       - toc_verified_at
+      - year
     BookEditionRequest:
       type: object
       properties:
@@ -5523,9 +5576,13 @@ components:
           default: 0
       required:
       - book
+      - edition
+      - edition_label
       - id
       - lesson_count
+      - level
       - number
+      - part
       - title_bn
       - title_en
     BookVolumeRequest:
@@ -5631,10 +5688,17 @@ components:
             $ref: '#/components/schemas/LessonList'
           readOnly: true
       required:
+      - book_volume
+      - description_bn
       - id
       - lessons
+      - order
       - slug
+      - source_page_range
+      - textbook_verified
+      - title_ar
       - title_bn
+      - title_en
       - unit
     ChapterRequest:
       type: object
@@ -5765,13 +5829,20 @@ components:
             $ref: '#/components/schemas/Unit'
           readOnly: true
       required:
+      - book
       - completed_count
       - description
+      - description_bn
       - id
+      - is_free
       - lesson_count
+      - level
+      - order
       - slug
       - title
+      - title_ar
       - title_bn
+      - title_en
       - track
       - units
     CourseList:
@@ -5827,13 +5898,20 @@ components:
           readOnly: true
           default: 0
       required:
+      - book
       - completed_count
       - description
+      - description_bn
       - id
+      - is_free
       - lesson_count
+      - level
+      - order
       - slug
       - title
+      - title_ar
       - title_bn
+      - title_en
       - track
     CourseListRequest:
       type: object
@@ -5942,9 +6020,16 @@ components:
       - id
       - is_verified
       - key_phrases
+      - kind
       - kind_label
+      - order
       - slug
+      - source_checked_on
+      - source_name
+      - source_url
+      - title_ar
       - title_bn
+      - title_en
     CulturalTopicCategoryEnum:
       enum:
       - greetings
@@ -6036,8 +6121,15 @@ components:
           type: string
           format: date
           readOnly: true
-        targets: {}
+        targets:
+          type: object
+          additionalProperties:
+            type: integer
         minutes_done:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
           readOnly: true
         words_learned:
           type: integer
@@ -6072,13 +6164,17 @@ components:
       - percent
       - questions_answered
       - questions_correct
+      - targets
       - total_done
       - total_target
       - words_learned
     DailyGoalRequest:
       type: object
       properties:
-        targets: {}
+        targets:
+          type: object
+          additionalProperties:
+            type: integer
     DeleteAccountRequest:
       type: object
       properties:
@@ -6135,9 +6231,16 @@ components:
           readOnly: true
       required:
       - id
+      - lesson
+      - level
       - lines
+      - order
+      - region
       - region_label
+      - register
+      - situation
       - slug
+      - title_ar
       - title_bn
     DialogueLine:
       type: object
@@ -6169,6 +6272,9 @@ components:
       - arabic
       - id
       - meaning_bn
+      - meaning_en
+      - order
+      - pronunciation_bn
       - speaker_bn
     DialogueLineRequest:
       type: object
@@ -6331,8 +6437,11 @@ components:
       - exam
       - exam_title_bn
       - id
+      - max_score
       - passed
       - percent
+      - score
+      - submitted_at
     ExamDetail:
       type: object
       properties:
@@ -6382,11 +6491,16 @@ components:
       required:
       - best_percent
       - created_at
+      - description_bn
       - id
+      - kind
       - kind_label
+      - pass_percent
       - question_count
       - questions
+      - time_limit_minutes
       - title_bn
+      - week_start
     ExamKindEnum:
       enum:
       - lesson
@@ -6443,10 +6557,15 @@ components:
       required:
       - best_percent
       - created_at
+      - description_bn
       - id
+      - kind
       - kind_label
+      - pass_percent
       - question_count
+      - time_limit_minutes
       - title_bn
+      - week_start
     ExamListRequest:
       type: object
       properties:
@@ -6505,6 +6624,10 @@ components:
           readOnly: true
       required:
       - id
+      - instructions_bn
+      - kind
+      - lesson
+      - order
       - question_count
       - questions
       - title_bn
@@ -6564,8 +6687,12 @@ components:
         usage_note:
           type: string
       required:
+      - example
+      - example_pronunciation
       - language
       - meaning
+      - pronunciation
+      - usage_note
     ExpressionTranslationRequest:
       type: object
       properties:
@@ -6644,14 +6771,6 @@ components:
       - feedback_bn
       - is_correct
       - near_miss
-    InputModeEnum:
-      enum:
-      - text
-      - speech
-      type: string
-      description: |-
-        * `text` - text
-        * `speech` - speech
     InterfaceLanguageEnum:
       enum:
       - bn
@@ -6699,9 +6818,12 @@ components:
       - body
       - created_at
       - id
+      - lesson
       - lesson_title_bn
+      - pinned
       - title
       - updated_at
+      - video
       - video_title
     LearningNoteRequest:
       type: object
@@ -6739,7 +6861,7 @@ components:
           type: string
           readOnly: true
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/LessonProgressStatusEnum'
         best_score_percent:
           type: integer
           maximum: 9223372036854775807
@@ -6763,10 +6885,15 @@ components:
           format: date-time
           readOnly: true
       required:
+      - attempts
+      - best_score_percent
+      - completed_at
       - course_slug
       - id
+      - last_reviewed_at
       - lesson
       - lesson_title_bn
+      - status
       - updated_at
     LearningProgressRequest:
       type: object
@@ -6774,7 +6901,7 @@ components:
         lesson:
           type: integer
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/LessonProgressStatusEnum'
         best_score_percent:
           type: integer
           maximum: 9223372036854775807
@@ -6795,6 +6922,28 @@ components:
           nullable: true
       required:
       - lesson
+    LessonCourseInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title_bn:
+          type: string
+        track:
+          type: string
+        unit_title_bn:
+          type: string
+        chapter_title_bn:
+          type: string
+      required:
+      - chapter_title_bn
+      - id
+      - slug
+      - title_bn
+      - track
+      - unit_title_bn
     LessonDetail:
       type: object
       description: Adds the translation for the requested language (falls back to
@@ -6846,7 +6995,8 @@ components:
             p. 12'.
           maxLength: 200
         status:
-          type: string
+          allOf:
+          - $ref: '#/components/schemas/LessonProgressStatusEnum'
           readOnly: true
         is_own:
           type: boolean
@@ -6887,35 +7037,59 @@ components:
         exercises:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/LessonExerciseSummary'
           readOnly: true
         course:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/LessonCourseInfo'
           readOnly: true
         neighbours:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/LessonNeighbours'
           readOnly: true
       required:
       - audio
       - available_languages
+      - book_volume
       - chapter
       - course
       - dialogues
+      - estimated_minutes
       - exercises
       - explanation
       - explanation_bn
+      - explanation_en
       - expressions
       - id
       - is_own
       - neighbours
+      - order
+      - skill
       - slug
+      - source_reference
       - status
       - title
+      - title_ar
       - title_bn
+      - title_en
+      - topic
       - vocabulary
+    LessonExerciseSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title_bn:
+          type: string
+        kind:
+          type: string
+        question_count:
+          type: integer
+      required:
+      - id
+      - kind
+      - question_count
+      - title_bn
     LessonList:
       type: object
       description: Adds the translation for the requested language (falls back to
@@ -6967,19 +7141,40 @@ components:
             p. 12'.
           maxLength: 200
         status:
-          type: string
+          allOf:
+          - $ref: '#/components/schemas/LessonProgressStatusEnum'
           readOnly: true
         is_own:
           type: boolean
           readOnly: true
       required:
+      - book_volume
       - chapter
+      - estimated_minutes
       - id
       - is_own
+      - order
+      - skill
       - slug
+      - source_reference
       - status
       - title
+      - title_ar
       - title_bn
+      - title_en
+      - topic
+    LessonNeighbours:
+      type: object
+      properties:
+        previous:
+          type: integer
+          nullable: true
+        next:
+          type: integer
+          nullable: true
+      required:
+      - next
+      - previous
     LessonPageUpload:
       type: object
       properties:
@@ -7010,6 +7205,9 @@ components:
       - file_url
       - id
       - lesson
+      - note_bn
+      - ownership_confirmed
+      - page_number
     LessonPageUploadRequest:
       type: object
       properties:
@@ -7033,6 +7231,16 @@ components:
       required:
       - image
       - lesson
+    LessonProgressStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - completed
+      type: string
+      description: |-
+        * `not_started` - Not started
+        * `in_progress` - In progress
+        * `completed` - Completed
     LessonWrite:
       type: object
       description: Learners use this to add their own textbook lesson references (private
@@ -7080,10 +7288,18 @@ components:
             p. 12'.
           maxLength: 200
       required:
+      - book_volume
       - chapter
+      - estimated_minutes
       - explanation_bn
       - id
+      - order
+      - skill
+      - source_reference
+      - title_ar
       - title_bn
+      - title_en
+      - topic
     LessonWriteRequest:
       type: object
       description: Learners use this to add their own textbook lesson references (private
@@ -7208,6 +7424,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7231,6 +7449,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7254,6 +7474,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7277,6 +7499,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7300,6 +7524,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7323,6 +7549,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7346,6 +7574,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7369,6 +7599,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7392,6 +7624,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7415,6 +7649,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7438,6 +7674,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7461,6 +7699,8 @@ components:
       type: object
       required:
       - count
+      - next
+      - previous
       - results
       properties:
         count:
@@ -7791,7 +8031,10 @@ components:
     PatchedDailyGoalRequest:
       type: object
       properties:
-        targets: {}
+        targets:
+          type: object
+          additionalProperties:
+            type: integer
     PatchedDialogueRequest:
       type: object
       properties:
@@ -8138,6 +8381,16 @@ components:
         * `listening` - Listening comprehension
         * `conversation` - Conversation reply
         * `vocab` - Vocabulary
+    QuestionOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+      required:
+      - id
+      - text
     QuestionPublic:
       type: object
       description: What the learner sees. Never includes which option is correct or
@@ -8177,13 +8430,13 @@ components:
           minimum: 0
           format: int64
         answer_mode:
-          type: string
+          allOf:
+          - $ref: '#/components/schemas/AnswerModeEnum'
           readOnly: true
         options:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/QuestionOption'
           readOnly: true
         tokens:
           type: array
@@ -8192,12 +8445,18 @@ components:
           readOnly: true
       required:
       - answer_mode
+      - arabic_text
+      - audio_text
+      - difficulty
       - id
       - kind
       - kind_label
       - options
+      - points
       - prompt_bn
+      - skill
       - tokens
+      - topic
     QuestionPublicRequest:
       type: object
       description: What the learner sees. Never includes which option is correct or
@@ -8376,6 +8635,7 @@ components:
       - id
       - is_mastered
       - last_reviewed_at
+      - personal_note_bn
       - vocabulary
       - vocabulary_detail
       - wrong_count
@@ -8412,6 +8672,14 @@ components:
         * `doctor` - Clinic / doctor
         * `directions` - Asking directions
         * `neighbour` - Meeting a neighbour
+    SendMessageInputModeEnum:
+      enum:
+      - text
+      - speech
+      type: string
+      description: |-
+        * `text` - text
+        * `speech` - speech
     SendMessageRequest:
       type: object
       properties:
@@ -8421,7 +8689,7 @@ components:
           maxLength: 4000
         input_mode:
           allOf:
-          - $ref: '#/components/schemas/InputModeEnum'
+          - $ref: '#/components/schemas/SendMessageInputModeEnum'
           default: text
       required:
       - content
@@ -8512,16 +8780,6 @@ components:
       description: |-
         * `recorded` - Human recording
         * `tts` - Text-to-speech
-    StatusEnum:
-      enum:
-      - not_started
-      - in_progress
-      - completed
-      type: string
-      description: |-
-        * `not_started` - Not started
-        * `in_progress` - In progress
-        * `completed` - Completed
     SubmitExamRequest:
       type: object
       properties:
@@ -8600,9 +8858,13 @@ components:
       required:
       - chapters
       - course
+      - description_bn
       - id
+      - order
       - slug
+      - title_ar
       - title_bn
+      - title_en
     UnitRequest:
       type: object
       properties:
@@ -8693,10 +8955,13 @@ components:
           readOnly: true
       required:
       - date_joined
+      - display_name
+      - email
       - email_verified
       - has_password
       - id
       - is_staff
+      - phone
       - phone_verified
       - profile
       - roles
@@ -8760,8 +9025,20 @@ components:
           format: date-time
           readOnly: true
       required:
+      - address_form
+      - ai_difficulty
+      - arabic_level
+      - current_country
+      - daily_target_minutes
+      - english_level
       - goals
+      - interface_language
+      - nationality
+      - native_language
       - photo_url
+      - show_english
+      - show_harakat
+      - speech_rate
       - updated_at
     UserProfileRequest:
       type: object
@@ -8905,13 +9182,19 @@ components:
           format: date-time
           readOnly: true
       required:
+      - category
       - category_label
       - channel
       - created_at
       - favorite
       - id
       - is_own
+      - level
+      - notes_bn
+      - thumbnail_url
       - title
+      - topic
+      - transcript
       - url
       - watched
       - youtube_id
@@ -8995,6 +9278,8 @@ components:
       - arabic
       - created_at
       - id
+      - meaning_bn
+      - pronunciation_bn
       - video
     VideoWordRequest:
       type: object
@@ -9088,10 +9373,22 @@ components:
       - arabic
       - arabic_plain
       - audio
+      - example_arabic
+      - example_bn
+      - gender
       - id
       - is_saved
+      - lesson
+      - level
       - meaning_bn
+      - meaning_en
+      - order
+      - part_of_speech
+      - plural_arabic
       - pronunciation_bn
+      - register
+      - root
+      - topic
       - translations
     VocabularyGenderEnum:
       enum:
@@ -9175,8 +9472,10 @@ components:
           description: Translation of the example sentence.
           maxLength: 300
       required:
+      - example
       - language
       - meaning
+      - pronunciation
     VocabularyTranslationRequest:
       type: object
       properties:

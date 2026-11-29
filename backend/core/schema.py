@@ -31,3 +31,16 @@ GRADE_RESULT = inline_serializer("GradeResult", {
     "correct_answers": serializers.ListField(child=serializers.CharField()),
     "near_miss": serializers.BooleanField(),
 })
+
+
+def responses_always_have_all_fields(result, generator, request, public):
+    """Postprocessing hook: DRF serializers always include every declared field in *responses*, but the
+    schema marks fields that have model defaults as optional. That would force clients to treat them as
+    possibly missing. Request components (…Request, Patched…) keep their real optionality."""
+    for name, schema in result.get("components", {}).get("schemas", {}).items():
+        if name.endswith("Request") or name.startswith("Patched") or "properties" not in schema:
+            continue
+        if name in ("ErrorDetail",):  # `fields` / `retry_after` really are optional there
+            continue
+        schema["required"] = sorted(schema["properties"])
+    return result

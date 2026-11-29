@@ -2,28 +2,44 @@
 
 import useSWR, { type SWRConfiguration } from "swr";
 
-/** Error carrying the Bengali message the backend sends in `message_bn`. */
+/** The API's error envelope: {error: {code, message, message_bn, fields?, retry_after?}}. */
+export type ApiErrorBody = {
+  code: string;
+  message: string;
+  message_bn: string;
+  fields?: Record<string, string[]>;
+  retry_after?: number;
+  [extra: string]: unknown;
+};
+
+/** Error carrying the Bengali message and stable code the backend sends. */
 export class ApiError extends Error {
   status: number;
-  data: Record<string, unknown>;
-  constructor(status: number, data: Record<string, unknown>) {
-    super(typeof data?.message_bn === "string" ? data.message_bn : `HTTP ${status}`);
+  body: ApiErrorBody;
+  constructor(status: number, data: unknown) {
+    const body = (data as { error?: ApiErrorBody })?.error ?? {
+      code: "unknown_error", message: `HTTP ${status}`, message_bn: "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+    };
+    super(body.message_bn || body.message);
     this.status = status;
-    this.data = data;
+    this.body = body;
   }
-  /** First readable field error, for showing under a form. */
+  get code() {
+    return this.body.code;
+  }
+  get fields() {
+    return this.body.fields ?? {};
+  }
+  /** First field error (already Bengali for our own validators), else the general message. */
   get fieldMessage(): string {
-    for (const [k, v] of Object.entries(this.data || {})) {
-      if (k === "message_bn" || k === "detail") continue;
-      if (Array.isArray(v) && typeof v[0] === "string") return v[0];
-      if (typeof v === "string") return v;
-    }
-    return this.message;
+    const first = Object.values(this.fields)[0];
+    return (Array.isArray(first) && first[0]) || this.message;
   }
 }
 
 function toUrl(path: string) {
-  const clean = path.replace(/^\/+/, "").replace(/^api\/backend\//, "").replace(/^api\//, "");
+  // Accepts "lessons/1/", "/api/v1/lessons/1/" (URLs returned by the API) or "api/backend/...".
+  const clean = path.replace(/^\/+/, "").replace(/^api\/backend\//, "").replace(/^api\/v1\//, "").replace(/^api\//, "");
   return `/api/backend/${clean}`;
 }
 
@@ -43,7 +59,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   if (res.status === 204 || res.status === 205) return undefined as T;
   const ct = res.headers.get("content-type") || "";
   const data = ct.includes("application/json") ? await res.json() : await res.text();
-  if (!res.ok) throw new ApiError(res.status, typeof data === "object" ? data : { message_bn: String(data) });
+  if (!res.ok) throw new ApiError(res.status, data);
   return data as T;
 }
 

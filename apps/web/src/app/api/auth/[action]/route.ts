@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { BACKEND_URL, clearTokenCookies, readTokens, setTokenCookies } from "@/lib/server/session";
+import { BACKEND_URL, clearTokenCookies, errorJson, readTokens, setTokenCookies } from "@/lib/server/session";
 
 /** POST /api/auth/login | register | logout — sets / clears httpOnly JWT cookies. */
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/auth/[action]">) {
@@ -9,7 +9,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/auth/[actio
   if (action === "logout") {
     const { refresh } = await readTokens();
     if (refresh) {
-      await fetch(`${BACKEND_URL}/api/auth/logout/`, {
+      await fetch(`${BACKEND_URL}/api/v1/auth/logout/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refresh }),
@@ -24,26 +24,26 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/auth/[actio
   const BACKEND_PATHS: Record<string, string> = { login: "login", register: "register", google: "google", otp: "otp/login" };
   const backendPath = BACKEND_PATHS[action];
   if (!backendPath) {
-    return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    return errorJson("not_found", 404, "খুঁজে পাওয়া যায়নি।");
   }
 
   let payload: unknown;
   try {
     payload = await req.json();
   } catch {
-    return NextResponse.json({ detail: "Invalid JSON" }, { status: 400 });
+    return errorJson("parse_error", 400, "তথ্যে ভুল আছে।");
   }
 
   let upstream: Response;
   try {
-    upstream = await fetch(`${BACKEND_URL}/api/auth/${backendPath}/`, {
+    upstream = await fetch(`${BACKEND_URL}/api/v1/auth/${backendPath}/`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Forwarded-For": req.headers.get("x-forwarded-for") ?? "" },
       body: JSON.stringify(payload),
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ message_bn: "সার্ভারের সাথে যোগাযোগ করা যাচ্ছে না।" }, { status: 502 });
+    return errorJson("backend_unreachable", 502, "সার্ভারের সাথে যোগাযোগ করা যাচ্ছে না।");
   }
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
