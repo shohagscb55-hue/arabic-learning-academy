@@ -77,3 +77,55 @@ box 1 and comes back the next day; answering it correctly when it is due moves i
 (1, 2, 4, 8, 16 days); a correct answer in the last box marks it mastered. Answering early does not move it.
 `GET /api/v1/revision/` returns today's questions (without answer keys), due saved words, counts and weak
 topics; answers go through the normal `exercises/questions/{id}/check/` endpoint.
+
+## Saudi dialect: situations, regions, dialogues
+
+- **14 situations** (greetings … emergency). Every situation must keep at least 4 published main phrases
+  (checked automatically).
+- **Regions**: `general` (used across the Kingdom), `najdi`, `hijazi`, `eastern`, `southern`. A phrase
+  that is typical of one region is linked to the general phrase with the same meaning (`variant_of`), e.g.
+  Najdi وِشْ لَوْنَك؟ and Hijazi إِيش أَخْبَارَك؟ under كَيْفَك؟. Rules: same situation, a real region
+  (not `general`), one variant per region, no chains. Learners see variants inside the main phrase and can
+  filter the phrasebook by region.
+- **Dialogues**: each situation has a short Saudi dialogue, built from the phrases of that lesson and shown
+  as a dialogue block in the Saudi lesson.
+
+### Review before publishing
+
+Dialect content written for the app (the 14 dialogues and the regional forms added in milestone 7) is stored
+with status **`in_review`**: learners and the public site do not see it. A native Saudi speaker should read
+it, fix anything unnatural, and publish it in the Django admin (*Dialogues* / *Arabic expressions* → select →
+"Publish selected"). Then run `export_content` so the starter files record the published status.
+The automatic checks below cannot judge whether a dialect form sounds natural.
+
+## Automatic content checks
+
+```bash
+python manage.py validate_content            # errors fail (exit code 1); --strict also fails on warnings
+```
+
+Checks: Arabic fields contain Arabic and no Latin letters; Bengali fields (pronunciation, meanings, notes)
+are in Bengali script; English meanings contain no Bengali/Arabic; a `saudi`/`both` phrase has its Saudi
+form and a `fusha`/`both` phrase its Fusha form; examples have pronunciation and translation; regional
+variant rules; dialogues have at least two lines and two speakers, and every line has Arabic, pronunciation
+and meaning; legal culture topics cite an official `https` source on `gov.sa` / `absher.sa` and name it;
+topics in the *laws* category are legal topics; every situation has enough phrases. The test suite runs the
+same checks on the starter files.
+
+## Culture: legal review dates
+
+Legal topics must be re-checked against their official source every `review_interval_days` (default 180).
+
+| status | meaning | shown to learners |
+|---|---|---|
+| `unverified` | the source was never checked | "not yet checked" warning |
+| `verified` | checked within the interval | check date and next check date |
+| `review_due` | the interval has passed | "re-check overdue — the rules may have changed" |
+
+Record a check in the admin (*Cultural topics* → "I checked the official source today") or with
+`POST /api/v1/culture/topics/{slug}/mark-checked/` (content roles; optional `checked_on`, `source_url`,
+`source_name`; future dates and non-https URLs are refused; every check is written to the audit log).
+`manage.py culture_review_due` lists unverified, overdue and soon-due topics; with `--fail` it exits with an
+error, for a daily cron job that alerts the team. Checking a source means reading the official page:
+nothing in the app marks a topic verified on its own.
+

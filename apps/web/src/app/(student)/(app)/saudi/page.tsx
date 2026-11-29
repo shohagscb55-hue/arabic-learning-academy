@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 
-import { ExpressionCard } from "@/components/cards";
+import { ExpressionCard, REGION_BN } from "@/components/cards";
 import { CourseView } from "@/components/course-view";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,11 +21,15 @@ function Phrasebook() {
   const [situation, setSituation] = useState("greetings");
   const [q, setQ] = useState("");
   const [register, setRegister] = useState("");
+  const [region, setRegion] = useState("");
   const params = new URLSearchParams({ page_size: "100" });
   if (q.trim()) params.set("search", q.trim());
   else params.set("situation", situation);
   if (register) params.set("register", register);
+  if (region) params.set("region", region);
   const { data, error, isLoading, mutate } = useApi<Paginated<Expression>>(`saudi/expressions/?${params}`);
+  // Regional forms appear inside their main phrase, unless the learner filters by region.
+  const visible = (data?.results ?? []).filter((e) => region || e.variant_of === null);
 
   return (
     <div className="space-y-4">
@@ -50,11 +54,19 @@ function Phrasebook() {
           </button>
         ))}
       </div>
-      {isLoading ? <LoadingState /> : error ? <ErrorState error={error} onRetry={() => mutate()} /> : !data?.results.length ? (
+      <div className="flex flex-wrap gap-2 text-sm" aria-label="অঞ্চল">
+        {[["", "📍 সব অঞ্চল"], ["general", "সারা সৌদি"], ["najdi", REGION_BN.najdi], ["hijazi", REGION_BN.hijazi]].map(([v, label]) => (
+          <button key={v} onClick={() => setRegion(v)} aria-pressed={region === v}
+            className={cn("rounded-lg border px-2.5 py-1", region === v ? "bg-primary text-primary-foreground" : "bg-card")}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {isLoading ? <LoadingState /> : error ? <ErrorState error={error} onRetry={() => mutate()} /> : !visible.length ? (
         <EmptyState title="কিছু পাওয়া যায়নি।" />
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
-          {data.results.map((e) => <ExpressionCard key={e.id} e={e} />)}
+          {visible.map((e) => <ExpressionCard key={e.id} e={e} />)}
         </div>
       )}
     </div>

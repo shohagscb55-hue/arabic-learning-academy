@@ -114,8 +114,8 @@ class Migration(migrations.Migration):
     dependencies = [
         ("courses", "0007_lesson_toc_entry_alter_lesson_explanation_bn_and_more"),
         ("examinations", "0002_questionreview"),
-        ("saudi_arabic", "__latest__"),
-        ("vocabulary", "__latest__"),
+        ("saudi_arabic", "0003_publish_existing"),
+        ("vocabulary", "0002_vocabularytranslation"),
     ]
 
     operations = [migrations.RunPython(forwards, backwards)]

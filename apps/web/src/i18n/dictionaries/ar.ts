@@ -90,6 +90,8 @@ const ar: typeof bn = {
       courtesy: "المجاملة والشكر",
     },
     register: { saudi: "لهجة سعودية", fusha: "فصحى", both: "فصحى وسعودية" },
+    regionalForms: "صيغ إقليمية أخرى",
+    regions: { general: "عموم المملكة", najdi: "نجدية (الرياض والوسطى)", hijazi: "حجازية (جدة ومكة والمدينة)", eastern: "المنطقة الشرقية", southern: "الجنوب" },
   },
   culture: {
     title: "الثقافة والأنظمة في السعودية",
@@ -97,6 +99,8 @@ const ar: typeof bn = {
     custom: "عادات",
     legal: "أنظمة",
     verified: "تمت مراجعة المصدر",
+    reviewDue: "تأخرت المراجعة الدورية للمصدر",
+    nextCheck: "المراجعة القادمة",
     unverified: "لم تتم مراجعة المصدر بعد",
     source: "المصدر",
     checkedOn: "تاريخ المراجعة",

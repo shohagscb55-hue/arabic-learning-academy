@@ -54,7 +54,7 @@ QUESTION = ["order", "kind", "prompt_bn", "arabic_text", "audio_text", "explanat
 ANSWER = ["text", "is_correct", "feedback_bn"]
 BLOCK = ["kind", "title_bn", "title_en", "body_bn", "body_en"]
 TOPIC = ["slug", "kind", "category", "title_bn", "title_ar", "title_en", "body_bn", "source_name", "source_url",
-         "source_checked_on", "order", "status"]
+         "source_checked_on", "review_interval_days", "order", "status"]
 
 
 # ---------------------------------------------------------------------------------------------- export
@@ -93,6 +93,13 @@ def _phrase_ref(e):
     return {"situation": e.situation, "arabic": e.arabic}
 
 
+def export_phrase(e):
+    data = _with_translations(e, PHRASE, "expression")
+    if e.variant_of_id:
+        data["variant_of"] = _phrase_ref(e.variant_of)
+    return data
+
+
 def _lesson_path(lesson):
     ch = lesson.chapter
     return f"{ch.unit.course.slug}/{ch.unit.slug}/{ch.slug}/{lesson.slug}"
@@ -125,7 +132,7 @@ def export_lesson(lesson):
     data = _with_translations(lesson, LESSON, "lesson")
     data["book_volume"] = _volume_ref(lesson.book_volume)
     data["vocabulary"] = [_with_translations(w, WORD, "vocabulary") for w in lesson.vocabulary.order_by("order", "id")]
-    data["expressions"] = [_with_translations(e, PHRASE, "expression")
+    data["expressions"] = [export_phrase(e)
                            for e in ArabicExpression.all_objects.filter(lesson=lesson, deleted_at__isnull=True).order_by("order", "id")]
     data["dialogues"] = [export_dialogue(d) for d in Dialogue.all_objects.filter(lesson=lesson, deleted_at__isnull=True).order_by("order", "id")]
     data["exercises"] = []
@@ -184,7 +191,7 @@ def export_all(directory: Path) -> list[str]:
     for course in Course.all_objects.filter(deleted_at__isnull=True).order_by("order", "slug"):
         files[f"course-{course.slug}.json"] = {"course": export_course(course)}
     files["extras.json"] = {
-        "expressions": [_with_translations(e, PHRASE, "expression")
+        "expressions": [export_phrase(e)
                         for e in ArabicExpression.all_objects.filter(lesson__isnull=True, deleted_at__isnull=True).order_by("situation", "order", "id")],
         "dialogues": [export_dialogue(d) for d in Dialogue.all_objects.filter(lesson__isnull=True, deleted_at__isnull=True).order_by("order", "slug")],
     }
@@ -221,6 +228,7 @@ class Importer:
         self.counts = {"courses": 0, "lessons": 0, "vocabulary": 0, "expressions": 0, "dialogues": 0,
                        "questions": 0, "blocks": 0, "topics": 0, "books": 0}
         self.pending_blocks: list[tuple[Lesson, list]] = []
+        self.pending_variants: list[tuple[ArabicExpression, dict | None]] = []
 
     # -- helpers
     def volume(self, ref):
@@ -250,8 +258,21 @@ class Importer:
         e, _ = ArabicExpression.all_objects.update_or_create(
             situation=data["situation"], arabic=data["arabic"], defaults={**_split(data, PHRASE), "lesson": lesson})
         _apply_translations(e, data.get("translations"), "expression")
+        self.pending_variants.append((e, data.get("variant_of")))
         self.counts["expressions"] += 1
         return e
+
+    def variants(self):
+        from saudi_arabic.models import variant_problems
+        for e, ref in self.pending_variants:
+            base = self.phrase(ref) if ref else None
+            if base is not None:
+                problems = variant_problems(base, situation=e.situation, region=e.region, pk=e.pk)
+                if problems:
+                    raise ContentError(f"phrase {e.situation}/{e.arabic}: {problems}")
+            if e.variant_of_id != (base.pk if base else None):
+                e.variant_of = base
+                e.save(update_fields=["variant_of"])
 
     # -- sections
     def books(self, payload):
@@ -374,6 +395,7 @@ def import_all(directory: Path) -> dict:
         for name, payload in payloads:
             if "expressions" in payload or "dialogues" in payload:
                 importer.extras(payload)
+        importer.variants()
         importer.blocks()
         for name, payload in payloads:
             if "topics" in payload:

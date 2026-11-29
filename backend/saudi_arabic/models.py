@@ -13,6 +13,21 @@ class Region(models.TextChoices):
     SOUTHERN = "southern", "Southern"
 
 
+def variant_problems(base, *, situation: str, region: str, pk=None) -> dict:
+    """Rules for regional variants (shared by model validation, the API and the content checks)."""
+    if base is None:
+        return {}
+    if (pk is not None and base.pk == pk) or base.variant_of_id is not None:
+        return {"variant_of": "Point at the main phrase, not at another variant or itself."}
+    if base.situation != situation:
+        return {"variant_of": "A regional variant must belong to the same situation as the main phrase."}
+    if region == Region.GENERAL or region == base.region:
+        return {"region": "A variant needs its own region, different from the main phrase."}
+    if base.variants.filter(region=region).exclude(pk=pk).exists():
+        return {"region": "The main phrase already has a variant for this region."}
+    return {}
+
+
 class ArabicExpression(PublishableModel):
     """A practical phrase with all eight display fields required by the Saudi module."""
 
@@ -49,6 +64,9 @@ class ArabicExpression(PublishableModel):
     usage_note_bn = models.TextField(blank=True)
     level = models.CharField(max_length=16, choices=Level.choices, default=Level.BEGINNER, db_index=True)
     order = models.PositiveIntegerField(default=0)
+    variant_of = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="variants",
+        help_text="Regional form of another phrase with the same meaning (e.g. Hijazi إيش for general وش).")
 
     class Meta:
         ordering = ["situation", "order", "id"]
@@ -56,6 +74,9 @@ class ArabicExpression(PublishableModel):
     def clean(self):
         if not (self.fusha_equivalent or self.saudi_equivalent):
             raise ValidationError("Provide the Fusha equivalent, the Saudi equivalent, or both.")
+        problems = variant_problems(self.variant_of, situation=self.situation, region=self.region, pk=self.pk)
+        if problems:
+            raise ValidationError(problems)
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

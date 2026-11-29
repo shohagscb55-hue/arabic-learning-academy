@@ -27,7 +27,8 @@ export default async function SaudiPage({ params }: PageProps<"/[locale]/saudi">
   const t = await getDictionary(locale);
   const phrases = (await publicGet<S["ArabicExpression"][]>("saudi/expressions/", locale)) ?? [];
   const groups = new Map<string, S["ArabicExpression"][]>();
-  for (const e of phrases) groups.set(e.situation, [...(groups.get(e.situation) ?? []), e]);
+  // Regional forms are shown inside their main phrase.
+  for (const e of phrases.filter((p) => p.variant_of === null)) groups.set(e.situation, [...(groups.get(e.situation) ?? []), e]);
 
   return (
     <>

@@ -89,6 +89,8 @@ const bn = {
       courtesy: "ভদ্রতা ও ধন্যবাদ",
     } as Record<string, string>,
     register: { saudi: "সৌদি কথ্য", fusha: "ফুসহা", both: "ফুসহা ও সৌদি" } as Record<string, string>,
+    regionalForms: "অঞ্চলভেদে অন্য রূপ",
+    regions: { general: "সারা সৌদি", najdi: "নজদি (রিয়াদ ও মধ্যাঞ্চল)", hijazi: "হিজাজি (জেদ্দা, মক্কা, মদিনা)", eastern: "পূর্বাঞ্চল", southern: "দক্ষিণাঞ্চল" } as Record<string, string>,
   },
   culture: {
     title: "সৌদি সংস্কৃতি ও নিয়মকানুন",
@@ -96,6 +98,8 @@ const bn = {
     custom: "রীতিনীতি",
     legal: "আইনি বিষয়",
     verified: "সূত্র যাচাই করা হয়েছে",
+    reviewDue: "আবার যাচাইয়ের সময় পেরিয়ে গেছে",
+    nextCheck: "পরের যাচাই",
     unverified: "সূত্র এখনো যাচাই হয়নি",
     source: "সূত্র",
     checkedOn: "যাচাইয়ের তারিখ",

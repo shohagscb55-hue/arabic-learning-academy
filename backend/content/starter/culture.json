@@ -12,6 +12,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 3,
    "status": "published",
    "key_phrases": []
@@ -27,6 +28,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 1,
    "status": "published",
    "key_phrases": [
@@ -55,6 +57,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 4,
    "status": "published",
    "key_phrases": [
@@ -79,6 +82,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 0,
    "status": "published",
    "key_phrases": [
@@ -107,6 +111,7 @@
    "source_name": "Absher (Ministry of Interior)",
    "source_url": "https://www.absher.sa",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 10,
    "status": "published",
    "key_phrases": []
@@ -122,6 +127,7 @@
    "source_name": "Saudi National Portal (my.gov.sa)",
    "source_url": "https://www.my.gov.sa",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 11,
    "status": "published",
    "key_phrases": [
@@ -146,6 +152,7 @@
    "source_name": "Saudi National Portal (my.gov.sa)",
    "source_url": "https://www.my.gov.sa",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 12,
    "status": "published",
    "key_phrases": []
@@ -161,6 +168,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 2,
    "status": "published",
    "key_phrases": [
@@ -185,6 +193,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 9,
    "status": "published",
    "key_phrases": [
@@ -205,6 +214,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 6,
    "status": "published",
    "key_phrases": []
@@ -220,6 +230,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 8,
    "status": "published",
    "key_phrases": []
@@ -235,6 +246,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 7,
    "status": "published",
    "key_phrases": []
@@ -250,6 +262,7 @@
    "source_name": "",
    "source_url": "",
    "source_checked_on": null,
+   "review_interval_days": 180,
    "order": 5,
    "status": "published",
    "key_phrases": [

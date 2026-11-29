@@ -37,10 +37,10 @@ class StarterContentTests(TestCase):
     def test_counts(self):
         self.assertEqual(Lesson.objects.filter(created_by__isnull=True).count(), 49)
         self.assertEqual(Vocabulary.objects.count(), 235)
-        self.assertEqual(self.counts["expressions"], 78)
+        self.assertEqual(self.counts["expressions"], 85)  # 78 published + 7 regional forms in review (milestone 7)
         self.assertEqual(self.counts["questions"], 465)
         self.assertEqual(self.counts["topics"], 13)
-        self.assertEqual(LessonBlock.objects.count(), 175)
+        self.assertEqual(LessonBlock.objects.count(), 189)  # + one Saudi dialogue block per situation (milestone 7)
 
     def test_round_trip_is_exact(self):
         with tempfile.TemporaryDirectory() as tmp:

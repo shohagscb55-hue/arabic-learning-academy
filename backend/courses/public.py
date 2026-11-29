@@ -12,7 +12,7 @@ from core.models import PublishStatus
 from core.public import PublicAPIMixin, localized
 from core.translation import CONTENT_LANGUAGES, pick
 from saudi_arabic.models import ArabicExpression, Dialogue
-from saudi_arabic.serializers import ArabicExpressionSerializer, DialogueSerializer
+from saudi_arabic.serializers import ArabicExpressionSerializer, DialogueSerializer, variants_prefetch
 from vocabulary.serializers import VocabularySerializer
 
 from .blocks import LessonBlockSerializer, blocks_prefetch, lesson_languages
@@ -214,7 +214,7 @@ class PublicLessonDetail(PublicAPIMixin, generics.RetrieveAPIView):
             "translations", "chapter__unit__course__translations", "audio", "exercises",
             "vocabulary__audio", "vocabulary__translations",
             Prefetch("expressions", queryset=ArabicExpression.objects.filter(status=PUBLISHED)
-                     .prefetch_related("audio", "translations")),
+                     .prefetch_related("audio", "translations", variants_prefetch())),
             Prefetch("dialogues", queryset=Dialogue.objects.filter(status=PUBLISHED).prefetch_related("lines")),
             *blocks_prefetch(),
         )

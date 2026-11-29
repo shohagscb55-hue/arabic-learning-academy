@@ -7,7 +7,7 @@ from audio.serializers import AudioResourceSerializer
 from core.models import PublishStatus
 from core.translation import CONTENT_LANGUAGES, pick, requested_language
 from saudi_arabic.models import ArabicExpression, Dialogue
-from saudi_arabic.serializers import ArabicExpressionSerializer, DialogueSerializer
+from saudi_arabic.serializers import ArabicExpressionSerializer, DialogueSerializer, variants_prefetch
 from vocabulary.models import Vocabulary
 from vocabulary.serializers import VocabularySerializer
 
@@ -18,7 +18,8 @@ TEXT_KINDS = LessonBlock.TEXT_KINDS
 
 def blocks_prefetch(prefix: str = "") -> list:
     """prefetch_related() arguments for rendering a lesson's blocks (prefix e.g. "" on Lesson querysets)."""
-    published_phrases = ArabicExpression.objects.filter(status=PublishStatus.PUBLISHED).prefetch_related("audio", "translations")
+    published_phrases = ArabicExpression.objects.filter(status=PublishStatus.PUBLISHED).prefetch_related(
+        "audio", "translations", variants_prefetch())
     words = Vocabulary.objects.prefetch_related("audio", "translations").order_by("order", "id")
     return [
         Prefetch(f"{prefix}blocks", queryset=LessonBlock.objects.order_by("order", "id").select_related("audio").prefetch_related(

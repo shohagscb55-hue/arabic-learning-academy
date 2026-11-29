@@ -89,6 +89,8 @@ chmod +x /home/arabic/app/infrastructure/deployment/backup.sh
 crontab -e     # as user arabic
 15 3 * * * /home/arabic/app/infrastructure/deployment/backup.sh >> /home/arabic/logs/backup.log 2>&1
 30 3 * * * cd /home/arabic/app/backend && .venv/bin/python manage.py purge_deleted_accounts >> /home/arabic/logs/purge.log 2>&1
+# Legal culture topics whose official source must be checked again (exit code 1 = action needed)
+0 7 * * * cd /home/arabic/app/backend && .venv/bin/python manage.py culture_review_due --fail >> /home/arabic/logs/culture-review.log 2>&1
 ```
 Copy `/home/arabic/backups` off the server regularly (rclone, object storage). Test a restore once.
 

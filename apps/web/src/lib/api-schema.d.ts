@@ -617,6 +617,23 @@ export interface paths {
         patch: operations["culture_topics_partial_update"];
         trace?: never;
     };
+    "/api/v1/culture/topics/{slug}/mark-checked/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Content roles record that the official source was checked (restarts the review interval). */
+        post: operations["culture_topics_mark_checked_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/exams/": {
         parameters: {
             query?: never;
@@ -1721,6 +1738,9 @@ export interface components {
             order: number;
             readonly audio: components["schemas"]["AudioResource"][];
             readonly translations: components["schemas"]["ExpressionTranslation"][];
+            /** @description Regional form of another phrase with the same meaning (e.g. Hijazi إيش for general وش). */
+            variant_of: number | null;
+            readonly variants: components["schemas"]["ExpressionVariant"][];
         };
         ArabicExpressionRequest: {
             lesson?: number | null;
@@ -1749,6 +1769,8 @@ export interface components {
             level?: components["schemas"]["LevelEnum"];
             /** Format: int64 */
             order?: number;
+            /** @description Regional form of another phrase with the same meaning (e.g. Hijazi إيش for general وش). */
+            variant_of?: number | null;
         };
         /**
          * @description * `absolute_beginner` - Absolute beginner
@@ -2025,6 +2047,14 @@ export interface components {
              */
             source_checked_on: string | null;
             readonly is_verified: boolean;
+            readonly review_status: components["schemas"]["ReviewStatusEnum"];
+            /** Format: date */
+            readonly review_due_on: string | null;
+            /**
+             * Format: int64
+             * @description Legal topics must be re-checked against the official source this often.
+             */
+            review_interval_days: number;
             /** Format: int64 */
             order: number;
         };
@@ -2064,6 +2094,11 @@ export interface components {
              * @description Date the official source was last checked.
              */
             source_checked_on?: string | null;
+            /**
+             * Format: int64
+             * @description Legal topics must be re-checked against the official source this often.
+             */
+            review_interval_days?: number;
             /** Format: int64 */
             order?: number;
         };
@@ -2279,6 +2314,14 @@ export interface components {
             example?: string;
             example_pronunciation?: string;
             usage_note?: string;
+        };
+        ExpressionVariant: {
+            id: number;
+            arabic: string;
+            pronunciation_bn: string;
+            region: string;
+            region_label: string;
+            audio: components["schemas"]["AudioResource"][];
         };
         ForgotPasswordRequest: {
             login: string;
@@ -2588,6 +2631,16 @@ export interface components {
         LogoutRequestRequest: {
             refresh: string;
         };
+        MarkCheckedRequest: {
+            /**
+             * Format: date
+             * @description Default: today. Cannot be in the future.
+             */
+            checked_on?: string;
+            /** Format: uri */
+            source_url?: string;
+            source_name?: string;
+        };
         Message: {
             message_bn: string;
         };
@@ -2831,6 +2884,8 @@ export interface components {
             level?: components["schemas"]["LevelEnum"];
             /** Format: int64 */
             order?: number;
+            /** @description Regional form of another phrase with the same meaning (e.g. Hijazi إيش for general وش). */
+            variant_of?: number | null;
         };
         PatchedBookEditionRequest: {
             book?: number;
@@ -2912,6 +2967,11 @@ export interface components {
              * @description Date the official source was last checked.
              */
             source_checked_on?: string | null;
+            /**
+             * Format: int64
+             * @description Legal topics must be re-checked against the official source this often.
+             */
+            review_interval_days?: number;
             /** Format: int64 */
             order?: number;
         };
@@ -3127,6 +3187,7 @@ export interface components {
             readonly title: string;
             title_ar: string;
             readonly is_verified: boolean;
+            readonly review_status: components["schemas"]["ReviewStatusEnum"];
             readonly available_languages: components["schemas"]["ContentLanguageEnum"][];
             /** Format: date-time */
             readonly updated_at: string;
@@ -3139,6 +3200,7 @@ export interface components {
             readonly title: string;
             title_ar: string;
             readonly is_verified: boolean;
+            readonly review_status: components["schemas"]["ReviewStatusEnum"];
             readonly available_languages: components["schemas"]["ContentLanguageEnum"][];
             /** Format: date-time */
             readonly updated_at: string;
@@ -3152,6 +3214,8 @@ export interface components {
              * @description Date the official source was last checked.
              */
             source_checked_on: string | null;
+            /** Format: date */
+            readonly review_due_on: string | null;
         };
         PublicLesson: {
             readonly id: number;
@@ -3304,6 +3368,14 @@ export interface components {
             code: string;
             new_password: string;
         };
+        /**
+         * @description * `not_required` - Custom topic (no legal source needed)
+         *     * `unverified` - Source never checked
+         *     * `verified` - Source checked recently
+         *     * `review_due` - Re-check overdue
+         * @enum {string}
+         */
+        ReviewStatusEnum: "not_required" | "unverified" | "verified" | "review_due";
         Revision: {
             due_questions: number;
             /** @description Saved words due for review (vocabulary/saved/due/) */
@@ -5794,6 +5866,51 @@ export interface operations {
             };
         };
     };
+    culture_topics_mark_checked_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MarkCheckedRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MarkCheckedRequest"];
+                "multipart/form-data": components["schemas"]["MarkCheckedRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CulturalTopic"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     exams_list: {
         parameters: {
             query?: {
@@ -7470,6 +7587,7 @@ export interface operations {
                  *     * `courtesy` - Courtesy & thanks
                  */
                 situation?: "appointment" | "colleague" | "courtesy" | "customer" | "directions" | "emergency" | "greetings" | "introduction" | "manager" | "questions" | "restaurant" | "shopping" | "transport" | "workplace";
+                variant_of?: number;
             };
             header?: never;
             path?: never;

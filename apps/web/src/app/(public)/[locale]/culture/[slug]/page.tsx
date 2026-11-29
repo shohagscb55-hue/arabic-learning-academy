@@ -59,7 +59,9 @@ export default async function CultureTopicPage({ params }: PageProps<"/[locale]/
 
       {topic.kind === "legal" && (
         <aside className="mb-6 space-y-2 rounded-xl border bg-muted/40 p-4 text-sm">
-          <Pill><ShieldCheck className="me-1 size-3.5" aria-hidden />{topic.is_verified ? t.culture.verified : t.culture.unverified}</Pill>
+          <Pill><ShieldCheck className="me-1 size-3.5" aria-hidden />
+            {topic.review_status === "verified" ? t.culture.verified : topic.review_status === "review_due" ? t.culture.reviewDue : t.culture.unverified}
+          </Pill>
           {topic.source_url && (
             <p>
               {t.culture.source}:{" "}
@@ -69,6 +71,7 @@ export default async function CultureTopicPage({ params }: PageProps<"/[locale]/
             </p>
           )}
           {topic.source_checked_on && <p>{t.culture.checkedOn}: <time dateTime={topic.source_checked_on}>{topic.source_checked_on}</time></p>}
+          {topic.review_due_on && <p>{t.culture.nextCheck}: <time dateTime={topic.review_due_on}>{topic.review_due_on}</time></p>}
           <p className="text-muted-foreground">{t.culture.legalNote}</p>
         </aside>
       )}

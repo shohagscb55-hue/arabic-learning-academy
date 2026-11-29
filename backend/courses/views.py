@@ -5,6 +5,8 @@ from rest_framework.exceptions import PermissionDenied
 from core.models import PublishStatus
 from core.permissions import IsAdminOrReadOnly
 
+from saudi_arabic.serializers import variants_prefetch
+
 from .blocks import LessonBlockWriteSerializer, blocks_prefetch
 from .models import Chapter, Course, Lesson, LessonBlock, Unit
 from .selectors import progress_map, visible_lessons_q
@@ -101,7 +103,8 @@ class LessonViewSet(viewsets.ModelViewSet):
         qs = (Lesson.objects.filter(visible_lessons_q(self.request.user))
               .select_related("chapter__unit__course").prefetch_related("translations"))
         if self.action == "retrieve":
-            qs = qs.prefetch_related("vocabulary__audio", "expressions__audio", "dialogues__lines", "audio",
+            qs = qs.prefetch_related("vocabulary__audio", "expressions__audio", variants_prefetch("expressions__"),
+                                     "dialogues__lines", "audio",
                                      "exercises__questions", *blocks_prefetch())
         return qs
 

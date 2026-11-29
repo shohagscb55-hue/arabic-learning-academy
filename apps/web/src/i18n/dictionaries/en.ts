@@ -90,6 +90,8 @@ const en: typeof bn = {
       courtesy: "Courtesy and thanks",
     },
     register: { saudi: "Saudi dialect", fusha: "Fusha", both: "Fusha and Saudi" },
+    regionalForms: "Regional forms",
+    regions: { general: "All of Saudi Arabia", najdi: "Najdi (Riyadh and centre)", hijazi: "Hijazi (Jeddah, Makkah, Madinah)", eastern: "Eastern Province", southern: "South" },
   },
   culture: {
     title: "Saudi culture and rules",
@@ -97,6 +99,8 @@ const en: typeof bn = {
     custom: "Custom",
     legal: "Legal",
     verified: "Source checked",
+    reviewDue: "Re-check overdue",
+    nextCheck: "Next check",
     unverified: "Source not yet checked",
     source: "Source",
     checkedOn: "Checked on",

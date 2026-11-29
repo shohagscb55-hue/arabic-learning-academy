@@ -172,7 +172,7 @@
           "situation": "greetings",
           "arabic": "وِشْ لَوْنَك؟",
           "register": "saudi",
-          "region": "general",
+          "region": "najdi",
           "pronunciation_bn": "ওয়িশ লোনাক?",
           "meaning_bn": "কেমন আছেন? (নজদি)",
           "meaning_en": "How are you? (Najdi)",
@@ -194,7 +194,11 @@
             "example_pronunciation": "",
             "usage_note": ""
            }
-          ]
+          ],
+          "variant_of": {
+           "situation": "greetings",
+           "arabic": "كَيْفَك؟"
+          }
          },
          {
           "situation": "greetings",
@@ -335,9 +339,103 @@
             "usage_note": ""
            }
           ]
+         },
+         {
+          "situation": "greetings",
+          "arabic": "إِيش أَخْبَارَك؟",
+          "register": "saudi",
+          "region": "hijazi",
+          "pronunciation_bn": "ঈশ আখবারাক?",
+          "meaning_bn": "কী খবর? / কেমন আছেন? (হিজাজি)",
+          "meaning_en": "How are you? (Hijazi)",
+          "example_arabic": "",
+          "example_pronunciation_bn": "",
+          "example_bn": "",
+          "fusha_equivalent": "كَيْفَ حَالُكَ؟",
+          "saudi_equivalent": "إِيش أَخْبَارَك؟",
+          "usage_note_bn": "জেদ্দা-মক্কা-মদিনা অঞ্চলে «وش» এর বদলে «إيش» (ঈশ) বলা হয়।",
+          "level": "beginner",
+          "order": 101,
+          "status": "in_review",
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "How are you? (Hijazi)",
+            "pronunciation": "",
+            "example": "",
+            "example_pronunciation": "",
+            "usage_note": ""
+           }
+          ],
+          "variant_of": {
+           "situation": "greetings",
+           "arabic": "كَيْفَك؟"
+          }
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-greetings-dialogue",
+          "title_bn": "কাজের শুরুতে সালাম",
+          "title_ar": "التَّحِيَّة فِي الصَّبَاح",
+          "situation": "greetings",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "السَّلَامُ عَلَيْكُم",
+            "pronunciation_bn": "আস-সালামু আলাইকুম",
+            "meaning_bn": "আসসালামু আলাইকুম",
+            "meaning_en": "Peace be upon you"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "আবু ফাহাদ",
+            "arabic": "وَعَلَيْكُم السَّلَام، هَلَا وَالله!",
+            "pronunciation_bn": "ওয়া আলাইকুমুস সালাম, হালা ওয়াল্লাহ!",
+            "meaning_bn": "ওয়া আলাইকুমুস সালাম, স্বাগতম!",
+            "meaning_en": "And upon you peace, welcome!"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "كَيْفَك؟",
+            "pronunciation_bn": "কাইফাক?",
+            "meaning_bn": "কেমন আছেন?",
+            "meaning_en": "How are you?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "আবু ফাহাদ",
+            "arabic": "الحَمْدُ لله، بِخَير. وَأَنْت؟",
+            "pronunciation_bn": "আলহামদুলিল্লাহ, বিখাইর। ওয়া আনত?",
+            "meaning_bn": "আলহামদুলিল্লাহ, ভালো। আর আপনি?",
+            "meaning_en": "Fine, praise God. And you?"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "الحَمْدُ لله. يَعْطِيك العَافْيَة",
+            "pronunciation_bn": "আলহামদুলিল্লাহ। ইয়া'তীক আল-আফিয়া",
+            "meaning_bn": "আলহামদুলিল্লাহ। আল্লাহ আপনাকে শক্তি দিন",
+            "meaning_en": "Praise God. May God give you strength"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "আবু ফাহাদ",
+            "arabic": "الله يِعَافِيك",
+            "pronunciation_bn": "আল্লাহ ইআফীক",
+            "meaning_bn": "আল্লাহ আপনাকেও সুস্থ রাখুন",
+            "meaning_en": "And may God keep you well"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -672,6 +770,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-greetings-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -915,7 +1021,69 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-introduction-dialogue",
+          "title_bn": "নতুন সহকর্মীর সাথে পরিচয়",
+          "title_ar": "التَّعَارُف",
+          "situation": "introduction",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "সৌদি সহকর্মী",
+            "arabic": "وِشْ اسْمَك؟",
+            "pronunciation_bn": "ওয়িশ ইসমাক?",
+            "meaning_bn": "আপনার নাম কী?",
+            "meaning_en": "What is your name?"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "اسْمِي كَرِيم",
+            "pronunciation_bn": "ইসমী কারীম",
+            "meaning_bn": "আমার নাম করিম",
+            "meaning_en": "My name is Karim"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "সৌদি সহকর্মী",
+            "arabic": "مِن وِين أَنْت؟",
+            "pronunciation_bn": "মিন ওয়েন আনত?",
+            "meaning_bn": "আপনি কোথা থেকে এসেছেন?",
+            "meaning_en": "Where are you from?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "أَنَا مِن بَنْغْلَادِيش، أَشْتَغِل هِنَا مِن سَنَتَين",
+            "pronunciation_bn": "আনা মিন বাংলাদেশ, আশতাগিল হিনা মিন সানাতাইন",
+            "meaning_bn": "আমি বাংলাদেশ থেকে, দুই বছর ধরে এখানে কাজ করছি",
+            "meaning_en": "I am from Bangladesh; I have worked here for two years"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "সৌদি সহকর্মী",
+            "arabic": "تَشَرَّفْنَا يَا كَرِيم",
+            "pronunciation_bn": "তাশাররাফনা ইয়া কারীম",
+            "meaning_bn": "পরিচিত হয়ে খুশি হলাম, করিম",
+            "meaning_en": "Nice to meet you, Karim"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "করিম",
+            "arabic": "الشَّرَف لِي",
+            "pronunciation_bn": "আশ-শারাফ লী",
+            "meaning_bn": "সম্মান আমার",
+            "meaning_en": "The honour is mine"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -1190,6 +1358,14 @@
           "title_en": "",
           "body_bn": "নিচের বাক্যগুলো শুনুন, জোরে বলুন এবং উদাহরণগুলো মুখস্থ করুন। 🟢 সৌদি কথ্য এবং 🔵 ফুসহা দুটোই দেখানো আছে।",
           "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-introduction-dialogue"
          },
          {
           "kind": "expressions",
@@ -1473,9 +1649,167 @@
             "usage_note": ""
            }
           ]
+         },
+         {
+          "situation": "questions",
+          "arabic": "إِيش دَا؟",
+          "register": "saudi",
+          "region": "hijazi",
+          "pronunciation_bn": "ঈশ দা?",
+          "meaning_bn": "এটা কী? (হিজাজি)",
+          "meaning_en": "What is this? (Hijazi)",
+          "example_arabic": "",
+          "example_pronunciation_bn": "",
+          "example_bn": "",
+          "fusha_equivalent": "مَا هَذَا؟",
+          "saudi_equivalent": "إِيش دَا؟",
+          "usage_note_bn": "হিজাজে «هذا» কে প্রায়ই «دا» (দা) বলা হয়।",
+          "level": "beginner",
+          "order": 101,
+          "status": "in_review",
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "What is this? (Hijazi)",
+            "pronunciation": "",
+            "example": "",
+            "example_pronunciation": "",
+            "usage_note": ""
+           }
+          ],
+          "variant_of": {
+           "situation": "questions",
+           "arabic": "وِش هَذَا؟"
+          }
+         },
+         {
+          "situation": "questions",
+          "arabic": "فِين؟",
+          "register": "saudi",
+          "region": "hijazi",
+          "pronunciation_bn": "ফীন?",
+          "meaning_bn": "কোথায়? (হিজাজি)",
+          "meaning_en": "Where? (Hijazi)",
+          "example_arabic": "",
+          "example_pronunciation_bn": "",
+          "example_bn": "",
+          "fusha_equivalent": "أَيْنَ؟",
+          "saudi_equivalent": "فِين؟",
+          "usage_note_bn": "",
+          "level": "beginner",
+          "order": 102,
+          "status": "in_review",
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "Where? (Hijazi)",
+            "pronunciation": "",
+            "example": "",
+            "example_pronunciation": "",
+            "usage_note": ""
+           }
+          ],
+          "variant_of": {
+           "situation": "questions",
+           "arabic": "وِين؟"
+          }
+         },
+         {
+          "situation": "questions",
+          "arabic": "إِيش تِبْغَى؟",
+          "register": "saudi",
+          "region": "hijazi",
+          "pronunciation_bn": "ঈশ তিবগা?",
+          "meaning_bn": "আপনি কী চান? (হিজাজি)",
+          "meaning_en": "What do you want? (Hijazi)",
+          "example_arabic": "",
+          "example_pronunciation_bn": "",
+          "example_bn": "",
+          "fusha_equivalent": "مَاذَا تُرِيدُ؟",
+          "saudi_equivalent": "إِيش تِبْغَى؟",
+          "usage_note_bn": "",
+          "level": "beginner",
+          "order": 103,
+          "status": "in_review",
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "What do you want? (Hijazi)",
+            "pronunciation": "",
+            "example": "",
+            "example_pronunciation": "",
+            "usage_note": ""
+           }
+          ],
+          "variant_of": {
+           "situation": "questions",
+           "arabic": "وِش تَبْغَى؟"
+          }
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-questions-dialogue",
+          "title_bn": "না বুঝলে আবার জিজ্ঞেস করা",
+          "title_ar": "إِذَا مَا فَهِمْت",
+          "situation": "questions",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "দোকানদার",
+            "arabic": "تِتْكَلَّم عَرَبِي؟",
+            "pronunciation_bn": "তিতকাল্লাম আরাবী?",
+            "meaning_bn": "আপনি কি আরবি বলেন?",
+            "meaning_en": "Do you speak Arabic?"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "شُوَيّ",
+            "pronunciation_bn": "শুওয়াই",
+            "meaning_bn": "একটু",
+            "meaning_en": "A little"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "দোকানদার",
+            "arabic": "وِش تَبْغَى؟",
+            "pronunciation_bn": "ওয়িশ তাবগা?",
+            "meaning_bn": "আপনি কী চান?",
+            "meaning_en": "What do you want?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "مَا فَهِمْت، عِيد لَو سَمَحْت. شُوَيّ شُوَيّ",
+            "pronunciation_bn": "মা ফাহিমত, ঈদ লাও সামাহত। শুওয়াই শুওয়াই",
+            "meaning_bn": "বুঝিনি, আবার বলুন দয়া করে। আস্তে আস্তে",
+            "meaning_en": "I didn't understand, please repeat. Slowly"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "দোকানদার",
+            "arabic": "وِش تَبْغَى؟ تَبْغَى مُوَيَّة؟",
+            "pronunciation_bn": "ওয়িশ তাবগা? তাবগা মুওয়াইয়া?",
+            "meaning_bn": "কী চান? পানি চান?",
+            "meaning_en": "What do you want? Do you want water?"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "করিম",
+            "arabic": "إِيه، مَشْكُور",
+            "pronunciation_bn": "ঈহ, মাশকূর",
+            "meaning_bn": "হ্যাঁ, ধন্যবাদ",
+            "meaning_en": "Yes, thank you"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -1752,6 +2086,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-questions-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -1931,7 +2273,53 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-courtesy-dialogue",
+          "title_bn": "কলম চাওয়া ও ধন্যবাদ",
+          "title_ar": "الشُّكْر",
+          "situation": "courtesy",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "لَو سَمَحْت، مُمْكِن القَلَم؟",
+            "pronunciation_bn": "লাও সামাহত, মুমকিন আল-গালাম?",
+            "meaning_bn": "মাফ করবেন, কলমটা দেওয়া যাবে?",
+            "meaning_en": "Excuse me, may I have the pen?"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "تَفَضَّل",
+            "pronunciation_bn": "তাফাদ্দাল",
+            "meaning_bn": "নিন",
+            "meaning_en": "Here you are"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "مَشْكُور، الله يِجْزَاك خَير",
+            "pronunciation_bn": "মাশকূর, আল্লাহ ইজযাক খাইর",
+            "meaning_bn": "ধন্যবাদ, আল্লাহ আপনাকে উত্তম প্রতিদান দিন",
+            "meaning_en": "Thank you, may God reward you"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "العَفُو",
+            "pronunciation_bn": "আল-আফউ",
+            "meaning_bn": "কিছু না",
+            "meaning_en": "You're welcome"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -2230,6 +2618,14 @@
           "title_en": "",
           "body_bn": "নিচের বাক্যগুলো শুনুন, জোরে বলুন এবং উদাহরণগুলো মুখস্থ করুন। 🟢 সৌদি কথ্য এবং 🔵 ফুসহা দুটোই দেখানো আছে।",
           "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-courtesy-dialogue"
          },
          {
           "kind": "expressions",
@@ -2540,9 +2936,103 @@
             "usage_note": ""
            }
           ]
+         },
+         {
+          "situation": "shopping",
+          "arabic": "أَبِي هَذَا",
+          "register": "saudi",
+          "region": "najdi",
+          "pronunciation_bn": "আবী হাদা",
+          "meaning_bn": "আমি এটা চাই (নজদি)",
+          "meaning_en": "I want this (Najdi)",
+          "example_arabic": "",
+          "example_pronunciation_bn": "",
+          "example_bn": "",
+          "fusha_equivalent": "أُرِيدُ هَذَا",
+          "saudi_equivalent": "أَبِي هَذَا",
+          "usage_note_bn": "রিয়াদ ও মধ্য অঞ্চলে «أبغى» এর পাশাপাশি «أبي» (আবী) খুব প্রচলিত।",
+          "level": "beginner",
+          "order": 101,
+          "status": "in_review",
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "I want this (Najdi)",
+            "pronunciation": "",
+            "example": "",
+            "example_pronunciation": "",
+            "usage_note": ""
+           }
+          ],
+          "variant_of": {
+           "situation": "shopping",
+           "arabic": "أَبْغَى هَذَا"
+          }
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-shopping-dialogue",
+          "title_bn": "দোকানে দরদাম",
+          "title_ar": "فِي المَحَل",
+          "situation": "shopping",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "السَّلَامُ عَلَيْكُم. بِكَم هَذَا؟",
+            "pronunciation_bn": "আস-সালামু আলাইকুম। বিকাম হাদা?",
+            "meaning_bn": "আসসালামু আলাইকুম। এটার দাম কত?",
+            "meaning_en": "Hello. How much is this?"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "দোকানদার",
+            "arabic": "بِخَمْسِين رِيَال",
+            "pronunciation_bn": "বিখামসীন রিয়াল",
+            "meaning_bn": "পঞ্চাশ রিয়াল",
+            "meaning_en": "Fifty riyals"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "غَالِي! فِيه خَصْم؟",
+            "pronunciation_bn": "গালী! ফীহ খাসম?",
+            "meaning_bn": "দাম বেশি! কোনো ছাড় আছে?",
+            "meaning_en": "Expensive! Is there a discount?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "দোকানদার",
+            "arabic": "عَشَانَك، بِأَرْبَعِين",
+            "pronunciation_bn": "আশানাক, বিআরবাঈন",
+            "meaning_bn": "আপনার জন্য চল্লিশ",
+            "meaning_en": "For you, forty"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "خَلَاص، تَمَام. أَدْفَع شَبَكَة",
+            "pronunciation_bn": "খালাস, তামাম। আদফা' শাবাকা",
+            "meaning_bn": "ঠিক আছে। কার্ডে দেব",
+            "meaning_en": "OK, deal. I'll pay by card"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "দোকানদার",
+            "arabic": "تَفَضَّل",
+            "pronunciation_bn": "তাফাদ্দাল",
+            "meaning_bn": "নিন",
+            "meaning_en": "Here you go"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -2819,6 +3309,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-shopping-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -3026,7 +3524,77 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-restaurant-dialogue",
+          "title_bn": "রেস্তোরাঁয় অর্ডার",
+          "title_ar": "فِي المَطْعَم",
+          "situation": "restaurant",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "ওয়েটার",
+            "arabic": "حَيَّاك الله، تَفَضَّل",
+            "pronunciation_bn": "হাইয়াকাল্লাহ, তাফাদ্দাল",
+            "meaning_bn": "স্বাগতম, বসুন",
+            "meaning_en": "Welcome, please come in"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "المِنْيُو لَو سَمَحْت",
+            "pronunciation_bn": "আল-মেনিউ লাও সামাহত",
+            "meaning_bn": "মেনুটা দিন, দয়া করে",
+            "meaning_en": "The menu, please"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "ওয়েটার",
+            "arabic": "تَفَضَّل",
+            "pronunciation_bn": "তাফাদ্দাল",
+            "meaning_bn": "নিন",
+            "meaning_en": "Here you are"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "أَبْغَى وَاحِد كَبْسَة دَجَاج، بِدُون شَطَّة",
+            "pronunciation_bn": "আবগা ওয়াহিদ কাবসা দাজাজ, বিদূন শাত্তা",
+            "meaning_bn": "একটা মুরগির কাবসা চাই, ঝাল ছাড়া",
+            "meaning_en": "I'd like one chicken kabsa, not spicy"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "ওয়েটার",
+            "arabic": "مَحَلِّي وَلَّا سَفَرِي؟",
+            "pronunciation_bn": "মাহাল্লী ওয়াল্লা সাফারী?",
+            "meaning_bn": "এখানে খাবেন নাকি নিয়ে যাবেন?",
+            "meaning_en": "Eat in or take away?"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "করিম",
+            "arabic": "سَفَرِي. وَالحِسَاب لَو سَمَحْت",
+            "pronunciation_bn": "সাফারী। ওয়াল-হিসাব লাও সামাহত",
+            "meaning_bn": "নিয়ে যাব। আর বিলটা দিন",
+            "meaning_en": "Take away. And the bill, please"
+           },
+           {
+            "order": 6,
+            "speaker_bn": "ওয়েটার",
+            "arabic": "أَبْشِر",
+            "pronunciation_bn": "আবশির",
+            "meaning_bn": "অবশ্যই",
+            "meaning_en": "Right away"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -3303,6 +3871,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-restaurant-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -3498,7 +4074,69 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-transport-dialogue",
+          "title_bn": "ট্যাক্সিতে",
+          "title_ar": "فِي التَّاكْسِي",
+          "situation": "transport",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "السَّلَامُ عَلَيْكُم. وَدِّنِي المُسْتَشْفَى لَو سَمَحْت",
+            "pronunciation_bn": "আস-সালামু আলাইকুম। ওয়াদ্দিনী আল-মুসতাশফা লাও সামাহত",
+            "meaning_bn": "আসসালামু আলাইকুম। আমাকে হাসপাতালে নিয়ে চলুন",
+            "meaning_en": "Hello. Take me to the hospital, please"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "চালক",
+            "arabic": "أَبْشِر",
+            "pronunciation_bn": "আবশির",
+            "meaning_bn": "অবশ্যই",
+            "meaning_en": "Sure"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "كَم المِشْوَار؟",
+            "pronunciation_bn": "কাম আল-মিশওয়ার?",
+            "meaning_bn": "ভাড়া কত হবে?",
+            "meaning_en": "How much is the fare?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "চালক",
+            "arabic": "ثَلَاثِين رِيَال",
+            "pronunciation_bn": "ছালাছীন রিয়াল",
+            "meaning_bn": "তিরিশ রিয়াল",
+            "meaning_en": "Thirty riyals"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "سِيدَا، وَبَعْدَين لِف يَمِين",
+            "pronunciation_bn": "সীদা, ওয়া বা'দাইন লিফ ইয়ামীন",
+            "meaning_bn": "সোজা যান, তারপর ডানে ঘুরুন",
+            "meaning_en": "Go straight, then turn right"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "করিম",
+            "arabic": "وَقِّف هِنَا، مَشْكُور",
+            "pronunciation_bn": "ওয়াক্কিফ হিনা, মাশকূর",
+            "meaning_bn": "এখানে থামুন, ধন্যবাদ",
+            "meaning_en": "Stop here, thank you"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -3775,6 +4413,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-transport-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -3942,7 +4588,69 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-directions-dialogue",
+          "title_bn": "ফার্মেসির পথ জিজ্ঞেস করা",
+          "title_ar": "السُّؤَال عَن الطَّرِيق",
+          "situation": "directions",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "لَو سَمَحْت، أَنَا ضَايِع. وِين أَقْرَب صَيْدَلِيَّة؟",
+            "pronunciation_bn": "লাও সামাহত, আনা দায়ি'। ওয়েন আগরাব সাইদালিয়্যা?",
+            "meaning_bn": "মাফ করবেন, আমি পথ হারিয়েছি। সবচেয়ে কাছের ফার্মেসি কোথায়?",
+            "meaning_en": "Excuse me, I'm lost. Where is the nearest pharmacy?"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "পথচারী",
+            "arabic": "قَرِيبَة. سِيدَا، وَعِنْد الإِشَارَة لِف يَسَار",
+            "pronunciation_bn": "গারীবা। সীদা, ওয়া ইনদ আল-ইশারা লিফ ইয়াসার",
+            "meaning_bn": "কাছেই। সোজা যান, সিগন্যালে বাঁয়ে ঘুরুন",
+            "meaning_en": "It's close. Go straight and turn left at the traffic light"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "كَم دَقِيقَة مَشْي؟",
+            "pronunciation_bn": "কাম দাগীগা মাশি?",
+            "meaning_bn": "হেঁটে কয় মিনিট?",
+            "meaning_en": "How many minutes on foot?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "পথচারী",
+            "arabic": "خَمْس دَقَايِق تَقْرِيبًا",
+            "pronunciation_bn": "খামস দাগায়িগ তাগরীবান",
+            "meaning_bn": "প্রায় পাঁচ মিনিট",
+            "meaning_en": "About five minutes"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "مَشْكُور، الله يِجْزَاك خَير",
+            "pronunciation_bn": "মাশকূর, আল্লাহ ইজযাক খাইর",
+            "meaning_bn": "ধন্যবাদ, আল্লাহ আপনাকে উত্তম প্রতিদান দিন",
+            "meaning_en": "Thank you, may God reward you"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "পথচারী",
+            "arabic": "العَفُو",
+            "pronunciation_bn": "আল-আফউ",
+            "meaning_bn": "কিছু না",
+            "meaning_en": "You're welcome"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -4183,6 +4891,14 @@
           "title_en": "",
           "body_bn": "নিচের বাক্যগুলো শুনুন, জোরে বলুন এবং উদাহরণগুলো মুখস্থ করুন। 🟢 সৌদি কথ্য এবং 🔵 ফুসহা দুটোই দেখানো আছে।",
           "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-directions-dialogue"
          },
          {
           "kind": "expressions",
@@ -4439,7 +5155,69 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-workplace-dialogue",
+          "title_bn": "কাজ শেষ হলো কি?",
+          "title_ar": "فِي العَمَل",
+          "situation": "workplace",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "সুপারভাইজার",
+            "arabic": "يَا كَرِيم، خَلَّصْت الشُّغْل؟",
+            "pronunciation_bn": "ইয়া কারীম, খাল্লাসত আশ-শুগল?",
+            "meaning_bn": "করিম, কাজ শেষ করেছ?",
+            "meaning_en": "Karim, have you finished the work?"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "إِيه، تَم",
+            "pronunciation_bn": "ঈহ, তাম",
+            "meaning_bn": "হ্যাঁ, হয়ে গেছে",
+            "meaning_en": "Yes, it's done"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "সুপারভাইজার",
+            "arabic": "زِين. بُكْرَة نَبْغَاك تِجِي بَدْرِي",
+            "pronunciation_bn": "যীন। বুকরা নাবগাক তিজী বাদরী",
+            "meaning_bn": "ভালো। কাল তোমাকে তাড়াতাড়ি আসতে হবে",
+            "meaning_en": "Good. Tomorrow we need you to come early"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "إِن شَاء الله. وِش المَطْلُوب مِنِّي؟",
+            "pronunciation_bn": "ইনশাআল্লাহ। ওয়িশ আল-মাতলূব মিন্নী?",
+            "meaning_bn": "ইনশাআল্লাহ। আমাকে কী করতে হবে?",
+            "meaning_en": "God willing. What do I need to do?"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "সুপারভাইজার",
+            "arabic": "تِرَتِّب المُسْتَوْدَع",
+            "pronunciation_bn": "তিরাত্তিব আল-মুসতাওদা'",
+            "meaning_bn": "গুদামটা গুছিয়ে রাখবে",
+            "meaning_en": "Tidy up the warehouse"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "করিম",
+            "arabic": "أَبْشِر",
+            "pronunciation_bn": "আবশির",
+            "meaning_bn": "অবশ্যই",
+            "meaning_en": "Right away"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -4745,6 +5523,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-workplace-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -4916,7 +5702,61 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-manager-dialogue",
+          "title_bn": "ম্যানেজারের কাছে ছুটি চাওয়া",
+          "title_ar": "طَلَب إِجَازَة",
+          "situation": "manager",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "السَّلَامُ عَلَيْكُم يَا أُسْتَاذ، طَال عُمْرَك",
+            "pronunciation_bn": "আস-সালামু আলাইকুম ইয়া উসতায, তাল উমরাক",
+            "meaning_bn": "আসসালামু আলাইকুম স্যার",
+            "meaning_en": "Hello sir (respectfully)"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "ম্যানেজার",
+            "arabic": "وَعَلَيْكُم السَّلَام. آمِر؟",
+            "pronunciation_bn": "ওয়া আলাইকুমুস সালাম। আমির?",
+            "meaning_bn": "ওয়া আলাইকুমুস সালাম। বলুন?",
+            "meaning_en": "And upon you peace. How can I help?"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "أَنَا تَعْبَان اليَوْم، أَبْغَى إِجَازَة يَوْم",
+            "pronunciation_bn": "আনা তা'বান আল-ইয়াওম, আবগা ইজাযা ইয়াওম",
+            "meaning_bn": "আজ আমি অসুস্থ, এক দিনের ছুটি চাই",
+            "meaning_en": "I'm unwell today; I'd like a day off"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "ম্যানেজার",
+            "arabic": "مَا عَلَيه، سَلَامَتَك",
+            "pronunciation_bn": "মা আলেহ, সালামাতাক",
+            "meaning_bn": "সমস্যা নেই, তাড়াতাড়ি সুস্থ হও",
+            "meaning_en": "No problem, get well soon"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "الله يِسَلِّمَك، مَشْكُور",
+            "pronunciation_bn": "আল্লাহ ইসাল্লিমাক, মাশকূর",
+            "meaning_bn": "আল্লাহ আপনাকেও নিরাপদ রাখুন, ধন্যবাদ",
+            "meaning_en": "May God keep you safe, thank you"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -5159,6 +5999,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-manager-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -5322,7 +6170,69 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-customer-dialogue",
+          "title_bn": "দোকানে গ্রাহককে সাহায্য",
+          "title_ar": "خِدْمَة الزَّبُون",
+          "situation": "customer",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "حَيَّاك الله، تَفَضَّل. وِش أَقْدَر أَخْدِمَك؟",
+            "pronunciation_bn": "হাইয়াকাল্লাহ, তাফাদ্দাল। ওয়িশ আগদার আখদিমাক?",
+            "meaning_bn": "স্বাগতম, আসুন। আপনাকে কীভাবে সাহায্য করতে পারি?",
+            "meaning_en": "Welcome, come in. How can I help you?"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "গ্রাহক",
+            "arabic": "أَبْغَى شَاحِن جَوَّال",
+            "pronunciation_bn": "আবগা শাহিন জাওয়াল",
+            "meaning_bn": "মোবাইলের চার্জার চাই",
+            "meaning_en": "I want a phone charger"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "لَحْظَة لَو سَمَحْت... هَذَا زِين؟",
+            "pronunciation_bn": "লাহযা লাও সামাহত... হাদা যীন?",
+            "meaning_bn": "এক মুহূর্ত... এটা চলবে?",
+            "meaning_en": "One moment, please... Is this one good?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "গ্রাহক",
+            "arabic": "إِيه، بِكَم؟",
+            "pronunciation_bn": "ঈহ, বিকাম?",
+            "meaning_bn": "হ্যাঁ, দাম কত?",
+            "meaning_en": "Yes, how much?"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "بِثَلَاثِين رِيَال",
+            "pronunciation_bn": "বিছালাছীন রিয়াল",
+            "meaning_bn": "তিরিশ রিয়াল",
+            "meaning_en": "Thirty riyals"
+           },
+           {
+            "order": 5,
+            "speaker_bn": "গ্রাহক",
+            "arabic": "تَمَام",
+            "pronunciation_bn": "তামাম",
+            "meaning_bn": "ঠিক আছে",
+            "meaning_en": "OK"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -5565,6 +6475,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-customer-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -5728,7 +6646,61 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-colleague-dialogue",
+          "title_bn": "সহকর্মীর সাথে দুপুরে",
+          "title_ar": "مَع الزَّمِيل",
+          "situation": "colleague",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "هَلَا كَرِيم، وِش أَخْبَارَك؟",
+            "pronunciation_bn": "হালা কারীম, ওয়িশ আখবারাক?",
+            "meaning_bn": "হ্যালো করিম, কী খবর?",
+            "meaning_en": "Hi Karim, what's new?"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "الحَمْدُ لله، بِخَير. وَأَنْت؟",
+            "pronunciation_bn": "আলহামদুলিল্লাহ, বিখাইর। ওয়া আনত?",
+            "meaning_bn": "আলহামদুলিল্লাহ, ভালো। আর তুমি?",
+            "meaning_en": "Fine, praise God. And you?"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "تَمَام. يَلَّا نِتْغَدَّى؟",
+            "pronunciation_bn": "তামাম। ইয়াল্লা নিতগাদ্দা?",
+            "meaning_bn": "ভালো। চলো দুপুরের খাবার খাই?",
+            "meaning_en": "Good. Shall we have lunch?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "آسِف، مَا خَلَّصْت الشُّغْل",
+            "pronunciation_bn": "আসিফ, মা খাল্লাসত আশ-শুগল",
+            "meaning_bn": "দুঃখিত, কাজ শেষ হয়নি",
+            "meaning_en": "Sorry, I haven't finished the work"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "مَا عَلَيه، بَعْدَين",
+            "pronunciation_bn": "মা আলেহ, বা'দাইন",
+            "meaning_bn": "সমস্যা নেই, পরে",
+            "meaning_en": "No problem, later"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -5971,6 +6943,14 @@
           "body_en": ""
          },
          {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-colleague-dialogue"
+         },
+         {
           "kind": "expressions",
           "title_bn": "বাক্য ও অভিব্যক্তি",
           "title_en": "",
@@ -6132,9 +7112,123 @@
             "usage_note": ""
            }
           ]
+         },
+         {
+          "situation": "appointment",
+          "arabic": "الحِين",
+          "register": "saudi",
+          "region": "general",
+          "pronunciation_bn": "আল-হীন",
+          "meaning_bn": "এখন",
+          "meaning_en": "Now",
+          "example_arabic": "",
+          "example_pronunciation_bn": "",
+          "example_bn": "",
+          "fusha_equivalent": "الآنَ",
+          "saudi_equivalent": "الحِين",
+          "usage_note_bn": "",
+          "level": "beginner",
+          "order": 100,
+          "status": "in_review",
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "Now",
+            "pronunciation": "",
+            "example": "",
+            "example_pronunciation": "",
+            "usage_note": ""
+           }
+          ]
+         },
+         {
+          "situation": "appointment",
+          "arabic": "دَحِين",
+          "register": "saudi",
+          "region": "hijazi",
+          "pronunciation_bn": "দাহীন",
+          "meaning_bn": "এখন (হিজাজি)",
+          "meaning_en": "Now (Hijazi)",
+          "example_arabic": "",
+          "example_pronunciation_bn": "",
+          "example_bn": "",
+          "fusha_equivalent": "الآنَ",
+          "saudi_equivalent": "دَحِين",
+          "usage_note_bn": "",
+          "level": "beginner",
+          "order": 101,
+          "status": "in_review",
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "Now (Hijazi)",
+            "pronunciation": "",
+            "example": "",
+            "example_pronunciation": "",
+            "usage_note": ""
+           }
+          ],
+          "variant_of": {
+           "situation": "appointment",
+           "arabic": "الحِين"
+          }
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-appointment-dialogue",
+          "title_bn": "ক্লিনিকে অ্যাপয়েন্টমেন্ট",
+          "title_ar": "حَجْز مَوْعِد",
+          "situation": "appointment",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "السَّلَامُ عَلَيْكُم. أَبْغَى مَوْعِد مَع الدَّكْتُور",
+            "pronunciation_bn": "আস-সালামু আলাইকুম। আবগা মাও'ইদ মাআ আদ-দাকতূর",
+            "meaning_bn": "আসসালামু আলাইকুম। ডাক্তারের সাথে একটা অ্যাপয়েন্টমেন্ট চাই",
+            "meaning_en": "Hello. I'd like an appointment with the doctor"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "রিসেপশনিস্ট",
+            "arabic": "بُكْرَة السَّاعَة عَشَر يِنَاسْبَك؟",
+            "pronunciation_bn": "বুকরা আস-সাআ আশার ইনাসবাক?",
+            "meaning_bn": "কাল দশটায় আপনার সুবিধা হবে?",
+            "meaning_en": "Does tomorrow at ten suit you?"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "مَا أَقْدَر الصُّبْح. بَعْد صَلَاة العَصْر مُمْكِن؟",
+            "pronunciation_bn": "মা আগদার আস-সুবহ। বা'দ সালাত আল-আসর মুমকিন?",
+            "meaning_bn": "সকালে পারব না। আসরের নামাজের পরে হবে?",
+            "meaning_en": "I can't in the morning. Is after the afternoon prayer possible?"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "রিসেপশনিস্ট",
+            "arabic": "إِيه، السَّاعَة أَرْبَع",
+            "pronunciation_bn": "ঈহ, আস-সাআ আরবা'",
+            "meaning_bn": "হ্যাঁ, চারটায়",
+            "meaning_en": "Yes, at four"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "تَمَام، مَشْكُور",
+            "pronunciation_bn": "তামাম, মাশকূর",
+            "meaning_bn": "ঠিক আছে, ধন্যবাদ",
+            "meaning_en": "Fine, thank you"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -6375,6 +7469,14 @@
           "title_en": "",
           "body_bn": "নিচের বাক্যগুলো শুনুন, জোরে বলুন এবং উদাহরণগুলো মুখস্থ করুন। 🟢 সৌদি কথ্য এবং 🔵 ফুসহা দুটোই দেখানো আছে।",
           "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-appointment-dialogue"
          },
          {
           "kind": "expressions",
@@ -6632,7 +7734,61 @@
           ]
          }
         ],
-        "dialogues": [],
+        "dialogues": [
+         {
+          "slug": "saudi-emergency-dialogue",
+          "title_bn": "দুর্ঘটনায় সাহায্য চাওয়া",
+          "title_ar": "حَالَة طَوَارِئ",
+          "situation": "emergency",
+          "register": "saudi",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "in_review",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "سَاعِدْنِي! فِيه حَادِث!",
+            "pronunciation_bn": "সাইদনী! ফীহ হাদিছ!",
+            "meaning_bn": "সাহায্য করুন! দুর্ঘটনা হয়েছে!",
+            "meaning_en": "Help! There's been an accident!"
+           },
+           {
+            "order": 1,
+            "speaker_bn": "পথচারী",
+            "arabic": "وِين؟ فِيه أَحَد مِصَاب؟",
+            "pronunciation_bn": "ওয়েন? ফীহ আহাদ মিসাব?",
+            "meaning_bn": "কোথায়? কেউ কি আহত?",
+            "meaning_en": "Where? Is anyone injured?"
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "إِيه، اتَّصِل بِالإِسْعَاف!",
+            "pronunciation_bn": "ঈহ, ইত্তাসিল বিল-ইস'আফ!",
+            "meaning_bn": "হ্যাঁ, অ্যাম্বুলেন্স ডাকুন!",
+            "meaning_en": "Yes, call an ambulance!"
+           },
+           {
+            "order": 3,
+            "speaker_bn": "পথচারী",
+            "arabic": "الحِين أَتَّصِل، تِسْعَة تِسْعَة سَبْعَة",
+            "pronunciation_bn": "আল-হীন আত্তাসিল, তিস'আ তিস'আ সাব'আ",
+            "meaning_bn": "এখনই ফোন করছি — ৯৯৭",
+            "meaning_en": "I'm calling now: 997"
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "مَشْكُور",
+            "pronunciation_bn": "মাশকূর",
+            "meaning_bn": "ধন্যবাদ",
+            "meaning_en": "Thank you"
+           }
+          ]
+         }
+        ],
         "exercises": [
          {
           "order": 0,
@@ -6907,6 +8063,14 @@
           "title_en": "",
           "body_bn": "নিচের বাক্যগুলো শুনুন, জোরে বলুন এবং উদাহরণগুলো মুখস্থ করুন। 🟢 সৌদি কথ্য এবং 🔵 ফুসহা দুটোই দেখানো আছে।",
           "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "saudi-emergency-dialogue"
          },
          {
           "kind": "expressions",

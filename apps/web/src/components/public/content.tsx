@@ -63,6 +63,7 @@ export function PhraseCard({ e, locale, t }: { e: S["ArabicExpression"]; locale:
         <AudioButton text={e.arabic} audio={e.audio} label={t.lesson.listen} />
         <ArabicText size="md" className="text-end">{e.arabic}</ArabicText>
       </div>
+      {e.region !== "general" && <Pill className="w-fit">📍 {t.saudi.regions[e.region] ?? e.region_label}</Pill>}
       <p lang="bn" dir="ltr" className="bengali text-sm text-muted-foreground">{e.pronunciation_bn}</p>
       <p lang={locale === "en" && e.meaning_en ? "en" : "bn"} className="font-medium">{meaning(locale, e.meaning_bn, e.meaning_en)}</p>
       {locale === "ar" && e.meaning_en && <p lang="en" dir="ltr" className="text-sm text-muted-foreground">{e.meaning_en}</p>}
@@ -71,6 +72,22 @@ export function PhraseCard({ e, locale, t }: { e: S["ArabicExpression"]; locale:
           {e.fusha_equivalent && (<><dt className="text-muted-foreground">{t.saudi.fusha}</dt><dd><ArabicText as="span" size="sm">{e.fusha_equivalent}</ArabicText></dd></>)}
           {e.saudi_equivalent && (<><dt className="text-muted-foreground">{t.saudi.saudiForm}</dt><dd><ArabicText as="span" size="sm">{e.saudi_equivalent}</ArabicText></dd></>)}
         </dl>
+      )}
+      {e.variants.length > 0 && (
+        <div className="rounded-lg border border-dashed p-2 text-sm">
+          <p className="mb-1 text-xs text-muted-foreground">{t.saudi.regionalForms}</p>
+          <ul className="space-y-1">
+            {e.variants.map((v) => (
+              <li key={v.id} className="flex items-center justify-between gap-2">
+                <span>{t.saudi.regions[v.region] ?? v.region_label} <span lang="bn" className="text-muted-foreground">· {v.pronunciation_bn}</span></span>
+                <span className="flex items-center gap-1">
+                  <ArabicText as="span" size="sm">{v.arabic}</ArabicText>
+                  <AudioButton text={v.arabic} audio={v.audio} size="icon-sm" label={t.lesson.listen} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {e.example_arabic && (
         <div className="mt-1 border-t pt-2 text-sm">

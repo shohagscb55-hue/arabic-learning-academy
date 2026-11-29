@@ -68,8 +68,8 @@ Every error has the same shape:
 | `lesson-blocks/` | compose lessons from blocks (content roles write) |
 | `books/`, `books/editions/` (+ `{id}/verify-toc/`), `books/volumes/`, `books/toc/`, `books/page-uploads/` | textbook metadata, tables of contents typed from the printed editions (`?verified=true`), private page images |
 | `vocabulary/`, `vocabulary/saved/` | words with translations and audio; spaced-repetition review (`due/`, `{id}/review/`) |
-| `saudi/expressions/`, `saudi/dialogues/` | Saudi phrases (register, region) and dialogues |
-| `culture/topics/` | customs and legal topics (legal ones show source + verification) |
+| `saudi/expressions/`, `saudi/dialogues/` | Saudi phrases (filter `situation`, `register`, `region`, `variant_of`; main phrases list their published regional `variants`) and dialogues |
+| `culture/topics/`, `culture/topics/{slug}/mark-checked/` | customs and legal topics; legal ones carry `review_status` (unverified / verified / review_due), `source_checked_on`, `review_due_on`; content roles record source checks |
 | `exercises/`, `exercises/questions/{id}/check/` | practice with instant Bengali feedback; answer keys never leave the server |
 | `exams/`, `exams/weekly/`, `exams/{id}/start/`, `exams/attempts/{id}/submit/` | examinations |
 | `revision/` | today's revision: wrongly answered questions due again (spaced 1/2/4/8/16 days), due saved words, weak topics |

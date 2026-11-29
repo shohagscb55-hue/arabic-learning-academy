@@ -12,7 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { errorMessage, post } from "@/lib/api";
 import type { Expression, Vocabulary } from "@/lib/types";
 
-const REGION_BN: Record<string, string> = {
+export const REGION_BN: Record<string, string> = {
   najdi: "নজদি (রিয়াদ)", hijazi: "হিজাজি (জেদ্দা/মক্কা)", eastern: "পূর্বাঞ্চল", southern: "দক্ষিণাঞ্চল",
 };
 
@@ -120,6 +120,25 @@ export function ExpressionCard({ e, practice = true }: { e: Expression; practice
             <ArabicText size="sm">{e.saudi_equivalent || "—"}</ArabicText>
           </div>
         </div>
+        {e.variants.length > 0 && (
+          <div className="rounded-lg border border-dashed p-2.5">
+            <p className="mb-1 text-xs font-semibold text-muted-foreground">📍 অঞ্চলভেদে অন্য রূপ</p>
+            <ul className="space-y-1">
+              {e.variants.map((v) => (
+                <li key={v.id} className="flex items-center justify-between gap-2">
+                  <span className="text-sm">
+                    <span className="font-medium">{REGION_BN[v.region] ?? v.region_label}</span>
+                    <span className="text-muted-foreground"> · {v.pronunciation_bn}</span>
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <ArabicText as="span" size="sm">{v.arabic}</ArabicText>
+                    <AudioButton text={v.arabic} audio={v.audio} size="icon-sm" />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {e.usage_note_bn && <BengaliText className="text-sm text-muted-foreground">💡 {e.usage_note_bn}</BengaliText>}
         {practice && <SpeakCheck target={e.arabic} compact />}
       </CardContent>

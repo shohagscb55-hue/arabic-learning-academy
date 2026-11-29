@@ -6,7 +6,7 @@ from core.models import PublishStatus
 from core.public import PublicAPIMixin
 
 from .models import ArabicExpression
-from .serializers import ArabicExpressionSerializer
+from .serializers import ArabicExpressionSerializer, variants_prefetch
 
 
 @extend_schema(tags=["public"])
@@ -18,4 +18,4 @@ class PublicExpressionList(PublicAPIMixin, generics.ListAPIView):
     filterset_fields = ["situation", "register", "region", "level"]
 
     def get_queryset(self):
-        return ArabicExpression.objects.filter(status=PublishStatus.PUBLISHED).prefetch_related("audio", "translations")
+        return ArabicExpression.objects.filter(status=PublishStatus.PUBLISHED).prefetch_related("audio", "translations", variants_prefetch())

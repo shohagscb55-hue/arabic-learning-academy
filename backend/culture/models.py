@@ -1,5 +1,9 @@
+from datetime import timedelta
+
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 from core.models import PublishableModel
 from core.translation import TranslationBase, mirror_legacy
@@ -34,6 +38,10 @@ class CulturalTopic(PublishableModel):
     source_name = models.CharField(max_length=200, blank=True)
     source_url = models.URLField(blank=True)
     source_checked_on = models.DateField(null=True, blank=True, help_text="Date the official source was last checked.")
+    source_checked_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                          related_name="+")
+    review_interval_days = models.PositiveSmallIntegerField(
+        default=180, help_text="Legal topics must be re-checked against the official source this often.")
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -49,9 +57,35 @@ class CulturalTopic(PublishableModel):
             "bn": {"title": "title_bn", "body": "body_bn"}, "en": {"title": "title_en"},
         })
 
+    class ReviewStatus(models.TextChoices):
+        NOT_REQUIRED = "not_required", "Custom topic (no legal source needed)"
+        UNVERIFIED = "unverified", "Source never checked"
+        VERIFIED = "verified", "Source checked recently"
+        REVIEW_DUE = "review_due", "Re-check overdue"
+
+    @property
+    def review_due_on(self):
+        """Date by which a legal topic's source must be checked again (None if never checked / not legal)."""
+        if self.kind != self.Kind.LEGAL or not self.source_checked_on:
+            return None
+        return self.source_checked_on + timedelta(days=self.review_interval_days)
+
+    @property
+    def review_status(self) -> str:
+        if self.kind != self.Kind.LEGAL:
+            return self.ReviewStatus.NOT_REQUIRED
+        if not (self.source_url and self.source_checked_on):
+            return self.ReviewStatus.UNVERIFIED
+        if self.review_due_on < timezone.localdate():
+            return self.ReviewStatus.REVIEW_DUE
+        return self.ReviewStatus.VERIFIED
+
+    def review_status_label(self) -> str:
+        return self.ReviewStatus(self.review_status).label
+
     @property
     def is_verified(self) -> bool:
-        return self.kind != self.Kind.LEGAL or bool(self.source_url and self.source_checked_on)
+        return self.review_status in (self.ReviewStatus.NOT_REQUIRED, self.ReviewStatus.VERIFIED)
 
     def __str__(self):
         return self.title_bn

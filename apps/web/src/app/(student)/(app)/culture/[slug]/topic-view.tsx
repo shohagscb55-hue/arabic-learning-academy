@@ -10,6 +10,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useApi } from "@/lib/api";
 import type { CulturalTopic } from "@/lib/types";
 
+function bnDate(iso: string | null) {
+  return iso ? new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T00:00:00`)) : "—";
+}
+
 export function CultureTopicView({ slug }: { slug: string }) {
   const { data: t, error, isLoading, mutate } = useApi<CulturalTopic>(`culture/topics/${slug}/`);
   if (isLoading) return <LoadingState rows={3} />;
@@ -19,9 +23,14 @@ export function CultureTopicView({ slug }: { slug: string }) {
       <Link href="/culture" className="text-sm text-muted-foreground hover:underline">← সৌদি সংস্কৃতি</Link>
       <PageHeader title={t.title_bn} titleAr={t.title_ar} description={`${t.kind_label === "Legal requirement" ? "⚖️ আইনি বিষয়" : "🤝 সামাজিক রীতি"} · ${t.category_label}`} />
       {t.kind === "legal" && (
-        <Card className={t.is_verified ? "border-emerald/40" : "border-amber-400"}>
+        <Card className={t.review_status === "verified" ? "border-emerald/40" : "border-amber-400"}>
           <CardContent className="space-y-1 text-sm">
-            <p className="font-semibold">{t.is_verified ? `✓ সরকারি সূত্রে যাচাই করা হয়েছে: ${t.source_checked_on}` : "⚠️ এই তথ্য এখনো সরকারি সূত্রে যাচাই করা হয়নি।"}</p>
+            <p className="font-semibold">
+              {t.review_status === "verified" && `✓ সরকারি সূত্রে যাচাই করা হয়েছে: ${bnDate(t.source_checked_on)} · পরের যাচাই: ${bnDate(t.review_due_on)}`}
+              {t.review_status === "review_due" && `⚠️ শেষ যাচাই ${bnDate(t.source_checked_on)} — আবার যাচাইয়ের সময় পেরিয়ে গেছে (${bnDate(t.review_due_on)})। নিয়ম বদলে থাকতে পারে।`}
+              {t.review_status === "unverified" && "⚠️ এই তথ্য এখনো সরকারি সূত্রে যাচাই করা হয়নি।"}
+            </p>
+            <p className="text-muted-foreground">আইন বদলাতে পারে। সিদ্ধান্ত নেওয়ার আগে সরকারি সূত্রটি দেখে নিন।</p>
             {t.source_url && (
               <a href={t.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-emerald underline">
                 {t.source_name || t.source_url} <ExternalLink className="size-3" />

@@ -51,7 +51,7 @@ export default async function CulturePage({ params }: PageProps<"/[locale]/cultu
                     {topic.kind === "legal" && (
                       <Pill className="mt-auto w-fit">
                         <ShieldCheck className="me-1 size-3.5" aria-hidden />
-                        {topic.is_verified ? t.culture.verified : t.culture.unverified}
+                        {topic.review_status === "verified" ? t.culture.verified : topic.review_status === "review_due" ? t.culture.reviewDue : t.culture.unverified}
                       </Pill>
                     )}
                   </Link>

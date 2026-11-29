@@ -2211,6 +2211,51 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/culture/topics/{slug}/mark-checked/:
+    post:
+      operationId: culture_topics_mark_checked_create
+      description: Content roles record that the official source was checked (restarts
+        the review interval).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - culture
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkCheckedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MarkCheckedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MarkCheckedRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CulturalTopic'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
   /api/v1/exams/:
     get:
       operationId: exams_list
@@ -4247,6 +4292,10 @@ paths:
           * `directions` - Asking for directions
           * `emergency` - Emergency
           * `courtesy` - Courtesy & thanks
+      - in: query
+        name: variant_of
+        schema:
+          type: integer
       tags:
       - saudi
       security:
@@ -5914,6 +5963,16 @@ components:
           items:
             $ref: '#/components/schemas/ExpressionTranslation'
           readOnly: true
+        variant_of:
+          type: integer
+          nullable: true
+          description: Regional form of another phrase with the same meaning (e.g.
+            Hijazi إيش for general وش).
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpressionVariant'
+          readOnly: true
       required:
       - arabic
       - audio
@@ -5937,6 +5996,8 @@ components:
       - situation_label
       - translations
       - usage_note_bn
+      - variant_of
+      - variants
     ArabicExpressionRequest:
       type: object
       properties:
@@ -5997,6 +6058,11 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        variant_of:
+          type: integer
+          nullable: true
+          description: Regional form of another phrase with the same meaning (e.g.
+            Hijazi إيش for general وش).
       required:
       - arabic
       - meaning_bn
@@ -6786,6 +6852,22 @@ components:
         is_verified:
           type: boolean
           readOnly: true
+        review_status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+        review_due_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        review_interval_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Legal topics must be re-checked against the official source
+            this often.
         order:
           type: integer
           maximum: 9223372036854775807
@@ -6801,6 +6883,9 @@ components:
       - kind
       - kind_label
       - order
+      - review_due_on
+      - review_interval_days
+      - review_status
       - slug
       - source_checked_on
       - source_name
@@ -6882,6 +6967,13 @@ components:
           format: date
           nullable: true
           description: Date the official source was last checked.
+        review_interval_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Legal topics must be re-checked against the official source
+            this often.
         order:
           type: integer
           maximum: 9223372036854775807
@@ -7496,6 +7588,30 @@ components:
       required:
       - language
       - meaning
+    ExpressionVariant:
+      type: object
+      properties:
+        id:
+          type: integer
+        arabic:
+          type: string
+        pronunciation_bn:
+          type: string
+        region:
+          type: string
+        region_label:
+          type: string
+        audio:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudioResource'
+      required:
+      - arabic
+      - audio
+      - id
+      - pronunciation_bn
+      - region
+      - region_label
     ForgotPasswordRequest:
       type: object
       properties:
@@ -8382,6 +8498,21 @@ components:
           minLength: 1
       required:
       - refresh
+    MarkCheckedRequest:
+      type: object
+      properties:
+        checked_on:
+          type: string
+          format: date
+          description: 'Default: today. Cannot be in the future.'
+        source_url:
+          type: string
+          format: uri
+          minLength: 1
+        source_name:
+          type: string
+          minLength: 1
+          maxLength: 200
     Message:
       type: object
       properties:
@@ -8817,6 +8948,11 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        variant_of:
+          type: integer
+          nullable: true
+          description: Regional form of another phrase with the same meaning (e.g.
+            Hijazi إيش for general وش).
     PatchedBookEditionRequest:
       type: object
       properties:
@@ -9025,6 +9161,13 @@ components:
           format: date
           nullable: true
           description: Date the official source was last checked.
+        review_interval_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Legal topics must be re-checked against the official source
+            this often.
         order:
           type: integer
           maximum: 9223372036854775807
@@ -9585,6 +9728,10 @@ components:
         is_verified:
           type: boolean
           readOnly: true
+        review_status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
         available_languages:
           type: array
           items:
@@ -9600,6 +9747,7 @@ components:
       - id
       - is_verified
       - kind
+      - review_status
       - slug
       - title
       - title_ar
@@ -9626,6 +9774,10 @@ components:
           maxLength: 200
         is_verified:
           type: boolean
+          readOnly: true
+        review_status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
           readOnly: true
         available_languages:
           type: array
@@ -9663,6 +9815,11 @@ components:
           format: date
           nullable: true
           description: Date the official source was last checked.
+        review_due_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
       required:
       - available_languages
       - body
@@ -9672,6 +9829,8 @@ components:
       - is_verified
       - key_phrases
       - kind
+      - review_due_on
+      - review_status
       - slug
       - source_checked_on
       - source_name
@@ -10118,6 +10277,18 @@ components:
       - code
       - login
       - new_password
+    ReviewStatusEnum:
+      enum:
+      - not_required
+      - unverified
+      - verified
+      - review_due
+      type: string
+      description: |-
+        * `not_required` - Custom topic (no legal source needed)
+        * `unverified` - Source never checked
+        * `verified` - Source checked recently
+        * `review_due` - Re-check overdue
     Revision:
       type: object
       properties:

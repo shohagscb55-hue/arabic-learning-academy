@@ -91,7 +91,22 @@ export interface Expression {
   usage_note_bn: string;
   level: Level;
   audio: Audio[];
+  /** Set on a regional form: the main phrase it belongs to. */
+  variant_of: number | null;
+  /** Published regional forms of this phrase (only on main phrases). */
+  variants: ExpressionVariant[];
 }
+
+export interface ExpressionVariant {
+  id: number;
+  arabic: string;
+  pronunciation_bn: string;
+  region: string;
+  region_label: string;
+  audio: Audio[];
+}
+
+export type ReviewStatus = "not_required" | "unverified" | "verified" | "review_due";
 
 export interface LessonSummary {
   id: number;
@@ -418,6 +433,8 @@ export interface CulturalTopic {
   source_url: string;
   source_checked_on: string | null;
   is_verified: boolean;
+  review_status: ReviewStatus;
+  review_due_on: string | null;
 }
 
 export interface AIMessage {

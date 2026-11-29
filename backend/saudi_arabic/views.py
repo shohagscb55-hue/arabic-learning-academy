@@ -4,7 +4,7 @@ from core.models import PublishStatus
 from core.permissions import IsAdminOrReadOnly
 
 from .models import ArabicExpression, Dialogue
-from .serializers import ArabicExpressionSerializer, DialogueSerializer
+from .serializers import ArabicExpressionSerializer, DialogueSerializer, variants_prefetch
 
 
 class PublishedForLearnersMixin:
@@ -20,11 +20,11 @@ class ArabicExpressionViewSet(PublishedForLearnersMixin, viewsets.ModelViewSet):
     queryset = ArabicExpression.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = ArabicExpressionSerializer
     permission_classes = [IsAdminOrReadOnly]
-    filterset_fields = ["situation", "register", "region", "level", "lesson"]
+    filterset_fields = ["situation", "register", "region", "level", "lesson", "variant_of"]
     search_fields = ["arabic", "meaning_bn", "meaning_en", "pronunciation_bn", "fusha_equivalent", "saudi_equivalent"]
 
     def get_queryset(self):
-        return self.scope(ArabicExpression.objects.prefetch_related("audio", "translations"))
+        return self.scope(ArabicExpression.objects.prefetch_related("audio", "translations", variants_prefetch()))
 
     def perform_destroy(self, instance):
         instance.soft_delete()
