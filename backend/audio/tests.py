@@ -102,6 +102,24 @@ class TTSTests(ApiTestCase):
         self.assertTrue(v["audio"][0]["file"].startswith("/media/audio/"))
         self.assertIn("elevenlabs.io", v["audio"][0]["attribution"])
 
+    def test_example_audio_is_separate_and_dashes_are_cleaned(self):
+        ArabicExpression.objects.filter(arabic="هلا").update(example_arabic="— خَلَّصْت؟ — تَم")
+        with mock.patch("audio.tts.urllib.request.urlopen", side_effect=lambda *a, **k: fake_response()) as op:
+            call_command("generate_audio", "--kinds", "expression_example", stdout=io.StringIO())
+            sent = op.call_args.args[0].data.decode("unicode_escape")
+        self.assertEqual(op.call_count, 1)                    # only the expression that has an example
+        self.assertNotIn("—", sent)
+        a = AudioResource.objects.get()
+        self.assertEqual((a.purpose, a.text), ("example", "خَلَّصْت؟، تَم"))
+        # main audio is still pending: purposes are tracked separately
+        kinds = {i.kind for i in pending_items({"expression", "expression_example"}, ElevenLabsProvider())}
+        self.assertEqual(kinds, {"expression"})
+
+    def test_unknown_kind_rejected(self):
+        from django.core.management.base import CommandError
+        with self.assertRaises(CommandError):
+            call_command("generate_audio", "--kinds", "letters", stdout=io.StringIO())
+
     def test_command_stops_when_voice_needs_paid_plan(self):
         body = b'{"detail":{"status":"free_users_not_allowed","message":"You need to be on the creator tier"}}'
         err = urllib.error.HTTPError("u", 400, "bad request", {}, io.BytesIO(body))

@@ -16,12 +16,15 @@ export function AudioButton({
   label = "শুনুন",
   size = "icon",
   slow = false,
+  purpose = "main",
 }: {
   text: string;
   audio?: Audio[];
   label?: string;
   size?: "icon" | "icon-sm" | "sm" | "default";
   slow?: boolean;
+  /** Which stored recording to use: the word/phrase itself or its example sentence. */
+  purpose?: "main" | "example";
 }) {
   const { speechRate } = usePrefs();
   const [playing, setPlaying] = useState(false);
@@ -29,9 +32,10 @@ export function AudioButton({
   async function play() {
     setPlaying(true);
     try {
-      const file = audio?.[0]?.file;
+      const file = audio?.find((a) => (a.purpose ?? "main") === purpose)?.file;
       if (file) {
         const el = new window.Audio(file);
+        if (slow) el.playbackRate = 0.7; // browsers keep the pitch when slowing down
         await new Promise<void>((resolve, reject) => {
           el.onended = () => resolve();
           el.onerror = () => reject(new Error("audio"));

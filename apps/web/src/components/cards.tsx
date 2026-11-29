@@ -59,7 +59,10 @@ export function VocabCard({ word, onSaved }: { word: Vocabulary; onSaved?: () =>
         </div>
         {word.example_arabic && (
           <div className="rounded-lg bg-muted/60 p-2">
-            <ArabicText size="sm">{word.example_arabic}</ArabicText>
+            <div className="flex items-center justify-end gap-2">
+              <AudioButton text={word.example_arabic} audio={word.audio} purpose="example" size="icon-sm" />
+              <ArabicText size="sm">{word.example_arabic}</ArabicText>
+            </div>
             {word.example_bn && <BengaliText className="text-sm">{word.example_bn}</BengaliText>}
           </div>
         )}
@@ -90,7 +93,7 @@ export function ExpressionCard({ e, practice = true }: { e: Expression; practice
           <div className="rounded-lg border bg-muted/40 p-3">
             <p className="mb-1 text-xs font-semibold text-muted-foreground">বাস্তব উদাহরণ</p>
             <div className="flex items-center justify-end gap-2">
-              <AudioButton text={e.example_arabic} size="icon-sm" />
+              <AudioButton text={e.example_arabic} audio={e.audio} purpose="example" size="icon-sm" />
               <ArabicText size="sm">{e.example_arabic}</ArabicText>
             </div>
             {e.example_pronunciation_bn && <BengaliText className="text-sm text-muted-foreground">উচ্চারণ: {e.example_pronunciation_bn}</BengaliText>}

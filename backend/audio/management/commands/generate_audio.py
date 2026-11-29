@@ -4,10 +4,11 @@ Examples:
     python manage.py generate_audio --dry-run
     python manage.py generate_audio --only-ids vocabulary:12,13 --limit 5
     python manage.py generate_audio --kinds vocabulary,expression --budget 6000
+    python manage.py generate_audio --kinds vocabulary_example,expression_example --budget 3000
 """
 from django.core.management.base import BaseCommand, CommandError
 
-from audio.services import pending_items, synthesize_and_store
+from audio.services import KINDS, pending_items, synthesize_and_store
 from audio.tts import TTSError, get_tts_provider
 
 
@@ -17,7 +18,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--provider", default="elevenlabs")
         parser.add_argument("--kinds", default="vocabulary,expression",
-                            help="Comma-separated: vocabulary, expression")
+                            help="Comma-separated: vocabulary, expression, vocabulary_example, expression_example")
         parser.add_argument("--limit", type=int, default=0, help="Max items this run (0 = no limit).")
         parser.add_argument("--budget", type=int, default=3000,
                             help="Max characters/credits to spend this run (safety cap).")
@@ -27,8 +28,8 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         kinds = {k.strip() for k in opts["kinds"].split(",") if k.strip()}
-        if not kinds <= {"vocabulary", "expression"}:
-            raise CommandError("--kinds accepts: vocabulary, expression")
+        if not kinds <= set(KINDS):
+            raise CommandError(f"--kinds accepts: {', '.join(KINDS)}")
         try:
             provider = get_tts_provider(opts["provider"])
         except TTSError as exc:
