@@ -196,7 +196,8 @@ def export_all(directory: Path) -> list[str]:
 
 
 def _write(path: Path, data):
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # Always LF, whatever the OS, so exports diff cleanly (see .gitattributes).
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------------------------------------- import

@@ -1,5 +1,4 @@
 """Milestone 6: content files, lesson blocks, textbook TOC tooling, revision."""
-import filecmp
 import json
 import tempfile
 from datetime import timedelta
@@ -46,8 +45,10 @@ class StarterContentTests(TestCase):
     def test_round_trip_is_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             files = export_all(Path(tmp))
-            different = [f for f in files + ["manifest.json"]
-                         if not filecmp.cmp(STARTER / f, Path(tmp) / f, shallow=False)]
+            # Compare with normalized line endings: a Windows checkout may still have CRLF.
+            def text(p):
+                return p.read_bytes().replace(b"\r\n", b"\n")
+            different = [f for f in files + ["manifest.json"] if text(STARTER / f) != text(Path(tmp) / f)]
         self.assertEqual(different, [])
 
     def test_reimport_keeps_learner_history_and_audio(self):

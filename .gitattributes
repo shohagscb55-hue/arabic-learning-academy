@@ -14,3 +14,5 @@
 *.m4a binary
 *.woff binary
 *.woff2 binary
+# Exported content files: always LF so exports diff cleanly on every OS
+backend/content/**/*.json text eol=lf
