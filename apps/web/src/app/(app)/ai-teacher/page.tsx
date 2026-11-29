@@ -36,7 +36,7 @@ function NewConversation() {
   const { data: course } = useApi<Course>(mode === "lesson" && courses?.[0] ? `curriculum/courses/${courses[0].slug}/` : null);
   const [courseSlug, setCourseSlug] = useState<string>("");
   const { data: picked } = useApi<Course>(courseSlug ? `curriculum/courses/${courseSlug}/` : null);
-  const lessons = (picked ?? course)?.modules?.flatMap((m) => m.lessons) ?? [];
+  const lessons = (picked ?? course)?.units?.flatMap((u) => u.chapters.flatMap((c) => c.lessons)) ?? [];
 
   async function start() {
     setBusy(true);

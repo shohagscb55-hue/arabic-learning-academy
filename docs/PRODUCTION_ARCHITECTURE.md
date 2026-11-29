@@ -367,7 +367,7 @@ Each milestone ends with executed tests and a short report; nothing is reported 
 | 0 | Repository & tooling: `git init`, owner's folder layout, backend app split, Docker services for PostgreSQL + Redis, root `.env.example`; later: CI skeleton, settings split | — | **Partly done (2026-11-29):** layout + app split done, 61 tests pass on SQLite, E2E unchanged. **Open:** tests on PostgreSQL (waiting for Docker Desktop), CI, settings split |
 | 1 | Architecture docs (this file) + OpenAPI skeleton | — | Review approval |
 | 2 | Accounts v2: roles, profile, email/phone, verification, reset, OTP, Google, deletion/export | `accounts` | **Done (2026-11-29):** 26 new tests, 100 backend tests pass, 15-step account E2E. **Pending owner input:** email provider (SMTP), SMS provider (+966/+880), Google OAuth client IDs; Google button and OTP-login UI follow once configured |
-| 3 | Data model v2: Language, translations, Unit/Chapter, BookEdition, Dialogue, soft delete, publishing, AuditLog + data migrations | `curriculum`, `core` | migration tests on PostgreSQL copy |
+| 3 | Data model v2: Language, translations, Unit/Chapter, BookEdition, Dialogue, soft delete, publishing, AuditLog + data migrations | `curriculum`, `core` | **Done (2026-11-29) on SQLite:** data migration verified on the dev DB (49/49 lessons), 113 backend tests, 21-step E2E. **Open:** run migrations on a PostgreSQL copy (needs Docker), automated migration tests |
 | 4 | API v1 + OpenAPI, error format, caching, generated TS client | all apps | contract tests, schema lint |
 | 5 | Website: i18n, public SSR pages, SEO (sitemap, hreflang, OG, JSON-LD), student area migrated | `frontend` | Playwright E2E (bn/en/ar, RTL), Lighthouse budget |
 | 6 | Learning engine: lesson blocks, textbook TOC tooling, revision, starter content moved to import files | `curriculum`, `assessment` | API + UI tests |
@@ -414,3 +414,22 @@ Recommended VPS for launch: 4 vCPU, 8 GB RAM, 80 GB SSD, located near Saudi Arab
 7. **Payments:** which provider for the web (e.g. Moyasar/Tap/HyperPay for Saudi cards, SSLCommerz/bKash for Bangladesh). **Google Play requires Google Play Billing for in-app digital subscriptions** on Android.
 8. **Textbooks:** to build verified chapter structures I need the actual editions (or their official tables of contents) from you. I will not invent chapter names; until then the existing original companion lessons stay labelled as such.
 9. **Legal texts:** I can draft privacy policy/terms templates, but they need legal review before going live.
+
+
+---
+
+## ADR-001: Translation storage during the transition (2026-11-29)
+
+**Decision.** Translation tables (`CourseTranslation`, `LessonTranslation`, `VocabularyTranslation`,
+`ExpressionTranslation`, `CulturalTopicTranslation`) exist now. Until the API v1 milestone, the existing
+`*_bn` / `*_en` columns remain the canonical source for Bengali and English and are mirrored into the
+translation table on every save. Arabic and future languages are written directly as translation rows.
+
+**Why.** Every existing code path (seed data, admin forms, learner-created textbook references, the web
+app) writes the legacy columns. Making them canonical for one more milestone avoids two-way sync and keeps
+the website working while the API reads translations with `?lang=` / `Accept-Language` and falls back to
+Bengali.
+
+**Consequence.** Editing a bn/en translation row directly is overwritten by the next save of its parent;
+the admin documents this. In the API v1 milestone the canonical source moves to the translation tables
+and the legacy columns are dropped (contract step).

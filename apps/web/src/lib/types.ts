@@ -1,6 +1,7 @@
 export type Level = "beginner" | "intermediate" | "advanced";
 export type LessonStatus = "not_started" | "in_progress" | "completed";
 export type Register = "fusha" | "saudi" | "both";
+export type Region = "general" | "najdi" | "hijazi" | "eastern" | "southern";
 
 export interface Profile {
   photo_url: string | null;
@@ -76,6 +77,8 @@ export interface Expression {
   situation_label: string;
   register: Register;
   register_label: string;
+  region: Region;
+  region_label: string;
   arabic: string;
   pronunciation_bn: string;
   meaning_bn: string;
@@ -92,8 +95,10 @@ export interface Expression {
 
 export interface LessonSummary {
   id: number;
-  module: number;
+  chapter: number;
   slug: string;
+  /** Title in the requested language (falls back to Bengali). */
+  title: string;
   title_bn: string;
   title_ar: string;
   title_en: string;
@@ -114,11 +119,28 @@ export interface LessonDetail extends LessonSummary {
   expressions: Expression[];
   audio: Audio[];
   exercises: { id: number; title_bn: string; kind: string; question_count: number }[];
-  course: { id: number; slug: string; title_bn: string; track: string; module_title_bn: string };
+  course: { id: number; slug: string; title_bn: string; track: string; unit_title_bn: string; chapter_title_bn: string };
+  explanation: string;
+  available_languages: string[];
+  dialogues: Dialogue[];
   neighbours: { previous: number | null; next: number | null };
 }
 
-export interface Module {
+export interface Chapter {
+  id: number;
+  unit: number;
+  slug: string;
+  title_bn: string;
+  title_ar: string;
+  description_bn: string;
+  order: number;
+  book_volume: number | null;
+  source_page_range: string;
+  textbook_verified: boolean;
+  lessons: LessonSummary[];
+}
+
+export interface Unit {
   id: number;
   course: number;
   slug: string;
@@ -126,7 +148,28 @@ export interface Module {
   title_ar: string;
   description_bn: string;
   order: number;
-  lessons: LessonSummary[];
+  chapters: Chapter[];
+}
+
+export interface DialogueLine {
+  id: number;
+  order: number;
+  speaker_bn: string;
+  arabic: string;
+  pronunciation_bn: string;
+  meaning_bn: string;
+  meaning_en: string;
+}
+
+export interface Dialogue {
+  id: number;
+  slug: string;
+  title_bn: string;
+  title_ar: string;
+  register: Register;
+  region: Region;
+  region_label: string;
+  lines: DialogueLine[];
 }
 
 export interface Course {
@@ -142,7 +185,7 @@ export interface Course {
   order: number;
   lesson_count: number;
   completed_count: number;
-  modules?: Module[];
+  units?: Unit[];
 }
 
 export interface BookVolume {

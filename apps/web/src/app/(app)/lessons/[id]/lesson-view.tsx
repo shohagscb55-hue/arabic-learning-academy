@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ExpressionCard, VocabCard } from "@/components/cards";
+import { DialoguePractice } from "@/components/dialogue-practice";
 import { LessonMarkdown } from "@/components/lesson-markdown";
 import { NotesPanel } from "@/components/notes-panel";
 import { PageUploads } from "@/components/page-uploads";
@@ -68,7 +69,7 @@ export function LessonView({ id }: { id: string }) {
         <Link href={TRACK_HREF[lesson.course.track] ?? `/courses/${lesson.course.slug}`} className="hover:underline">
           {lesson.course.title_bn}
         </Link>{" "}
-        › {lesson.course.module_title_bn}
+        › {lesson.course.unit_title_bn}
       </nav>
       <header className="space-y-2">
         {lesson.title_ar && <p dir="rtl" lang="ar" className="arabic text-3xl text-emerald">{lesson.title_ar}</p>}
@@ -98,9 +99,16 @@ export function LessonView({ id }: { id: string }) {
 
       <Card>
         <CardContent>
-          <LessonMarkdown>{lesson.explanation_bn}</LessonMarkdown>
+          <LessonMarkdown>{lesson.explanation || lesson.explanation_bn}</LessonMarkdown>
         </CardContent>
       </Card>
+
+      {lesson.dialogues.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">কথোপকথন অনুশীলন</h2>
+          {lesson.dialogues.map((d) => <DialoguePractice key={d.id} dialogue={d} />)}
+        </section>
+      )}
 
       {lesson.vocabulary.length > 0 && (
         <section className="space-y-3">

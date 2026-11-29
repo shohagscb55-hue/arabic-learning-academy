@@ -15,7 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, post, useApi } from "@/lib/api";
 import { bnNum, STATUS_BN } from "@/lib/labels";
-import type { Book, Course, LessonStatus, Module } from "@/lib/types";
+import type { Book, Chapter, Course, LessonStatus, LessonSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 function StatusIcon({ status }: { status: LessonStatus }) {
@@ -24,8 +24,8 @@ function StatusIcon({ status }: { status: LessonStatus }) {
   return <Circle className="size-5 shrink-0 text-muted-foreground/50" aria-label={STATUS_BN.not_started} />;
 }
 
-function AddReferenceDialog({ module, book, open, onOpenChange, onCreated }: {
-  module: Module; book?: Book; open: boolean; onOpenChange: (o: boolean) => void; onCreated: () => void;
+function AddReferenceDialog({ chapter, book, open, onOpenChange, onCreated }: {
+  chapter: Chapter; book?: Book; open: boolean; onOpenChange: (o: boolean) => void; onCreated: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -34,7 +34,7 @@ function AddReferenceDialog({ module, book, open, onOpenChange, onCreated }: {
     setBusy(true);
     try {
       await post("curriculum/lessons/", {
-        module: module.id,
+        chapter: chapter.id,
         title_bn: f.title_bn,
         source_reference: f.source_reference,
         book_volume: f.book_volume ? Number(f.book_volume) : null,
@@ -88,11 +88,33 @@ function AddReferenceDialog({ module, book, open, onOpenChange, onCreated }: {
   );
 }
 
+function LessonList({ lessons, emptyText }: { lessons: LessonSummary[]; emptyText: string }) {
+  if (lessons.length === 0) return <p className="text-sm text-muted-foreground">{emptyText}</p>;
+  return (
+    <ol className="divide-y">
+      {lessons.map((l, i) => (
+        <li key={l.id}>
+          <Link href={`/lessons/${l.id}`} className="flex items-center gap-3 py-3 hover:bg-muted/50 sm:px-2">
+            <StatusIcon status={l.status} />
+            <span className="w-6 text-sm text-muted-foreground">{bnNum(i + 1)}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{l.title || l.title_bn}</span>
+              {l.source_reference && <span className="block text-xs text-muted-foreground">📖 {l.source_reference}</span>}
+            </span>
+            {l.title_ar && <span dir="rtl" lang="ar" className="arabic hidden text-lg text-muted-foreground sm:block">{l.title_ar}</span>}
+            <span className={cn("text-xs", l.status === "completed" ? "text-emerald" : "text-muted-foreground")}>{bnNum(l.estimated_minutes)} মি.</span>
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function CourseView({ slug, titleAr, intro, children }: { slug: string; titleAr?: string; intro?: React.ReactNode; children?: React.ReactNode }) {
   const { data: course, error, isLoading, mutate } = useApi<Course>(`curriculum/courses/${slug}/`);
   const { data: books } = useApi<Book[]>(course?.book ? "curriculum/books/" : null);
   const courseBook = books?.find((b) => b.id === course?.book);
-  const [addTo, setAddTo] = useState<Module | null>(null);
+  const [addTo, setAddTo] = useState<Chapter | null>(null);
 
   if (isLoading) return <LoadingState rows={5} />;
   if (error || !course) return <ErrorState error={error} onRetry={() => mutate()} />;
@@ -126,47 +148,40 @@ export function CourseView({ slug, titleAr, intro, children }: { slug: string; t
 
       {children}
 
-      {course.modules?.map((m) => {
-        const isMine = m.slug === "my-textbook-lessons";
+      {course.units?.map((u) => {
+        const isMine = u.slug === "my-textbook-lessons";
+        // A unit with a single chapter of the same name shows its lessons directly (no duplicate heading).
+        const flat = u.chapters.length === 1 && u.chapters[0].slug === u.slug;
         return (
-          <Card key={m.id}>
+          <Card key={u.id}>
             <CardHeader className="flex flex-row items-start justify-between gap-2">
               <div>
-                {m.title_ar && <p dir="rtl" lang="ar" className="arabic text-lg text-emerald">{m.title_ar}</p>}
-                <CardTitle className="text-lg">{m.title_bn}</CardTitle>
-                {m.description_bn && <p className="mt-1 text-sm text-muted-foreground">{m.description_bn}</p>}
+                {u.title_ar && <p dir="rtl" lang="ar" className="arabic text-lg text-emerald">{u.title_ar}</p>}
+                <CardTitle className="text-lg">{u.title_bn}</CardTitle>
+                {u.description_bn && <p className="mt-1 text-sm text-muted-foreground">{u.description_bn}</p>}
               </div>
-              {isMine && textbook && (
-                <Button size="sm" onClick={() => setAddTo(m)}><Plus /> পাঠ যোগ করুন</Button>
+              {isMine && textbook && u.chapters[0] && (
+                <Button size="sm" onClick={() => setAddTo(u.chapters[0])}><Plus /> পাঠ যোগ করুন</Button>
               )}
             </CardHeader>
-            <CardContent>
-              {m.lessons.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{isMine ? "এখনো কোনো পাঠ যোগ করা হয়নি।" : "শীঘ্রই আসছে।"}</p>
-              ) : (
-                <ol className="divide-y">
-                  {m.lessons.map((l, i) => (
-                    <li key={l.id}>
-                      <Link href={`/lessons/${l.id}`} className="flex items-center gap-3 py-3 hover:bg-muted/50 sm:px-2">
-                        <StatusIcon status={l.status} />
-                        <span className="w-6 text-sm text-muted-foreground">{bnNum(i + 1)}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-medium">{l.title_bn}</span>
-                          {l.source_reference && <span className="block text-xs text-muted-foreground">📖 {l.source_reference}</span>}
-                        </span>
-                        {l.title_ar && <span dir="rtl" lang="ar" className="arabic hidden text-lg text-muted-foreground sm:block">{l.title_ar}</span>}
-                        <span className={cn("text-xs", l.status === "completed" ? "text-emerald" : "text-muted-foreground")}>{bnNum(l.estimated_minutes)} মি.</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              )}
+            <CardContent className="space-y-4">
+              {u.chapters.map((ch) => (
+                <div key={ch.id}>
+                  {!flat && (
+                    <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                      {ch.title_bn}
+                      {ch.textbook_verified && <span className="rounded bg-accent px-1.5 text-xs text-accent-foreground">বইয়ের সাথে মেলানো</span>}
+                    </p>
+                  )}
+                  <LessonList lessons={ch.lessons} emptyText={isMine ? "এখনো কোনো পাঠ যোগ করা হয়নি।" : "শীঘ্রই আসছে।"} />
+                </div>
+              ))}
             </CardContent>
           </Card>
         );
       })}
       {addTo && (
-        <AddReferenceDialog module={addTo} book={courseBook} open={!!addTo} onOpenChange={(o) => !o && setAddTo(null)} onCreated={() => mutate()} />
+        <AddReferenceDialog chapter={addTo} book={courseBook} open={!!addTo} onOpenChange={(o) => !o && setAddTo(null)} onCreated={() => mutate()} />
       )}
     </div>
   );

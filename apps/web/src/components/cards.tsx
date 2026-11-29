@@ -12,6 +12,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { errorMessage, post } from "@/lib/api";
 import type { Expression, Vocabulary } from "@/lib/types";
 
+const REGION_BN: Record<string, string> = {
+  najdi: "নজদি (রিয়াদ)", hijazi: "হিজাজি (জেদ্দা/মক্কা)", eastern: "পূর্বাঞ্চল", southern: "দক্ষিণাঞ্চল",
+};
+
 const POS_BN: Record<string, string> = {
   noun: "বিশেষ্য", verb: "ক্রিয়া", adjective: "বিশেষণ", pronoun: "সর্বনাম", particle: "অব্যয়", phrase: "বাক্যাংশ",
   letter: "অক্ষর", number: "সংখ্যা",
@@ -78,7 +82,12 @@ export function ExpressionCard({ e, practice = true }: { e: Expression; practice
       <CardContent className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col items-start gap-2">
-            <RegisterBadge register={e.register} />
+            <div className="flex flex-wrap gap-1">
+              <RegisterBadge register={e.register} />
+              {e.region && e.region !== "general" && (
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">📍 {REGION_BN[e.region] ?? e.region_label}</span>
+              )}
+            </div>
             <AudioButton text={e.arabic} audio={e.audio} size="sm" label="শুনুন" />
           </div>
           <ArabicText size="lg" className="text-right font-medium">{e.arabic}</ArabicText>
