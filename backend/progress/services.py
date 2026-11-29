@@ -6,7 +6,9 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from .models import DailyGoal, LearningProgress, LearningStreak, SavedWord, today
+from vocabulary.models import SavedWord
+
+from .models import DailyGoal, LearningProgress, LearningStreak, today
 
 
 def get_today_goal(user) -> DailyGoal:
@@ -53,7 +55,7 @@ def mark_lesson(user, lesson, *, status: str, score_percent: int | None = None) 
 
 def weak_topics(user, *, days: int = 30, min_answers: int = 3, limit: int = 5) -> list[dict]:
     """Topics where the learner's accuracy is below 70% over recent answers."""
-    from assessment.models import QuestionResponse
+    from examinations.models import QuestionResponse
 
     since = timezone.now() - timedelta(days=days)
     rows = (QuestionResponse.objects.filter(user=user, created_at__gte=since).exclude(question__topic="")
@@ -69,7 +71,7 @@ def weak_topics(user, *, days: int = 30, min_answers: int = 3, limit: int = 5) -
 
 
 def monthly_report(user, year: int, month: int) -> dict:
-    from assessment.models import ExamAttempt
+    from examinations.models import ExamAttempt
 
     goals = DailyGoal.objects.filter(user=user, date__year=year, date__month=month)
     minutes = defaultdict(float)

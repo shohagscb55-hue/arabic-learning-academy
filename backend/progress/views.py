@@ -10,15 +10,16 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from curriculum.models import Lesson, Vocabulary
-from curriculum.serializers import VocabularySerializer
-from curriculum.views import visible_lessons_q
+from courses.models import Lesson
+from courses.selectors import visible_lessons_q
+from vocabulary.models import SavedWord, Vocabulary
+from vocabulary.serializers import VocabularySerializer
 
 from . import services
-from .models import DailyGoal, LearningNote, LearningProgress, SavedWord, today
+from .models import DailyGoal, LearningNote, LearningProgress, today
 from .serializers import (
     ActivitySerializer, DailyGoalSerializer, LearningNoteSerializer, LearningProgressSerializer,
-    LessonStatusSerializer, ReviewSerializer, SavedWordSerializer, StreakSerializer,
+    LessonStatusSerializer, StreakSerializer,
 )
 
 
@@ -108,38 +109,6 @@ class LessonProgressViewSet(viewsets.ReadOnlyModelViewSet):
             raise ValidationError({"status": "এই পাঠের অনুশীলন শেষ করলে পাঠটি সম্পন্ন হবে।"})
         progress = services.mark_lesson(request.user, lesson, status=ser.validated_data["status"])
         return Response(LearningProgressSerializer(progress).data)
-
-
-class SavedWordViewSet(viewsets.ModelViewSet):
-    serializer_class = SavedWordSerializer
-    filterset_fields = ["box"]
-    search_fields = ["vocabulary__arabic", "vocabulary__meaning_bn"]
-
-    def get_queryset(self):
-        return SavedWord.objects.filter(user=self.request.user).select_related("vocabulary").prefetch_related(
-            "vocabulary__audio")
-
-    def perform_create(self, serializer):
-        try:
-            with transaction.atomic():
-                serializer.save(user=self.request.user)
-        except IntegrityError:
-            raise ValidationError({"vocabulary": "শব্দটি আগেই সংরক্ষণ করা আছে।"})
-        services.record_activity(self.request.user, words=1)
-
-    @action(detail=False, methods=["get"])
-    def due(self, request):
-        qs = self.get_queryset().filter(due_date__lte=today())[:30]
-        return Response(self.get_serializer(qs, many=True).data)
-
-    @action(detail=True, methods=["post"])
-    def review(self, request, pk=None):
-        word = self.get_object()
-        ser = ReviewSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
-        word.review(ser.validated_data["correct"])
-        services.record_activity(request.user, category="revision", minutes=0.25)
-        return Response(self.get_serializer(word).data)
 
 
 class LearningNoteViewSet(viewsets.ModelViewSet):

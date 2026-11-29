@@ -9,6 +9,12 @@ class TimeStampedModel(models.Model):
         abstract = True
 
 
+class Register(models.TextChoices):
+    FUSHA = "fusha", "Formal Arabic (Fusha)"
+    SAUDI = "saudi", "Saudi dialect"
+    BOTH = "both", "Used in both"
+
+
 class Level(models.TextChoices):
     BEGINNER = "beginner", "Beginner"
     INTERMEDIATE = "intermediate", "Intermediate"

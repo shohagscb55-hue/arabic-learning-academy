@@ -1,8 +1,6 @@
 from rest_framework import serializers
 
-from curriculum.serializers import VocabularySerializer
-
-from .models import DailyGoal, LearningNote, LearningProgress, LearningStreak, SavedWord
+from .models import DailyGoal, LearningNote, LearningProgress, LearningStreak
 
 
 class DailyGoalSerializer(serializers.ModelSerializer):
@@ -54,21 +52,6 @@ class LessonStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=[LearningProgress.Status.IN_PROGRESS, LearningProgress.Status.COMPLETED])
 
 
-class SavedWordSerializer(serializers.ModelSerializer):
-    vocabulary_detail = VocabularySerializer(source="vocabulary", read_only=True)
-    is_mastered = serializers.BooleanField(read_only=True)
-
-    class Meta:
-        model = SavedWord
-        fields = ["id", "vocabulary", "vocabulary_detail", "box", "due_date", "correct_count", "wrong_count",
-                  "last_reviewed_at", "personal_note_bn", "is_mastered", "created_at"]
-        read_only_fields = ["box", "due_date", "correct_count", "wrong_count", "last_reviewed_at", "created_at"]
-
-
-class ReviewSerializer(serializers.Serializer):
-    correct = serializers.BooleanField()
-
-
 class LearningNoteSerializer(serializers.ModelSerializer):
     lesson_title_bn = serializers.CharField(source="lesson.title_bn", read_only=True, default=None)
     video_title = serializers.CharField(source="video.title", read_only=True, default=None)
@@ -82,7 +65,7 @@ class LearningNoteSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         from django.db.models import Q
 
-        from curriculum.views import visible_lessons_q
+        from courses.selectors import visible_lessons_q
         user = self.context["request"].user
         lesson, video = attrs.get("lesson"), attrs.get("video")
         if lesson and not type(lesson).objects.filter(visible_lessons_q(user), pk=lesson.pk).exists():

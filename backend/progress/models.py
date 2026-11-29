@@ -5,7 +5,7 @@ from django.db import models
 from django.utils import timezone
 
 from core.models import TimeStampedModel
-from curriculum.models import Lesson, Vocabulary
+from courses.models import Lesson
 
 
 def today() -> date:
@@ -98,47 +98,12 @@ class LearningStreak(models.Model):
         return self.last_active_date is not None and self.last_active_date >= today() - timedelta(days=1)
 
 
-class SavedWord(TimeStampedModel):
-    """Spaced repetition (Leitner boxes 1–5; intervals 1, 2, 4, 8, 16 days)."""
-
-    INTERVALS = {1: 1, 2: 2, 3: 4, 4: 8, 5: 16}
-
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_words")
-    vocabulary = models.ForeignKey(Vocabulary, on_delete=models.CASCADE, related_name="saved_by")
-    box = models.PositiveSmallIntegerField(default=1)
-    due_date = models.DateField(default=today)
-    correct_count = models.PositiveIntegerField(default=0)
-    wrong_count = models.PositiveIntegerField(default=0)
-    last_reviewed_at = models.DateTimeField(null=True, blank=True)
-    personal_note_bn = models.CharField(max_length=500, blank=True)
-
-    class Meta:
-        ordering = ["due_date", "box", "id"]
-        constraints = [models.UniqueConstraint(fields=["user", "vocabulary"], name="uniq_saved_word")]
-        indexes = [models.Index(fields=["user", "due_date"])]
-
-    def review(self, correct: bool) -> None:
-        if correct:
-            self.box = min(self.box + 1, 5)
-            self.correct_count += 1
-        else:
-            self.box = 1
-            self.wrong_count += 1
-        self.due_date = today() + timedelta(days=self.INTERVALS[self.box])
-        self.last_reviewed_at = timezone.now()
-        self.save()
-
-    @property
-    def is_mastered(self) -> bool:
-        return self.box >= 5
-
-
 class LearningNote(TimeStampedModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notes")
     title = models.CharField(max_length=200)
     body = models.TextField()
     lesson = models.ForeignKey(Lesson, null=True, blank=True, on_delete=models.SET_NULL, related_name="notes")
-    video = models.ForeignKey("videos.VideoResource", null=True, blank=True, on_delete=models.SET_NULL, related_name="notes")
+    video = models.ForeignKey("youtube.VideoResource", null=True, blank=True, on_delete=models.SET_NULL, related_name="notes")
     pinned = models.BooleanField(default=False)
 
     class Meta:

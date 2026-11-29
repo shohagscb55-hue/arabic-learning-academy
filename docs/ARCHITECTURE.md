@@ -25,12 +25,12 @@ arabic-learning-academy/
 │   ├── ai_teacher/              AIConversation, AIMessage, provider abstraction, Bengali prompts
 │   ├── core/                    shared permissions, throttles, Arabic text utilities
 │   └── requirements.txt
-├── frontend/                    Next.js (App Router) + TypeScript + Tailwind + shadcn/ui
+├── apps/web/                    Next.js (App Router) + TypeScript + Tailwind + shadcn/ui
 │   ├── src/app/                 routes (dashboard, madinah, bayna-yadayk, saudi, …)
 │   ├── src/app/api/             auth route handlers + backend proxy (tokens in httpOnly cookies)
 │   ├── src/components/          reusable UI (ArabicText, BengaliText, AudioButton, …)
 │   └── src/lib/                 API client, types, speech helpers
-├── deploy/                      nginx, systemd, backup script, env examples
+├── infrastructure/              nginx, docker, systemd units, backup script
 └── docs/                        this file, INSTALL.md, DEPLOYMENT.md
 ```
 

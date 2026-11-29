@@ -27,7 +27,7 @@ class AIConversationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"lesson": "কোন পাঠ শিখতে চান বেছে নিন।"})
         lesson = attrs.get("lesson")
         if lesson:
-            from curriculum.views import visible_lessons_q
+            from courses.selectors import visible_lessons_q
             user = self.context["request"].user
             if not type(lesson).objects.filter(visible_lessons_q(user), pk=lesson.pk).exists():
                 raise serializers.ValidationError({"lesson": "পাঠটি পাওয়া যায়নি।"})

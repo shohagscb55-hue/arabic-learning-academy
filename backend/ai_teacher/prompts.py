@@ -89,7 +89,7 @@ SCENARIOS = {
 
 def adapt_difficulty(user) -> int:
     """Nudges profile.ai_difficulty from recent accuracy (last 40 graded answers)."""
-    from assessment.models import QuestionResponse
+    from examinations.models import QuestionResponse
 
     profile = user.profile
     recent = list(QuestionResponse.objects.filter(user=user).values_list("is_correct", flat=True)[:40])
@@ -107,7 +107,8 @@ def adapt_difficulty(user) -> int:
 
 
 def learner_memory(user, conversation) -> str:
-    from progress.models import LearningProgress, SavedWord
+    from progress.models import LearningProgress
+    from vocabulary.models import SavedWord
     from progress.services import get_streak, weak_topics
 
     profile = user.profile

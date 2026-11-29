@@ -1,0 +1,49 @@
+# Local development services: PostgreSQL + Redis.
+# Start:  docker compose -f infrastructure/docker/docker-compose.yml up -d
+# Stop:   docker compose -f infrastructure/docker/docker-compose.yml down        (data is kept in volumes)
+#
+# Ports bind to 127.0.0.1 only. 5433 / 6380 avoid clashing with any PostgreSQL / Redis already
+# installed on the machine. Matching backend settings:
+#   DATABASE_URL=postgres://arabic:arabic_dev_password@127.0.0.1:5433/arabic_academy
+#   REDIS_URL=redis://127.0.0.1:6380/0
+# These credentials are for local development only — never reuse them in production.
+
+name: arabic-academy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: arabic_academy
+      POSTGRES_USER: arabic
+      POSTGRES_PASSWORD: arabic_dev_password
+      # Arabic / Bengali text sorts correctly with an ICU collation.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=icu --icu-locale=und"
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arabic -d arabic_academy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:

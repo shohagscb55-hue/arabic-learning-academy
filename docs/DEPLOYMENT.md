@@ -31,7 +31,7 @@ with the commands above, outside CloudPanel.
 sudo -iu arabic
 git clone <your repo> app && cd app/backend
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env && nano .env      # set SECRET_KEY, DATABASE_URL, domain, API keys
+cp ../.env.example ../.env && nano ../.env   # repository-root .env: SECRET_KEY, DATABASE_URL, domain, API keys
 mkdir -p /home/arabic/media /home/arabic/logs /home/arabic/backups
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py collectstatic --noinput
@@ -40,12 +40,12 @@ mkdir -p /home/arabic/media /home/arabic/logs /home/arabic/backups
 .venv/bin/python manage.py check --deploy
 ```
 Set `DJANGO_MEDIA_ROOT=/home/arabic/media` and `DJANGO_LOG_DIR=/home/arabic/logs` in `.env`.
-`chmod 600 .env` — it holds the secret key and API keys.
+`chmod 600 /home/arabic/app/.env` — it holds the secret key and API keys.
 
 ## 4. Frontend
 
 ```bash
-cd /home/arabic/app/frontend
+cd /home/arabic/app/apps/web
 npm ci
 npm run build
 # standalone output needs static assets copied next to it:
@@ -56,8 +56,8 @@ cp -r public .next/standalone/public
 ## 5. Services
 
 ```bash
-sudo cp /home/arabic/app/deploy/arabic-backend.service /etc/systemd/system/
-sudo cp /home/arabic/app/deploy/arabic-frontend.service /etc/systemd/system/
+sudo cp /home/arabic/app/infrastructure/deployment/arabic-backend.service /etc/systemd/system/
+sudo cp /home/arabic/app/infrastructure/deployment/arabic-frontend.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now arabic-backend arabic-frontend
 systemctl status arabic-backend arabic-frontend
@@ -69,9 +69,9 @@ systemctl status arabic-backend arabic-frontend
 1. CloudPanel → *Add Site* → *Create a Reverse Proxy* → domain `arabic.example.com`, reverse proxy URL `http://127.0.0.1:3000`.
 2. *SSL/TLS* → *New Let's Encrypt Certificate*.
 3. *Vhost* → add the `/admin/`, `/static/`, `/media/audio/` and `/media/` location blocks from
-   [deploy/nginx.conf](../deploy/nginx.conf), plus `client_max_body_size 12m;` and `proxy_read_timeout 180s;`.
+   [infrastructure/nginx/nginx.conf](../infrastructure/nginx/nginx.conf), plus `client_max_body_size 12m;` and `proxy_read_timeout 180s;`.
 
-Without CloudPanel, use `deploy/nginx.conf` directly and obtain a certificate with certbot.
+Without CloudPanel, use `infrastructure/nginx/nginx.conf` directly and obtain a certificate with certbot.
 
 Important: Nginx must pass `X-Forwarded-For $proxy_add_x_forwarded_for` and the backend must have
 `DRF_NUM_PROXIES=1`, otherwise rate limits apply to all users together.
@@ -79,9 +79,9 @@ Important: Nginx must pass `X-Forwarded-For $proxy_add_x_forwarded_for` and the 
 ## 7. Backups
 
 ```bash
-chmod +x /home/arabic/app/deploy/backup.sh
+chmod +x /home/arabic/app/infrastructure/deployment/backup.sh
 crontab -e     # as user arabic
-15 3 * * * /home/arabic/app/deploy/backup.sh >> /home/arabic/logs/backup.log 2>&1
+15 3 * * * /home/arabic/app/infrastructure/deployment/backup.sh >> /home/arabic/logs/backup.log 2>&1
 ```
 Copy `/home/arabic/backups` off the server regularly (rclone, object storage). Test a restore once.
 
@@ -90,7 +90,7 @@ Copy `/home/arabic/backups` off the server regularly (rclone, object storage). T
 ```bash
 cd /home/arabic/app && git pull
 cd backend && .venv/bin/pip install -r requirements.txt && .venv/bin/python manage.py migrate && .venv/bin/python manage.py collectstatic --noinput
-cd ../frontend && npm ci && npm run build && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public
+cd ../apps/web && npm ci && npm run build && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public
 sudo systemctl restart arabic-backend arabic-frontend
 ```
 

@@ -12,7 +12,8 @@ from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR.parent / ".env")        # repository-root .env (shared template)
+load_dotenv(BASE_DIR / ".env", override=True)  # optional backend-only overrides
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -47,9 +48,16 @@ INSTALLED_APPS = [
     "django_filters",
     "core",
     "accounts",
-    "curriculum",
-    "videos",
-    "assessment",
+    "courses",
+    "textbooks",
+    "vocabulary",
+    "saudi_arabic",
+    "culture",
+    "audio",
+    "youtube",
+    "examinations",
+    "subscriptions",
+    "notifications",
     "progress",
     "ai_teacher",
 ]

@@ -5,7 +5,6 @@ from . import views
 
 router = DefaultRouter()
 router.register("lessons", views.LessonProgressViewSet, basename="lesson-progress")
-router.register("saved-words", views.SavedWordViewSet, basename="saved-word")
 router.register("notes", views.LearningNoteViewSet, basename="note")
 
 urlpatterns = [

@@ -2,7 +2,8 @@ from datetime import timedelta
 from unittest import mock
 
 from core.tests.base import ApiTestCase
-from progress.models import LearningStreak, SavedWord, today
+from progress.models import LearningStreak, today
+from vocabulary.models import SavedWord
 
 
 class StreakTests(ApiTestCase):

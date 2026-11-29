@@ -1,7 +1,15 @@
 # Local installation
 
-Requirements: Python 3.12+, Node.js 20.9+ (tested on 26), npm. PostgreSQL is optional locally — without
-`DATABASE_URL` the backend uses SQLite.
+Requirements: Python 3.12+, Node.js 20.9+ (tested on 26), npm, Docker Desktop (for PostgreSQL + Redis).
+
+## 0. Local services (PostgreSQL + Redis)
+
+```bash
+docker compose -f infrastructure/docker/docker-compose.yml up -d
+```
+Then in the root `.env`:
+`DATABASE_URL=postgres://arabic:arabic_dev_password@127.0.0.1:5433/arabic_academy` and
+`REDIS_URL=redis://127.0.0.1:6380/0`. Without `DATABASE_URL` the backend falls back to SQLite.
 
 ## 1. Backend (Django API)
 
@@ -11,7 +19,7 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-cp .env.example .env        # then edit: for local dev set DJANGO_DEBUG=1, DRF_NUM_PROXIES=0,
+cp ../.env.example ../.env  # repository-root .env; then edit: for local dev set DJANGO_DEBUG=1, DRF_NUM_PROXIES=0,
                             # remove DATABASE_URL to use SQLite, add ANTHROPIC_API_KEY if you have one
 python manage.py migrate
 python manage.py seed_content          # original starter curriculum (safe to re-run)
@@ -31,7 +39,7 @@ python manage.py test        # 61 tests: auth, permissions, grading, progress, A
 ## 2. Frontend (Next.js)
 
 ```bash
-cd frontend
+cd apps/web
 npm install
 # create .env.local with:
 #   BACKEND_URL=http://127.0.0.1:8000

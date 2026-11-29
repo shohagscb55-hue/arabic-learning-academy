@@ -8,7 +8,7 @@ from ai_teacher.prompts import TEACHER_RULES, build_system_blocks
 from ai_teacher.providers import AIProviderError, AIReply, AnthropicProvider
 from ai_teacher.services import _history
 from core.tests.base import ApiTestCase
-from progress.models import SavedWord
+from vocabulary.models import SavedWord
 
 
 @override_settings(AI_PROVIDER="mock")

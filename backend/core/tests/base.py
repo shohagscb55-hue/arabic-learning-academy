@@ -2,8 +2,9 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from rest_framework.test import APITestCase
 
-from assessment.models import Answer, Exercise, Question
-from curriculum.models import Course, Lesson, Module, Vocabulary
+from examinations.models import Answer, Exercise, Question
+from courses.models import Course, Lesson, Module
+from vocabulary.models import Vocabulary
 
 User = get_user_model()
 

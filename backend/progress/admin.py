@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import DailyGoal, LearningNote, LearningProgress, LearningStreak, SavedWord
+from .models import DailyGoal, LearningNote, LearningProgress, LearningStreak
 
 
 @admin.register(LearningProgress)
@@ -15,5 +15,4 @@ class DailyGoalAdmin(admin.ModelAdmin):
 
 
 admin.site.register(LearningStreak)
-admin.site.register(SavedWord)
 admin.site.register(LearningNote)

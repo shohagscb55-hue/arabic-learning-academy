@@ -364,7 +364,7 @@ Each milestone ends with executed tests and a short report; nothing is reported 
 
 | # | Milestone | Builds on existing | Acceptance (executed) |
 |---|---|---|---|
-| 0 | Repository & tooling: `git init`, CI skeleton, settings split, PostgreSQL + Redis available for tests | — | CI green; tests run on PostgreSQL |
+| 0 | Repository & tooling: `git init`, owner's folder layout, backend app split, Docker services for PostgreSQL + Redis, root `.env.example`; later: CI skeleton, settings split | — | **Partly done (2026-11-29):** layout + app split done, 61 tests pass on SQLite, E2E unchanged. **Open:** tests on PostgreSQL (waiting for Docker Desktop), CI, settings split |
 | 1 | Architecture docs (this file) + OpenAPI skeleton | — | Review approval |
 | 2 | Accounts v2: roles, profile, email/phone, verification, reset, OTP, Google, deletion/export | `accounts` | auth + RBAC test suite |
 | 3 | Data model v2: Language, translations, Unit/Chapter, BookEdition, Dialogue, soft delete, publishing, AuditLog + data migrations | `curriculum`, `core` | migration tests on PostgreSQL copy |

@@ -1,0 +1,22 @@
+# /etc/systemd/system/arabic-backend.service
+[Unit]
+Description=Arabic Learning Academy - Django API (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=arabic
+Group=arabic
+WorkingDirectory=/home/arabic/app/backend
+EnvironmentFile=/home/arabic/app/.env
+ExecStart=/home/arabic/app/backend/.venv/bin/gunicorn config.wsgi:application \
+    --bind 127.0.0.1:8000 --workers 3 --timeout 180 \
+    --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

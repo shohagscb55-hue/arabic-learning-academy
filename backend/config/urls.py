@@ -9,14 +9,20 @@ def health(request):
     return JsonResponse({"status": "ok"})
 
 
+# URL paths are unchanged from the pre-restructure API so the website keeps working.
+# The versioned /api/v1/ layout replaces these in the API milestone.
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health),
     path("api/auth/", include("accounts.urls")),
-    path("api/curriculum/", include("curriculum.urls")),
-    path("api/assessment/", include("assessment.urls")),
+    path("api/", include("courses.urls")),
+    path("api/", include("textbooks.urls")),
+    path("api/", include("vocabulary.urls")),
+    path("api/", include("saudi_arabic.urls")),
+    path("api/", include("culture.urls")),
+    path("api/assessment/", include("examinations.urls")),
     path("api/progress/", include("progress.urls")),
-    path("api/videos/", include("videos.urls")),
+    path("api/videos/", include("youtube.urls")),
     path("api/ai/", include("ai_teacher.urls")),
 ]
 
