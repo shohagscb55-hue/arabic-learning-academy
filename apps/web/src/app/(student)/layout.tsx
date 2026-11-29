@@ -1,27 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri, Noto_Naskh_Arabic } from "next/font/google";
 
 import { Providers } from "@/components/providers";
+import { fontVariables } from "@/lib/fonts";
 
-import "./globals.css";
-
-const bengali = Hind_Siliguri({
-  variable: "--font-bengali",
-  subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const naskh = Noto_Naskh_Arabic({
-  variable: "--font-naskh",
-  subsets: ["arabic"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-});
+import "../globals.css";
 
 export const metadata: Metadata = {
   title: { default: "আরবি একাডেমি", template: "%s · আরবি একাডেমি" },
   description: "বাংলাভাষীদের জন্য আরবি শেখা — মদিনা কোর্স, বাইনা ইয়াদাইক, সৌদি কথ্য আরবি ও AI শিক্ষক।",
+  // Personal learning area: nothing here belongs in search results (public pages live under /bn, /en, /ar).
+  robots: { index: false, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -33,9 +21,10 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/** Root layout of the signed-in student area and the sign-in pages (Bengali UI). */
+export default function StudentRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" dir="ltr" suppressHydrationWarning className={`${bengali.variable} ${naskh.variable} h-full antialiased`}>
+    <html lang="bn" dir="ltr" suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full">
         <Providers>{children}</Providers>
       </body>

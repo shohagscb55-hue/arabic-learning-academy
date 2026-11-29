@@ -3169,6 +3169,281 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/public/courses/:
+    get:
+      operationId: public_courses_list
+      description: Published courses (no login).
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - ar
+          - bn
+          - en
+        description: Content language (also Accept-Language); falls back to Bengali.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicCourse'
+          description: ''
+  /api/v1/public/courses/{slug}/:
+    get:
+      operationId: public_courses_retrieve
+      description: 'Course outline: units → chapters → published lessons (no login).'
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - ar
+          - bn
+          - en
+        description: Content language (also Accept-Language); falls back to Bengali.
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicCourseDetail'
+          description: ''
+  /api/v1/public/culture/topics/:
+    get:
+      operationId: public_culture_topics_list
+      description: Published Saudi culture and legal topics (no login).
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - ar
+          - bn
+          - en
+        description: Content language (also Accept-Language); falls back to Bengali.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicCultureTopic'
+          description: ''
+  /api/v1/public/culture/topics/{slug}/:
+    get:
+      operationId: public_culture_topics_retrieve
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - ar
+          - bn
+          - en
+        description: Content language (also Accept-Language); falls back to Bengali.
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicCultureTopicDetail'
+          description: ''
+  /api/v1/public/lessons/{id}/:
+    get:
+      operationId: public_lessons_retrieve
+      description: One published lesson with its words, phrases and dialogues (no
+        login, no answer keys).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - ar
+          - bn
+          - en
+        description: Content language (also Accept-Language); falls back to Bengali.
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicLesson'
+          description: ''
+  /api/v1/public/saudi/expressions/:
+    get:
+      operationId: public_saudi_expressions_list
+      description: All published Saudi expressions, ordered by situation (no login).
+        Small fixed set, not paginated.
+      parameters:
+      - in: query
+        name: level
+        schema:
+          type: string
+          enum:
+          - advanced
+          - beginner
+          - intermediate
+        description: |-
+          * `beginner` - Beginner
+          * `intermediate` - Intermediate
+          * `advanced` - Advanced
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: region
+        schema:
+          type: string
+          enum:
+          - eastern
+          - general
+          - hijazi
+          - najdi
+          - southern
+        description: |-
+          Where this wording is typical; 'general' if used across the Kingdom.
+
+          * `general` - Common across Saudi Arabia
+          * `najdi` - Najdi (Riyadh / central)
+          * `hijazi` - Hijazi (Jeddah / Makkah / Madinah)
+          * `eastern` - Eastern Province
+          * `southern` - Southern
+      - in: query
+        name: register
+        schema:
+          type: string
+          enum:
+          - both
+          - fusha
+          - saudi
+        description: |-
+          * `fusha` - Formal Arabic (Fusha)
+          * `saudi` - Saudi dialect
+          * `both` - Used in both
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: situation
+        schema:
+          type: string
+          enum:
+          - appointment
+          - colleague
+          - courtesy
+          - customer
+          - directions
+          - emergency
+          - greetings
+          - introduction
+          - manager
+          - questions
+          - restaurant
+          - shopping
+          - transport
+          - workplace
+        description: |-
+          * `greetings` - Greetings
+          * `introduction` - Introducing yourself
+          * `questions` - Asking questions
+          * `shopping` - Shopping & bargaining
+          * `restaurant` - Restaurant
+          * `transport` - Taxi & transportation
+          * `workplace` - Workplace
+          * `manager` - Talking to managers
+          * `customer` - Talking to customers
+          * `colleague` - Talking to colleagues
+          * `appointment` - Making appointments
+          * `directions` - Asking for directions
+          * `emergency` - Emergency
+          * `courtesy` - Courtesy & thanks
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ArabicExpression'
+          description: ''
   /api/v1/saudi/dialogues/:
     get:
       operationId: saudi_dialogues_list
@@ -5771,6 +6046,16 @@ components:
           $ref: '#/components/schemas/ChannelEnum'
       required:
       - channel
+    ContentLanguageEnum:
+      enum:
+      - bn
+      - en
+      - ar
+      type: string
+      description: |-
+        * `bn` - Bengali
+        * `en` - English
+        * `ar` - Arabic
     CourseDetail:
       type: object
       description: Adds the translation for the requested language (falls back to
@@ -8260,7 +8545,7 @@ components:
         level:
           $ref: '#/components/schemas/LevelEnum'
         category:
-          $ref: '#/components/schemas/VideoResourceCategoryEnum'
+          $ref: '#/components/schemas/VideoCategoryEnum'
         topic:
           type: string
           maxLength: 100
@@ -8353,6 +8638,472 @@ components:
           format: binary
       required:
       - photo
+    PublicChapter:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+        title_ar:
+          type: string
+          maxLength: 200
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicLessonSummary'
+          readOnly: true
+      required:
+      - id
+      - lessons
+      - order
+      - slug
+      - title
+      - title_ar
+    PublicCourse:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        track:
+          $ref: '#/components/schemas/TrackEnum'
+        title:
+          type: string
+          readOnly: true
+        title_ar:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          readOnly: true
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        is_free:
+          type: boolean
+          description: False = premium content (enforced in the subscriptions milestone).
+        lesson_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - description
+      - id
+      - is_free
+      - lesson_count
+      - level
+      - slug
+      - title
+      - title_ar
+      - track
+      - updated_at
+    PublicCourseDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        track:
+          $ref: '#/components/schemas/TrackEnum'
+        title:
+          type: string
+          readOnly: true
+        title_ar:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          readOnly: true
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        is_free:
+          type: boolean
+          description: False = premium content (enforced in the subscriptions milestone).
+        lesson_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicUnit'
+          readOnly: true
+      required:
+      - description
+      - id
+      - is_free
+      - lesson_count
+      - level
+      - slug
+      - title
+      - title_ar
+      - track
+      - units
+      - updated_at
+    PublicCultureTopic:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        kind:
+          $ref: '#/components/schemas/CulturalTopicKindEnum'
+        category:
+          $ref: '#/components/schemas/CulturalTopicCategoryEnum'
+        title:
+          type: string
+          readOnly: true
+        title_ar:
+          type: string
+          maxLength: 200
+        is_verified:
+          type: boolean
+          readOnly: true
+        available_languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentLanguageEnum'
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - available_languages
+      - category
+      - id
+      - is_verified
+      - kind
+      - slug
+      - title
+      - title_ar
+      - updated_at
+    PublicCultureTopicDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        kind:
+          $ref: '#/components/schemas/CulturalTopicKindEnum'
+        category:
+          $ref: '#/components/schemas/CulturalTopicCategoryEnum'
+        title:
+          type: string
+          readOnly: true
+        title_ar:
+          type: string
+          maxLength: 200
+        is_verified:
+          type: boolean
+          readOnly: true
+        available_languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentLanguageEnum'
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        body:
+          type: string
+          readOnly: true
+        body_language:
+          allOf:
+          - $ref: '#/components/schemas/ContentLanguageEnum'
+          readOnly: true
+        key_phrases:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArabicExpression'
+          readOnly: true
+        source_name:
+          type: string
+          maxLength: 200
+        source_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        source_checked_on:
+          type: string
+          format: date
+          nullable: true
+          description: Date the official source was last checked.
+      required:
+      - available_languages
+      - body
+      - body_language
+      - category
+      - id
+      - is_verified
+      - key_phrases
+      - kind
+      - slug
+      - source_checked_on
+      - source_name
+      - source_url
+      - title
+      - title_ar
+      - updated_at
+    PublicLesson:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+        title_bn:
+          type: string
+          maxLength: 200
+        title_ar:
+          type: string
+          maxLength: 200
+        skill:
+          $ref: '#/components/schemas/SkillEnum'
+        topic:
+          type: string
+          description: e.g. greetings, workplace
+          maxLength: 60
+        estimated_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        has_translation:
+          type: boolean
+          description: True when the lesson's explanation exists in the requested
+            language (not a Bengali fallback).
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        explanation:
+          type: string
+          readOnly: true
+        explanation_language:
+          allOf:
+          - $ref: '#/components/schemas/ContentLanguageEnum'
+          readOnly: true
+        available_languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentLanguageEnum'
+          readOnly: true
+        vocabulary:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vocabulary'
+          readOnly: true
+        expressions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArabicExpression'
+          readOnly: true
+        dialogues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dialogue'
+          readOnly: true
+        audio:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudioResource'
+          readOnly: true
+        course:
+          allOf:
+          - $ref: '#/components/schemas/PublicLessonCourse'
+          readOnly: true
+        neighbours:
+          allOf:
+          - $ref: '#/components/schemas/PublicLessonNeighbours'
+          readOnly: true
+        exercise_count:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - audio
+      - available_languages
+      - course
+      - dialogues
+      - estimated_minutes
+      - exercise_count
+      - explanation
+      - explanation_language
+      - expressions
+      - has_translation
+      - id
+      - neighbours
+      - published_at
+      - skill
+      - slug
+      - title
+      - title_ar
+      - title_bn
+      - topic
+      - updated_at
+      - vocabulary
+    PublicLessonCourse:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        track:
+          type: string
+        unit_title:
+          type: string
+        chapter_title:
+          type: string
+      required:
+      - chapter_title
+      - slug
+      - title
+      - track
+      - unit_title
+    PublicLessonNeighbours:
+      type: object
+      properties:
+        previous:
+          type: integer
+          nullable: true
+        next:
+          type: integer
+          nullable: true
+      required:
+      - next
+      - previous
+    PublicLessonSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+        title_bn:
+          type: string
+          maxLength: 200
+        title_ar:
+          type: string
+          maxLength: 200
+        skill:
+          $ref: '#/components/schemas/SkillEnum'
+        topic:
+          type: string
+          description: e.g. greetings, workplace
+          maxLength: 60
+        estimated_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        has_translation:
+          type: boolean
+          description: True when the lesson's explanation exists in the requested
+            language (not a Bengali fallback).
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - estimated_minutes
+      - has_translation
+      - id
+      - skill
+      - slug
+      - title
+      - title_ar
+      - title_bn
+      - topic
+      - updated_at
+    PublicUnit:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+        title_ar:
+          type: string
+          maxLength: 200
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicChapter'
+          readOnly: true
+      required:
+      - chapters
+      - id
+      - order
+      - slug
+      - title
+      - title_ar
     PurposeEnum:
       enum:
       - main
@@ -9127,6 +9878,22 @@ components:
       required:
       - message_bn
       - user
+    VideoCategoryEnum:
+      enum:
+      - madinah
+      - bayna_yadayk
+      - saudi
+      - pronunciation
+      - conversation
+      - other
+      type: string
+      description: |-
+        * `madinah` - Madinah Arabic lessons
+        * `bayna_yadayk` - Al-Arabiyyah Bayna Yadayk lessons
+        * `saudi` - Saudi Arabic dialect
+        * `pronunciation` - Arabic pronunciation
+        * `conversation` - Conversation practice
+        * `other` - Other
     VideoResource:
       type: object
       properties:
@@ -9148,7 +9915,7 @@ components:
         level:
           $ref: '#/components/schemas/LevelEnum'
         category:
-          $ref: '#/components/schemas/VideoResourceCategoryEnum'
+          $ref: '#/components/schemas/VideoCategoryEnum'
         category_label:
           type: string
           readOnly: true
@@ -9198,22 +9965,6 @@ components:
       - url
       - watched
       - youtube_id
-    VideoResourceCategoryEnum:
-      enum:
-      - madinah
-      - bayna_yadayk
-      - saudi
-      - pronunciation
-      - conversation
-      - other
-      type: string
-      description: |-
-        * `madinah` - Madinah Arabic lessons
-        * `bayna_yadayk` - Al-Arabiyyah Bayna Yadayk lessons
-        * `saudi` - Saudi Arabic dialect
-        * `pronunciation` - Arabic pronunciation
-        * `conversation` - Conversation practice
-        * `other` - Other
     VideoResourceRequest:
       type: object
       properties:
@@ -9233,7 +9984,7 @@ components:
         level:
           $ref: '#/components/schemas/LevelEnum'
         category:
-          $ref: '#/components/schemas/VideoResourceCategoryEnum'
+          $ref: '#/components/schemas/VideoCategoryEnum'
         topic:
           type: string
           maxLength: 100

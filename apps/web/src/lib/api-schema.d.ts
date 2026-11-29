@@ -988,6 +988,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/courses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Published courses (no login). */
+        get: operations["public_courses_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/courses/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Course outline: units → chapters → published lessons (no login). */
+        get: operations["public_courses_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/culture/topics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Published Saudi culture and legal topics (no login). */
+        get: operations["public_culture_topics_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/culture/topics/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public_culture_topics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/lessons/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One published lesson with its words, phrases and dialogues (no login, no answer keys). */
+        get: operations["public_lessons_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/saudi/expressions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description All published Saudi expressions, ordered by situation (no login). Small fixed set, not paginated. */
+        get: operations["public_saudi_expressions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saudi/dialogues/": {
         parameters: {
             query?: never;
@@ -1713,6 +1814,13 @@ export interface components {
         CodeRequestRequest: {
             channel: components["schemas"]["ChannelEnum"];
         };
+        /**
+         * @description * `bn` - Bengali
+         *     * `en` - English
+         *     * `ar` - Arabic
+         * @enum {string}
+         */
+        ContentLanguageEnum: "bn" | "en" | "ar";
         /** @description Adds the translation for the requested language (falls back to Bengali). */
         CourseDetail: {
             readonly id: number;
@@ -2703,7 +2811,7 @@ export interface components {
             title?: string;
             channel?: string;
             level?: components["schemas"]["LevelEnum"];
-            category?: components["schemas"]["VideoResourceCategoryEnum"];
+            category?: components["schemas"]["VideoCategoryEnum"];
             topic?: string;
             thumbnail_url?: string;
             /** @description Bengali learning notes for this video. */
@@ -2740,6 +2848,142 @@ export interface components {
         PhotoUploadRequest: {
             /** Format: binary */
             photo: string;
+        };
+        PublicChapter: {
+            readonly id: number;
+            slug: string;
+            readonly title: string;
+            title_ar: string;
+            /** Format: int64 */
+            order: number;
+            readonly lessons: components["schemas"]["PublicLessonSummary"][];
+        };
+        PublicCourse: {
+            readonly id: number;
+            slug: string;
+            track: components["schemas"]["TrackEnum"];
+            readonly title: string;
+            title_ar: string;
+            readonly description: string;
+            level: components["schemas"]["LevelEnum"];
+            /** @description False = premium content (enforced in the subscriptions milestone). */
+            is_free: boolean;
+            readonly lesson_count: number;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        PublicCourseDetail: {
+            readonly id: number;
+            slug: string;
+            track: components["schemas"]["TrackEnum"];
+            readonly title: string;
+            title_ar: string;
+            readonly description: string;
+            level: components["schemas"]["LevelEnum"];
+            /** @description False = premium content (enforced in the subscriptions milestone). */
+            is_free: boolean;
+            readonly lesson_count: number;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly units: components["schemas"]["PublicUnit"][];
+        };
+        PublicCultureTopic: {
+            readonly id: number;
+            slug: string;
+            kind: components["schemas"]["CulturalTopicKindEnum"];
+            category: components["schemas"]["CulturalTopicCategoryEnum"];
+            readonly title: string;
+            title_ar: string;
+            readonly is_verified: boolean;
+            readonly available_languages: components["schemas"]["ContentLanguageEnum"][];
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        PublicCultureTopicDetail: {
+            readonly id: number;
+            slug: string;
+            kind: components["schemas"]["CulturalTopicKindEnum"];
+            category: components["schemas"]["CulturalTopicCategoryEnum"];
+            readonly title: string;
+            title_ar: string;
+            readonly is_verified: boolean;
+            readonly available_languages: components["schemas"]["ContentLanguageEnum"][];
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly body: string;
+            readonly body_language: components["schemas"]["ContentLanguageEnum"];
+            readonly key_phrases: components["schemas"]["ArabicExpression"][];
+            source_name: string;
+            source_url: string;
+            /**
+             * Format: date
+             * @description Date the official source was last checked.
+             */
+            source_checked_on: string | null;
+        };
+        PublicLesson: {
+            readonly id: number;
+            slug: string;
+            readonly title: string;
+            title_bn: string;
+            title_ar: string;
+            skill: components["schemas"]["SkillEnum"];
+            /** @description e.g. greetings, workplace */
+            topic: string;
+            /** Format: int64 */
+            estimated_minutes: number;
+            /** @description True when the lesson's explanation exists in the requested language (not a Bengali fallback). */
+            readonly has_translation: boolean;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly explanation: string;
+            readonly explanation_language: components["schemas"]["ContentLanguageEnum"];
+            readonly available_languages: components["schemas"]["ContentLanguageEnum"][];
+            readonly vocabulary: components["schemas"]["Vocabulary"][];
+            readonly expressions: components["schemas"]["ArabicExpression"][];
+            readonly dialogues: components["schemas"]["Dialogue"][];
+            readonly audio: components["schemas"]["AudioResource"][];
+            readonly course: components["schemas"]["PublicLessonCourse"];
+            readonly neighbours: components["schemas"]["PublicLessonNeighbours"];
+            readonly exercise_count: number;
+            /** Format: date-time */
+            published_at: string | null;
+        };
+        PublicLessonCourse: {
+            slug: string;
+            title: string;
+            track: string;
+            unit_title: string;
+            chapter_title: string;
+        };
+        PublicLessonNeighbours: {
+            previous: number | null;
+            next: number | null;
+        };
+        PublicLessonSummary: {
+            readonly id: number;
+            slug: string;
+            readonly title: string;
+            title_bn: string;
+            title_ar: string;
+            skill: components["schemas"]["SkillEnum"];
+            /** @description e.g. greetings, workplace */
+            topic: string;
+            /** Format: int64 */
+            estimated_minutes: number;
+            /** @description True when the lesson's explanation exists in the requested language (not a Bengali fallback). */
+            readonly has_translation: boolean;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        PublicUnit: {
+            readonly id: number;
+            slug: string;
+            readonly title: string;
+            title_ar: string;
+            /** Format: int64 */
+            order: number;
+            readonly chapters: components["schemas"]["PublicChapter"][];
         };
         /**
          * @description * `main` - Main word / phrase
@@ -3058,6 +3302,16 @@ export interface components {
             message_bn: string;
             user: components["schemas"]["User"];
         };
+        /**
+         * @description * `madinah` - Madinah Arabic lessons
+         *     * `bayna_yadayk` - Al-Arabiyyah Bayna Yadayk lessons
+         *     * `saudi` - Saudi Arabic dialect
+         *     * `pronunciation` - Arabic pronunciation
+         *     * `conversation` - Conversation practice
+         *     * `other` - Other
+         * @enum {string}
+         */
+        VideoCategoryEnum: "madinah" | "bayna_yadayk" | "saudi" | "pronunciation" | "conversation" | "other";
         VideoResource: {
             readonly id: number;
             readonly youtube_id: string;
@@ -3065,7 +3319,7 @@ export interface components {
             title: string;
             channel: string;
             level: components["schemas"]["LevelEnum"];
-            category: components["schemas"]["VideoResourceCategoryEnum"];
+            category: components["schemas"]["VideoCategoryEnum"];
             readonly category_label: string;
             topic: string;
             thumbnail_url: string;
@@ -3079,23 +3333,13 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        /**
-         * @description * `madinah` - Madinah Arabic lessons
-         *     * `bayna_yadayk` - Al-Arabiyyah Bayna Yadayk lessons
-         *     * `saudi` - Saudi Arabic dialect
-         *     * `pronunciation` - Arabic pronunciation
-         *     * `conversation` - Conversation practice
-         *     * `other` - Other
-         * @enum {string}
-         */
-        VideoResourceCategoryEnum: "madinah" | "bayna_yadayk" | "saudi" | "pronunciation" | "conversation" | "other";
         VideoResourceRequest: {
             /** @description YouTube URL or id. */
             video_url?: string;
             title: string;
             channel: string;
             level?: components["schemas"]["LevelEnum"];
-            category?: components["schemas"]["VideoResourceCategoryEnum"];
+            category?: components["schemas"]["VideoCategoryEnum"];
             topic?: string;
             thumbnail_url?: string;
             /** @description Bengali learning notes for this video. */
@@ -6123,6 +6367,193 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    public_courses_list: {
+        parameters: {
+            query?: {
+                /** @description Content language (also Accept-Language); falls back to Bengali. */
+                lang?: "ar" | "bn" | "en";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCourse"][];
+                };
+            };
+        };
+    };
+    public_courses_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Content language (also Accept-Language); falls back to Bengali. */
+                lang?: "ar" | "bn" | "en";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCourseDetail"];
+                };
+            };
+        };
+    };
+    public_culture_topics_list: {
+        parameters: {
+            query?: {
+                /** @description Content language (also Accept-Language); falls back to Bengali. */
+                lang?: "ar" | "bn" | "en";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCultureTopic"][];
+                };
+            };
+        };
+    };
+    public_culture_topics_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Content language (also Accept-Language); falls back to Bengali. */
+                lang?: "ar" | "bn" | "en";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCultureTopicDetail"];
+                };
+            };
+        };
+    };
+    public_lessons_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Content language (also Accept-Language); falls back to Bengali. */
+                lang?: "ar" | "bn" | "en";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLesson"];
+                };
+            };
+        };
+    };
+    public_saudi_expressions_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `beginner` - Beginner
+                 *     * `intermediate` - Intermediate
+                 *     * `advanced` - Advanced
+                 */
+                level?: "advanced" | "beginner" | "intermediate";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /**
+                 * @description Where this wording is typical; 'general' if used across the Kingdom.
+                 *
+                 *     * `general` - Common across Saudi Arabia
+                 *     * `najdi` - Najdi (Riyadh / central)
+                 *     * `hijazi` - Hijazi (Jeddah / Makkah / Madinah)
+                 *     * `eastern` - Eastern Province
+                 *     * `southern` - Southern
+                 */
+                region?: "eastern" | "general" | "hijazi" | "najdi" | "southern";
+                /**
+                 * @description * `fusha` - Formal Arabic (Fusha)
+                 *     * `saudi` - Saudi dialect
+                 *     * `both` - Used in both
+                 */
+                register?: "both" | "fusha" | "saudi";
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `greetings` - Greetings
+                 *     * `introduction` - Introducing yourself
+                 *     * `questions` - Asking questions
+                 *     * `shopping` - Shopping & bargaining
+                 *     * `restaurant` - Restaurant
+                 *     * `transport` - Taxi & transportation
+                 *     * `workplace` - Workplace
+                 *     * `manager` - Talking to managers
+                 *     * `customer` - Talking to customers
+                 *     * `colleague` - Talking to colleagues
+                 *     * `appointment` - Making appointments
+                 *     * `directions` - Asking for directions
+                 *     * `emergency` - Emergency
+                 *     * `courtesy` - Courtesy & thanks
+                 */
+                situation?: "appointment" | "colleague" | "courtesy" | "customer" | "directions" | "emergency" | "greetings" | "introduction" | "manager" | "questions" | "restaurant" | "shopping" | "transport" | "workplace";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArabicExpression"][];
                 };
             };
         };

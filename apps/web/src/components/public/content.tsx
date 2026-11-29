@@ -1,0 +1,104 @@
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+
+import { AudioButton } from "@/components/audio-button";
+import { ArabicText } from "@/components/text";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/get-dictionary";
+import type { S } from "@/lib/public-api";
+import { cn } from "@/lib/utils";
+
+/** Structured data for search engines. `<` is escaped so content can never close the script tag. */
+export function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\u003c") }} />;
+}
+
+export function Breadcrumbs({ items }: { items: { href?: string; label: string }[] }) {
+  return (
+    <nav aria-label="breadcrumb" className="mb-4 text-sm text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-1">
+        {items.map((item, i) => (
+          <li key={i} className="flex items-center gap-1">
+            {i > 0 && <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden />}
+            {item.href ? <Link href={item.href} className="hover:underline">{item.label}</Link> : <span aria-current="page">{item.label}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function breadcrumbLd(items: { url: string; name: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: it.url })),
+  };
+}
+
+export function PageTitle({ title, intro }: { title: string; intro?: string }) {
+  return (
+    <header className="mb-8 space-y-2">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      {intro && <p className="max-w-3xl text-lg text-muted-foreground">{intro}</p>}
+    </header>
+  );
+}
+
+/** Content that only exists in Bengali is marked as such for readers of the English/Arabic site. */
+export function LanguageNotice({ show, text }: { show: boolean; text: string }) {
+  if (!show) return null;
+  return <p className="mb-4 rounded-md border border-dashed bg-muted/50 px-3 py-2 text-sm text-muted-foreground">{text}</p>;
+}
+
+/** Meaning shown to a reader of `locale`: English where available on the English site, otherwise Bengali. */
+export function meaning(locale: Locale, bn: string, en?: string | null) {
+  return locale === "en" && en ? en : bn;
+}
+
+export function PhraseCard({ e, locale, t }: { e: S["ArabicExpression"]; locale: Locale; t: Dictionary }) {
+  return (
+    <article className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <AudioButton text={e.arabic} audio={e.audio} label={t.lesson.listen} />
+        <ArabicText size="md" className="text-end">{e.arabic}</ArabicText>
+      </div>
+      <p lang="bn" dir="ltr" className="bengali text-sm text-muted-foreground">{e.pronunciation_bn}</p>
+      <p lang={locale === "en" && e.meaning_en ? "en" : "bn"} className="font-medium">{meaning(locale, e.meaning_bn, e.meaning_en)}</p>
+      {locale === "ar" && e.meaning_en && <p lang="en" dir="ltr" className="text-sm text-muted-foreground">{e.meaning_en}</p>}
+      {(e.fusha_equivalent || e.saudi_equivalent) && (
+        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 text-sm">
+          {e.fusha_equivalent && (<><dt className="text-muted-foreground">{t.saudi.fusha}</dt><dd><ArabicText as="span" size="sm">{e.fusha_equivalent}</ArabicText></dd></>)}
+          {e.saudi_equivalent && (<><dt className="text-muted-foreground">{t.saudi.saudiForm}</dt><dd><ArabicText as="span" size="sm">{e.saudi_equivalent}</ArabicText></dd></>)}
+        </dl>
+      )}
+      {e.example_arabic && (
+        <div className="mt-1 border-t pt-2 text-sm">
+          <span className="text-muted-foreground">{t.saudi.example}</span>
+          <div className="flex items-center justify-between gap-2">
+            <AudioButton text={e.example_arabic} audio={e.audio} purpose="example" size="icon-sm" label={t.lesson.listen} />
+            <ArabicText size="sm" className="text-end">{e.example_arabic}</ArabicText>
+          </div>
+          {e.example_bn && <p lang="bn" className="bengali text-muted-foreground">{e.example_bn}</p>}
+        </div>
+      )}
+    </article>
+  );
+}
+
+export function WordRow({ w, locale, t }: { w: S["Vocabulary"]; locale: Locale; t: Dictionary }) {
+  return (
+    <li className="flex items-center gap-3 py-3">
+      <AudioButton text={w.arabic} audio={w.audio} label={t.lesson.listen} size="icon-sm" />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">{meaning(locale, w.meaning_bn, w.meaning_en)}</p>
+        <p lang="bn" className="bengali text-sm text-muted-foreground">{w.pronunciation_bn}</p>
+      </div>
+      <ArabicText size="md" className="text-end">{w.arabic}</ArabicText>
+    </li>
+  );
+}
+
+export function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={cn("inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium", className)}>{children}</span>;
+}

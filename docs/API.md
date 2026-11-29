@@ -72,6 +72,7 @@ Every error has the same shape:
 | `progress/` | dashboard, goals, activity, lesson progress, notes, monthly report, weak topics |
 | `videos/` | library, YouTube search (official API), progress, transcript word lists |
 | `ai/` | AI teacher conversations (`{id}/send/`) and provider status |
+| `public/` | **no login**: `courses/`, `courses/{slug}/` (outline), `lessons/{id}/`, `saudi/expressions/`, `culture/topics/`, `culture/topics/{slug}/` — published shared content only, no progress or answer keys, `Cache-Control: public`; used by the website's SEO pages and the app's guest mode. Each item says which languages its text really exists in (`available_languages`, `explanation_language`) |
 | `admin/` | administration (admins only), e.g. user roles |
 
 Learners only ever see published content; content roles also see drafts.

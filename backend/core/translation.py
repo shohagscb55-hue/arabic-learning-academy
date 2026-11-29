@@ -7,6 +7,7 @@ Other languages (Arabic, future ones) are written directly as translation rows.
 from django.db import models
 
 DEFAULT_LANGUAGE = "bn"
+CONTENT_LANGUAGES = [("bn", "Bengali"), ("en", "English"), ("ar", "Arabic")]
 
 
 def mirror_legacy(parent, translation_model, fk_name: str, mapping: dict[str, dict[str, str]]) -> None:

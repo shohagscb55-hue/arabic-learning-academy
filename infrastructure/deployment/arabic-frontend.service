@@ -12,6 +12,8 @@ Environment=NODE_ENV=production
 Environment=PORT=3000
 Environment=HOSTNAME=127.0.0.1
 Environment=BACKEND_URL=http://127.0.0.1:8000
+# Public origin (canonical URLs, hreflang, sitemap). The revalidation secret lives in the env file below.
+Environment=SITE_URL=https://arabic.example.com
 Environment=JWT_ACCESS_MINUTES=30
 Environment=JWT_REFRESH_DAYS=7
 ExecStart=/usr/bin/node server.js

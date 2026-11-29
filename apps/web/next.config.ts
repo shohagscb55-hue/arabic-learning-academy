@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // API paths mirror Django's trailing slashes; don't 308-redirect them.
   skipTrailingSlashRedirect: true,
+  // Two root layouts (public site per language, student area) → one 404 page for unmatched URLs.
+  experimental: { globalNotFound: true },
   turbopack: {
     // Tailwind CSS v4 via its Turbopack loader (set up by create-next-app).
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },

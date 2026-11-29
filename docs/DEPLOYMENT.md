@@ -53,6 +53,12 @@ cp -r .next/static .next/standalone/.next/static
 cp -r public .next/standalone/public
 ```
 
+The build does not call the API: public pages (`/bn`, `/en`, `/ar`) are rendered on their first visit and
+then cached (ISR). They refresh every 5 minutes, and immediately after an editor changes content when
+`WEB_REVALIDATE_URL` + `WEB_REVALIDATE_SECRET` (Django) and `REVALIDATE_SECRET` (Next.js, same value) are set.
+Set `SITE_URL` to the real https origin; it is used for canonical links, hreflang, Open Graph and
+`/sitemap.xml`. After deploying, submit `https://<domain>/sitemap.xml` in Google Search Console.
+
 ## 5. Services
 
 ```bash

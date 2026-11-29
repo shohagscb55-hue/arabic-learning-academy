@@ -154,6 +154,7 @@ REST_FRAMEWORK = {
         "youtube": os.getenv("THROTTLE_YOUTUBE", "30/minute"),
         "otp": os.getenv("THROTTLE_OTP", "5/minute"),
         "export": os.getenv("THROTTLE_EXPORT", "5/hour"),
+        "public": os.getenv("THROTTLE_PUBLIC", "300/minute"),
     },
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -215,6 +216,9 @@ SPECTACULAR_SETTINGS = {
         "CulturalTopicKindEnum": "culture.models.CulturalTopic.Kind",
         "VocabularyGenderEnum": "vocabulary.models.Vocabulary.Gender",
         "LessonProgressStatusEnum": "progress.models.LearningProgress.Status",
+        "CulturalTopicCategoryEnum": "culture.models.CulturalTopic.Category",
+        "VideoCategoryEnum": "youtube.models.VideoResource.Category",
+        "ContentLanguageEnum": "core.translation.CONTENT_LANGUAGES",
     },
 }
 
@@ -290,3 +294,9 @@ LOGGING = {
         "django.request": {"handlers": ["console", "errors_file"], "level": "WARNING", "propagate": False},
     },
 }
+
+# Public website (no-login pages)
+PUBLIC_API_MAX_AGE = int(os.getenv("PUBLIC_API_MAX_AGE", "300"))  # Cache-Control max-age for /api/v1/public/
+# When content is published/changed, Django asks Next.js to refresh its cached pages (optional).
+WEB_REVALIDATE_URL = os.getenv("WEB_REVALIDATE_URL", "")  # e.g. http://127.0.0.1:3000/api/revalidate
+WEB_REVALIDATE_SECRET = os.getenv("WEB_REVALIDATE_SECRET", "")
