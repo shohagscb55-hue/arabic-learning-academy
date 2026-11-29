@@ -1,7 +1,6 @@
 from django.contrib import admin
-from django.utils import timezone
 
-from .models import Book, BookEdition, BookVolume, LessonPageUpload
+from .models import TocEntry, Book, BookEdition, BookVolume, LessonPageUpload
 
 
 class VolumeInline(admin.TabularInline):
@@ -31,8 +30,29 @@ class BookEditionAdmin(admin.ModelAdmin):
 
     @admin.action(description="I checked the table of contents against the physical edition")
     def mark_toc_verified(self, request, queryset):
-        queryset.update(toc_verified_at=timezone.now(), toc_verified_by=request.user)
+        from .toc import verify
+        for edition in queryset:
+            problems = verify(edition, request.user)
+            if problems:
+                self.message_user(request, f"{edition}: " + " ".join(problems), level="error")
+            else:
+                self.message_user(request, f"{edition}: verified")
 
 
-admin.site.register(BookVolume)
+class TocEntryInline(admin.TabularInline):
+    model = TocEntry
+    extra = 0
+    fields = ["number", "title_ar", "title_bn", "page_start", "page_end"]
+
+
+@admin.register(BookVolume)
+class BookVolumeAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "edition"]
+    inlines = [TocEntryInline]
+
+    def save_formset(self, request, form, formset, change):
+        super().save_formset(request, form, formset, change)
+        if formset.model is TocEntry and formset.has_changed() and form.instance.edition_id:
+            from .toc import unverify
+            unverify([form.instance.edition])  # edited TOC must be checked again
 admin.site.register(LessonPageUpload)

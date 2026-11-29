@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: ["/bn", "/en", "/ar", "/media/audio/"],
       // Personal learning area and API: nothing to index there.
-      disallow: ["/api/", "/dashboard", "/start", "/lessons", "/courses", "/saudi", "/culture", "/madinah", "/bayna-yadayk", "/practice", "/progress", "/settings", "/vocabulary",
+      disallow: ["/api/", "/dashboard", "/start", "/lessons", "/courses", "/saudi", "/culture", "/madinah", "/bayna-yadayk", "/practice", "/progress", "/settings", "/vocabulary", "/revision",
                  "/exams", "/ai-teacher", "/youtube", "/listening", "/speaking"],
     }],
     sitemap: absolute("/sitemap.xml"),

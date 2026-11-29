@@ -1135,6 +1135,53 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/books/editions/{id}/verify-toc/:
+    post:
+      operationId: books_editions_verify_toc_create
+      description: Content roles confirm that this edition's TOC was checked against
+        the printed book.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this book edition.
+        required: true
+      tags:
+      - books
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyTocRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyTocRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyTocRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookEdition'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
   /api/v1/books/page-uploads/:
     get:
       operationId: books_page_uploads_list
@@ -1260,6 +1307,196 @@ paths:
               schema:
                 $ref: '#/components/schemas/LessonPageUpload'
           description: ''
+  /api/v1/books/toc/:
+    get:
+      operationId: books_toc_list
+      description: Textbook tables of contents. Learners read; content roles edit
+        (any edit withdraws verification).
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: volume
+        schema:
+          type: integer
+      - in: query
+        name: volume__book
+        schema:
+          type: integer
+      - in: query
+        name: volume__book__series
+        schema:
+          type: string
+          enum:
+          - bayna_yadayk
+          - madinah
+          - other
+        description: |-
+          * `madinah` - Madinah Arabic Course
+          * `bayna_yadayk` - Al-Arabiyyah Bayna Yadayk
+          * `other` - Other
+      - in: query
+        name: volume__edition
+        schema:
+          type: integer
+      tags:
+      - books
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TocEntry'
+          description: ''
+    post:
+      operationId: books_toc_create
+      description: Textbook tables of contents. Learners read; content roles edit
+        (any edit withdraws verification).
+      tags:
+      - books
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TocEntryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TocEntryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TocEntryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TocEntry'
+          description: ''
+  /api/v1/books/toc/{id}/:
+    get:
+      operationId: books_toc_retrieve
+      description: Textbook tables of contents. Learners read; content roles edit
+        (any edit withdraws verification).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this toc entry.
+        required: true
+      tags:
+      - books
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TocEntry'
+          description: ''
+    put:
+      operationId: books_toc_update
+      description: Textbook tables of contents. Learners read; content roles edit
+        (any edit withdraws verification).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this toc entry.
+        required: true
+      tags:
+      - books
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TocEntryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TocEntryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TocEntryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TocEntry'
+          description: ''
+    patch:
+      operationId: books_toc_partial_update
+      description: Textbook tables of contents. Learners read; content roles edit
+        (any edit withdraws verification).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this toc entry.
+        required: true
+      tags:
+      - books
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTocEntryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTocEntryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTocEntryRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TocEntry'
+          description: ''
+    delete:
+      operationId: books_toc_destroy
+      description: Textbook tables of contents. Learners read; content roles edit
+        (any edit withdraws verification).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this toc entry.
+        required: true
+      tags:
+      - books
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/books/volumes/:
     get:
       operationId: books_volumes_list
@@ -2352,6 +2589,200 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Error (see `error.code`)
+  /api/v1/lesson-blocks/:
+    get:
+      operationId: lesson_blocks_list
+      description: Compose shared lessons from blocks (content roles write; learners
+        only read blocks of visible lessons).
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - audio
+          - dialogue
+          - exercise
+          - expressions
+          - grammar
+          - revision
+          - text
+          - tip
+          - vocabulary
+        description: |-
+          * `text` - Explanation
+          * `grammar` - Grammar rule
+          * `tip` - Tip / Saudi usage note
+          * `vocabulary` - Vocabulary
+          * `expressions` - Phrases
+          * `dialogue` - Dialogue
+          * `audio` - Audio
+          * `exercise` - Exercise
+          * `revision` - Revision of earlier lessons
+      - in: query
+        name: lesson
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - lesson-blocks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonBlockWrite'
+          description: ''
+    post:
+      operationId: lesson_blocks_create
+      description: Compose shared lessons from blocks (content roles write; learners
+        only read blocks of visible lessons).
+      tags:
+      - lesson-blocks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonBlockWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LessonBlockWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LessonBlockWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonBlockWrite'
+          description: ''
+  /api/v1/lesson-blocks/{id}/:
+    get:
+      operationId: lesson_blocks_retrieve
+      description: Compose shared lessons from blocks (content roles write; learners
+        only read blocks of visible lessons).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lesson block.
+        required: true
+      tags:
+      - lesson-blocks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonBlockWrite'
+          description: ''
+    put:
+      operationId: lesson_blocks_update
+      description: Compose shared lessons from blocks (content roles write; learners
+        only read blocks of visible lessons).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lesson block.
+        required: true
+      tags:
+      - lesson-blocks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonBlockWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LessonBlockWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LessonBlockWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonBlockWrite'
+          description: ''
+    patch:
+      operationId: lesson_blocks_partial_update
+      description: Compose shared lessons from blocks (content roles write; learners
+        only read blocks of visible lessons).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lesson block.
+        required: true
+      tags:
+      - lesson-blocks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLessonBlockWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLessonBlockWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLessonBlockWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonBlockWrite'
+          description: ''
+    delete:
+      operationId: lesson_blocks_destroy
+      description: Compose shared lessons from blocks (content roles write; learners
+        only read blocks of visible lessons).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lesson block.
+        required: true
+      tags:
+      - lesson-blocks
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/lessons/:
     get:
       operationId: lessons_list
@@ -3443,6 +3874,28 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ArabicExpression'
+          description: ''
+  /api/v1/revision/:
+    get:
+      operationId: revision_retrieve
+      description: 'Today''s revision: questions answered wrong earlier that are due
+        again, plus due saved words.'
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: Questions to return (1-30, default 10)
+      tags:
+      - revision
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
           description: ''
   /api/v1/saudi/dialogues/:
     get:
@@ -5640,6 +6093,37 @@ components:
     BlankEnum:
       enum:
       - ''
+    BlockExercise:
+      type: object
+      properties:
+        id:
+          type: integer
+        title_bn:
+          type: string
+        kind:
+          type: string
+        question_count:
+          type: integer
+      required:
+      - id
+      - kind
+      - question_count
+      - title_bn
+    BlockReviewLesson:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vocabulary'
+      required:
+      - id
+      - title
+      - words
     Book:
       type: object
       properties:
@@ -5849,6 +6333,13 @@ components:
           type: integer
           readOnly: true
           default: 0
+        toc_count:
+          type: integer
+          readOnly: true
+          default: 0
+        toc_verified:
+          type: boolean
+          readOnly: true
       required:
       - book
       - edition
@@ -5860,6 +6351,8 @@ components:
       - part
       - title_bn
       - title_en
+      - toc_count
+      - toc_verified
     BookVolumeRequest:
       type: object
       properties:
@@ -7207,6 +7700,207 @@ components:
           nullable: true
       required:
       - lesson
+    LessonBlock:
+      type: object
+      description: A block localized to the requested language (falls back to Bengali;
+        `body_language` says which).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/LessonBlockKindEnum'
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        title:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          readOnly: true
+        body_language:
+          allOf:
+          - $ref: '#/components/schemas/ContentLanguageEnum'
+          readOnly: true
+        vocabulary:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vocabulary'
+          readOnly: true
+        expressions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArabicExpression'
+          readOnly: true
+        dialogue:
+          allOf:
+          - $ref: '#/components/schemas/Dialogue'
+          nullable: true
+          readOnly: true
+        exercise:
+          allOf:
+          - $ref: '#/components/schemas/BlockExercise'
+          nullable: true
+          readOnly: true
+        audio:
+          allOf:
+          - $ref: '#/components/schemas/AudioResource'
+          readOnly: true
+          nullable: true
+        review:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlockReviewLesson'
+          readOnly: true
+      required:
+      - audio
+      - body
+      - body_language
+      - dialogue
+      - exercise
+      - expressions
+      - id
+      - kind
+      - order
+      - review
+      - title
+      - vocabulary
+    LessonBlockKindEnum:
+      enum:
+      - text
+      - grammar
+      - tip
+      - vocabulary
+      - expressions
+      - dialogue
+      - audio
+      - exercise
+      - revision
+      type: string
+      description: |-
+        * `text` - Explanation
+        * `grammar` - Grammar rule
+        * `tip` - Tip / Saudi usage note
+        * `vocabulary` - Vocabulary
+        * `expressions` - Phrases
+        * `dialogue` - Dialogue
+        * `audio` - Audio
+        * `exercise` - Exercise
+        * `revision` - Revision of earlier lessons
+    LessonBlockWrite:
+      type: object
+      description: Content roles compose lessons from blocks (shared lessons only).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        lesson:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/LessonBlockKindEnum'
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        title_bn:
+          type: string
+          maxLength: 200
+        title_en:
+          type: string
+          maxLength: 200
+        body_bn:
+          type: string
+          description: Markdown
+        body_en:
+          type: string
+        vocabulary:
+          type: array
+          items:
+            type: integer
+        expressions:
+          type: array
+          items:
+            type: integer
+        dialogue:
+          type: integer
+          nullable: true
+        exercise:
+          type: integer
+          nullable: true
+        audio:
+          type: integer
+          nullable: true
+        review_lessons:
+          type: array
+          items:
+            type: integer
+      required:
+      - audio
+      - body_bn
+      - body_en
+      - dialogue
+      - exercise
+      - expressions
+      - id
+      - kind
+      - lesson
+      - order
+      - review_lessons
+      - title_bn
+      - title_en
+      - vocabulary
+    LessonBlockWriteRequest:
+      type: object
+      description: Content roles compose lessons from blocks (shared lessons only).
+      properties:
+        lesson:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/LessonBlockKindEnum'
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        title_bn:
+          type: string
+          maxLength: 200
+        title_en:
+          type: string
+          maxLength: 200
+        body_bn:
+          type: string
+          description: Markdown
+        body_en:
+          type: string
+        vocabulary:
+          type: array
+          items:
+            type: integer
+        expressions:
+          type: array
+          items:
+            type: integer
+        dialogue:
+          type: integer
+          nullable: true
+        exercise:
+          type: integer
+          nullable: true
+        audio:
+          type: integer
+          nullable: true
+        review_lessons:
+          type: array
+          items:
+            type: integer
+      required:
+      - kind
+      - lesson
     LessonCourseInfo:
       type: object
       properties:
@@ -7291,13 +7985,19 @@ components:
           readOnly: true
         explanation_bn:
           type: string
-          description: Main lesson explanation in Bengali (Markdown).
+          description: Optional introduction (Markdown). The lesson body is its blocks;
+            for learner-created textbook references this holds the learner's own notes.
         explanation_en:
           type: string
         available_languages:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/ContentLanguageEnum'
+          readOnly: true
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonBlock'
           readOnly: true
         vocabulary:
           type: array
@@ -7332,9 +8032,15 @@ components:
           allOf:
           - $ref: '#/components/schemas/LessonNeighbours'
           readOnly: true
+        toc_entry:
+          type: integer
+          nullable: true
+          description: The textbook lesson this lesson refers to (from a verified
+            table of contents).
       required:
       - audio
       - available_languages
+      - blocks
       - book_volume
       - chapter
       - course
@@ -7357,6 +8063,7 @@ components:
       - title_ar
       - title_bn
       - title_en
+      - toc_entry
       - topic
       - vocabulary
     LessonExerciseSummary:
@@ -7563,7 +8270,8 @@ components:
           format: int64
         explanation_bn:
           type: string
-          description: Main lesson explanation in Bengali (Markdown).
+          description: Optional introduction (Markdown). The lesson body is its blocks;
+            for learner-created textbook references this holds the learner's own notes.
         book_volume:
           type: integer
           nullable: true
@@ -7572,6 +8280,11 @@ components:
           description: Learner-entered textbook reference, e.g. 'Book 1, Lesson 3,
             p. 12'.
           maxLength: 200
+        toc_entry:
+          type: integer
+          nullable: true
+          description: The textbook lesson this lesson refers to (from a verified
+            table of contents).
       required:
       - book_volume
       - chapter
@@ -7584,6 +8297,7 @@ components:
       - title_ar
       - title_bn
       - title_en
+      - toc_entry
       - topic
     LessonWriteRequest:
       type: object
@@ -7620,8 +8334,8 @@ components:
           format: int64
         explanation_bn:
           type: string
-          minLength: 1
-          description: Main lesson explanation in Bengali (Markdown).
+          description: Optional introduction (Markdown). The lesson body is its blocks;
+            for learner-created textbook references this holds the learner's own notes.
         book_volume:
           type: integer
           nullable: true
@@ -7630,10 +8344,13 @@ components:
           description: Learner-entered textbook reference, e.g. 'Book 1, Lesson 3,
             p. 12'.
           maxLength: 200
+        toc_entry:
+          type: integer
+          nullable: true
+          description: The textbook lesson this lesson refers to (from a verified
+            table of contents).
       required:
       - chapter
-      - explanation_bn
-      - title_bn
     LevelEnum:
       enum:
       - beginner
@@ -8371,6 +9088,51 @@ components:
           nullable: true
         pinned:
           type: boolean
+    PatchedLessonBlockWriteRequest:
+      type: object
+      description: Content roles compose lessons from blocks (shared lessons only).
+      properties:
+        lesson:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/LessonBlockKindEnum'
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        title_bn:
+          type: string
+          maxLength: 200
+        title_en:
+          type: string
+          maxLength: 200
+        body_bn:
+          type: string
+          description: Markdown
+        body_en:
+          type: string
+        vocabulary:
+          type: array
+          items:
+            type: integer
+        expressions:
+          type: array
+          items:
+            type: integer
+        dialogue:
+          type: integer
+          nullable: true
+        exercise:
+          type: integer
+          nullable: true
+        audio:
+          type: integer
+          nullable: true
+        review_lessons:
+          type: array
+          items:
+            type: integer
     PatchedLessonWriteRequest:
       type: object
       description: Learners use this to add their own textbook lesson references (private
@@ -8406,8 +9168,8 @@ components:
           format: int64
         explanation_bn:
           type: string
-          minLength: 1
-          description: Main lesson explanation in Bengali (Markdown).
+          description: Optional introduction (Markdown). The lesson body is its blocks;
+            for learner-created textbook references this holds the learner's own notes.
         book_volume:
           type: integer
           nullable: true
@@ -8416,6 +9178,11 @@ components:
           description: Learner-entered textbook reference, e.g. 'Book 1, Lesson 3,
             p. 12'.
           maxLength: 200
+        toc_entry:
+          type: integer
+          nullable: true
+          description: The textbook lesson this lesson refers to (from a verified
+            table of contents).
     PatchedSavedWordRequest:
       type: object
       properties:
@@ -8424,6 +9191,36 @@ components:
         personal_note_bn:
           type: string
           maxLength: 500
+    PatchedTocEntryRequest:
+      type: object
+      properties:
+        volume:
+          type: integer
+        number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Lesson number as printed in the book.
+        title_ar:
+          type: string
+          description: Title exactly as printed (Arabic).
+          maxLength: 200
+        title_bn:
+          type: string
+          maxLength: 200
+        page_start:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        page_end:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
     PatchedUnitRequest:
       type: object
       properties:
@@ -8914,8 +9711,8 @@ components:
           format: int64
         has_translation:
           type: boolean
-          description: True when the lesson's explanation exists in the requested
-            language (not a Bengali fallback).
+          description: True when the lesson text exists in the requested language
+            (not a Bengali fallback).
           readOnly: true
         updated_at:
           type: string
@@ -8932,6 +9729,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ContentLanguageEnum'
+          readOnly: true
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonBlock'
           readOnly: true
         vocabulary:
           type: array
@@ -8971,6 +9773,7 @@ components:
       required:
       - audio
       - available_languages
+      - blocks
       - course
       - dialogues
       - estimated_minutes
@@ -9053,8 +9856,8 @@ components:
           format: int64
         has_translation:
           type: boolean
-          description: True when the lesson's explanation exists in the requested
-            language (not a Bengali fallback).
+          description: True when the lesson text exists in the requested language
+            (not a Bengali fallback).
           readOnly: true
         updated_at:
           type: string
@@ -9315,6 +10118,53 @@ components:
       - code
       - login
       - new_password
+    Revision:
+      type: object
+      properties:
+        due_questions:
+          type: integer
+        due_words:
+          type: integer
+          description: Saved words due for review (vocabulary/saved/due/)
+        in_revision:
+          type: integer
+        mastered:
+          type: integer
+        next_due_date:
+          type: string
+          format: date
+          nullable: true
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevisionItem'
+        weak_topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeakTopic'
+      required:
+      - due_questions
+      - due_words
+      - in_revision
+      - mastered
+      - next_due_date
+      - questions
+      - weak_topics
+    RevisionItem:
+      type: object
+      properties:
+        box:
+          type: integer
+          description: Leitner box 1-5 (1 = just missed)
+        lapses:
+          type: integer
+          description: How often this question was answered wrong
+        question:
+          $ref: '#/components/schemas/QuestionPublic'
+      required:
+      - box
+      - lapses
+      - question
     RoleChangeRequest:
       type: object
       properties:
@@ -9540,6 +10390,88 @@ components:
             $ref: '#/components/schemas/ExamAnswerRequest'
       required:
       - answers
+    TocEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        volume:
+          type: integer
+        number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Lesson number as printed in the book.
+        title_ar:
+          type: string
+          description: Title exactly as printed (Arabic).
+          maxLength: 200
+        title_bn:
+          type: string
+          maxLength: 200
+        page_start:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        page_end:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        verified:
+          type: boolean
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - number
+      - page_end
+      - page_start
+      - reference
+      - title_ar
+      - title_bn
+      - verified
+      - volume
+    TocEntryRequest:
+      type: object
+      properties:
+        volume:
+          type: integer
+        number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Lesson number as printed in the book.
+        title_ar:
+          type: string
+          description: Title exactly as printed (Arabic).
+          maxLength: 200
+        title_bn:
+          type: string
+          maxLength: 200
+        page_start:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        page_end:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+      required:
+      - number
+      - volume
     TokenRefresh:
       type: object
       properties:
@@ -9878,6 +10810,14 @@ components:
       required:
       - message_bn
       - user
+    VerifyTocRequest:
+      type: object
+      properties:
+        verified:
+          type: boolean
+          description: true = checked against the printed book; false = withdraw
+      required:
+      - verified
     VideoCategoryEnum:
       enum:
       - madinah
@@ -10248,6 +11188,19 @@ components:
       required:
       - language
       - meaning
+    WeakTopic:
+      type: object
+      properties:
+        topic:
+          type: string
+        answered:
+          type: integer
+        accuracy:
+          type: integer
+      required:
+      - accuracy
+      - answered
+      - topic
   securitySchemes:
     jwtAuth:
       type: http

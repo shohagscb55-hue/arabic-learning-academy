@@ -7,6 +7,7 @@ router.register("courses", views.CourseViewSet, basename="course")
 router.register("units", views.UnitViewSet, basename="unit")
 router.register("chapters", views.ChapterViewSet, basename="chapter")
 router.register("lessons", views.LessonViewSet, basename="lesson")
+router.register("lesson-blocks", views.LessonBlockViewSet, basename="lesson-block")
 
 urlpatterns = router.urls
 

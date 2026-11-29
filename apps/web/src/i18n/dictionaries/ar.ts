@@ -65,6 +65,7 @@ const ar: typeof bn = {
     backToCourse: "العودة إلى الدورة",
     listen: "استمع",
     example: "مثال",
+    revision: "مراجعة: كلمات الدروس السابقة",
   },
   saudi: {
     title: "اللهجة السعودية",

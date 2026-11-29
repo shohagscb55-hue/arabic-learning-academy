@@ -4,9 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
-import { AudioButton } from "@/components/audio-button";
 import { LessonMarkdown } from "@/components/lesson-markdown";
-import { Breadcrumbs, breadcrumbLd, JsonLd, LanguageNotice, meaning, PhraseCard, Pill, WordRow } from "@/components/public/content";
+import { Breadcrumbs, breadcrumbLd, JsonLd, LanguageNotice, Pill } from "@/components/public/content";
+import { PublicLessonBlocks } from "@/components/public/lesson-blocks";
 import { ArabicText } from "@/components/text";
 import { buttonVariants } from "@/components/ui/button";
 import { hasLocale, type Locale } from "@/i18n/config";
@@ -23,8 +23,10 @@ export function generateStaticParams() {
 const getLesson = cache((id: string, locale: Locale) =>
   /^\d+$/.test(id) ? publicGet<S["PublicLesson"]>(`lessons/${id}/`, locale) : Promise.resolve(null));
 
-/** First prose paragraph of the Markdown, as a plain-text description. */
-function summary(markdown: string) {
+/** First prose paragraph of the lesson text, as a plain-text description. */
+function summary(lesson: S["PublicLesson"]) {
+  const markdown = [lesson.explanation, ...lesson.blocks.filter((b) => ["text", "grammar"].includes(b.kind)).map((b) => b.body)]
+    .filter(Boolean).join("\n\n");
   const para = markdown.split(/\n\s*\n/).map((p) => p.trim()).find((p) => p && !p.startsWith("#") && !p.startsWith("|"));
   const text = (para ?? "").replace(/[*_`>#[\]]|\(https?:[^)]*\)/g, "").replace(/\s+/g, " ").trim();
   return text.length > 160 ? `${text.slice(0, 157)}…` : text;
@@ -36,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/lessons/
   const [t, lesson] = await Promise.all([getDictionary(locale), getLesson(id, locale)]);
   if (!lesson) return {};
   const path = `/lessons/${lesson.id}`;
-  const description = summary(lesson.explanation) || t.site.description;
+  const description = summary(lesson) || t.site.description;
   return {
     title: `${lesson.title} — ${lesson.course.title}`,
     description,
@@ -74,48 +76,15 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/lesson
         </div>
       </header>
 
-      <LanguageNotice show={lesson.explanation_language !== locale} text={t.lesson.onlyInBengali} />
-      <section lang={lesson.explanation_language} className="mb-10">
-        <LessonMarkdown>{lesson.explanation}</LessonMarkdown>
-      </section>
-
-      {lesson.vocabulary.length > 0 && (
-        <section aria-labelledby="vocab" className="mb-10">
-          <h2 id="vocab" className="mb-2 text-2xl font-bold">{t.lesson.vocabulary}</h2>
-          <ul className="divide-y rounded-xl border bg-card px-4">
-            {lesson.vocabulary.map((w) => <WordRow key={w.id} w={w} locale={locale} t={t} />)}
-          </ul>
+      <LanguageNotice show={!lesson.available_languages.includes(locale)} text={t.lesson.onlyInBengali} />
+      {lesson.explanation && (
+        <section lang={lesson.explanation_language} className="mb-10">
+          <LessonMarkdown>{lesson.explanation}</LessonMarkdown>
         </section>
       )}
-
-      {lesson.expressions.length > 0 && (
-        <section aria-labelledby="phrases" className="mb-10">
-          <h2 id="phrases" className="mb-4 text-2xl font-bold">{t.lesson.expressions}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {lesson.expressions.map((e) => <PhraseCard key={e.id} e={e} locale={locale} t={t} />)}
-          </div>
-        </section>
-      )}
-
-      {lesson.dialogues.map((d) => (
-        <section key={d.id} aria-label={d.title_bn} className="mb-10">
-          <h2 className="mb-1 text-2xl font-bold">{t.lesson.dialogues}</h2>
-          <p lang="bn" className="mb-4 text-muted-foreground">{d.title_bn}</p>
-          <ol className="space-y-3">
-            {d.lines.map((line) => (
-              <li key={line.id} className="rounded-xl border bg-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <span lang="bn" className="text-sm font-semibold text-muted-foreground">{line.speaker_bn}</span>
-                  <AudioButton text={line.arabic} label={t.lesson.listen} size="icon-sm" />
-                </div>
-                <ArabicText size="md">{line.arabic}</ArabicText>
-                <p lang="bn" className="bengali text-sm text-muted-foreground">{line.pronunciation_bn}</p>
-                <p>{meaning(locale, line.meaning_bn, line.meaning_en)}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+      <div className="mb-10">
+        <PublicLessonBlocks blocks={lesson.blocks} locale={locale} t={t} />
+      </div>
 
       <aside className="mb-10 rounded-2xl border bg-muted/40 p-6">
         <h2 className="mb-2 text-xl font-bold">{t.lesson.practiceTitle}</h2>
@@ -150,7 +119,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/lesson
         name: lesson.title,
         alternateName: lesson.title_ar || undefined,
         url,
-        inLanguage: lesson.explanation_language,
+        inLanguage: lesson.available_languages.includes(locale) ? locale : "bn",
         learningResourceType: "Lesson",
         teaches: t.skills[lesson.skill] ?? lesson.skill,
         timeRequired: `PT${lesson.estimated_minutes}M`,

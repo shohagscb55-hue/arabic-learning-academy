@@ -80,6 +80,47 @@ class BookVolume(TimeStampedModel):
         return f"{self.book.title_en} – {self.title_en}"
 
 
+class TocEntry(TimeStampedModel):
+    """One lesson in a textbook volume's table of contents, typed in by an admin from the printed book.
+
+    Entries come from a CSV the admin fills in (``manage.py import_toc``) or from the admin/API.
+    They count as trustworthy only once the edition's TOC is verified (BookEdition.toc_verified_at).
+    """
+
+    volume = models.ForeignKey(BookVolume, on_delete=models.CASCADE, related_name="toc_entries")
+    number = models.PositiveSmallIntegerField(help_text="Lesson number as printed in the book.")
+    title_ar = models.CharField(max_length=200, blank=True, help_text="Title exactly as printed (Arabic).")
+    title_bn = models.CharField(max_length=200, blank=True)
+    page_start = models.PositiveSmallIntegerField(null=True, blank=True)
+    page_end = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["volume", "number"]
+        constraints = [
+            models.UniqueConstraint(fields=["volume", "number"], name="uniq_toc_number_per_volume"),
+            models.CheckConstraint(condition=models.Q(page_end__isnull=True) | models.Q(page_start__isnull=True)
+                                   | models.Q(page_end__gte=models.F("page_start")), name="toc_pages_ordered"),
+        ]
+
+    @property
+    def verified(self) -> bool:
+        edition = self.volume.edition
+        return bool(edition and edition.toc_verified_at)
+
+    def reference(self) -> str:
+        """e.g. 'Book 1, Lesson 3 (pp. 12-18)', stored on learners' reference lessons."""
+        pages = ""
+        if self.page_start:
+            if self.page_end and self.page_end != self.page_start:
+                pages = f" (pp. {self.page_start}–{self.page_end})"
+            else:
+                pages = f" (p. {self.page_start})"
+        return f"{self.volume.title_en}, Lesson {self.number}{pages}"
+
+    def __str__(self):
+        return f"{self.volume} – {self.number}"
+
+
 def _upload_to(instance, filename):
     return f"lesson_pages/user_{instance.user_id}/{filename}"
 

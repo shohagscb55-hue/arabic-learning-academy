@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useApi } from "@/lib/api";
 import { bnNum, CATEGORY_BN, topicBn } from "@/lib/labels";
-import type { Dashboard } from "@/lib/types";
+import type { Dashboard, Revision } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const DAY_BN = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
@@ -35,6 +35,7 @@ function Stat({ icon: Icon, label, value, tone }: { icon: typeof Flame; label: s
 export default function DashboardPage() {
   const { user } = useUser();
   const { data, error, isLoading, mutate } = useApi<Dashboard>("progress/dashboard/");
+  const { data: revision } = useApi<Revision>("revision/?limit=1");
 
   if (isLoading) return <LoadingState rows={4} />;
   if (error || !data) return <ErrorState error={error} onRetry={() => mutate()} />;
@@ -52,7 +53,9 @@ export default function DashboardPage() {
         <Stat icon={Flame} label="দিনের ধারা" value={`${bnNum(streak.current)} দিন`} tone="bg-orange-100 text-orange-600 dark:bg-orange-950 dark:text-orange-300" />
         <Stat icon={Target} label="আজকের লক্ষ্য" value={`${bnNum(today.percent)}%`} tone="bg-accent text-accent-foreground" />
         <Stat icon={Trophy} label="সম্পন্ন পাঠ" value={bnNum(data.lessons_completed)} tone="bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300" />
-        <Stat icon={BookmarkCheck} label="রিভিশন বাকি" value={bnNum(data.words_due)} tone="bg-secondary text-secondary-foreground" />
+        <Link href="/revision" className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          <Stat icon={BookmarkCheck} label="আজকের রিভিশন" value={bnNum(data.words_due + (revision?.due_questions ?? 0))} tone="bg-secondary text-secondary-foreground" />
+        </Link>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">

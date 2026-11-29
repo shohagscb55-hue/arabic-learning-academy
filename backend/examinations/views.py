@@ -8,6 +8,7 @@ from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from core.exceptions import error_response
 from courses.models import Lesson
@@ -15,13 +16,15 @@ from courses.selectors import visible_lessons_q
 from progress.models import LearningProgress
 from progress.services import mark_lesson, record_activity, weak_topics
 
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 
 from core.schema import GRADE_RESULT, errors
 
 from .grading import grade
-from .models import Answer, Exam, ExamAttempt, Exercise, Question, QuestionResponse
+from .revision import due_reviews, record_response
+from .models import Answer, Exam, ExamAttempt, Exercise, Question, QuestionResponse, QuestionReview
 from .serializers import (
+    RevisionSerializer,
     CheckAnswerSerializer, ExamAttemptSerializer, QuestionPublicSerializer, ExamDetailSerializer, ExamListSerializer, ExerciseSerializer,
     SubmitExamSerializer,
 )
@@ -95,10 +98,8 @@ class QuestionViewSet(viewsets.GenericViewSet):
         ser = CheckAnswerSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         result = grade(question, **ser.validated_data)
-        QuestionResponse.objects.create(
-            user=request.user, question=question, response_text=ser.validated_data["response_text"][:1000],
-            selected_answer=result.selected_answer, is_correct=result.is_correct,
-        )
+        record_response(request.user, question, is_correct=result.is_correct,
+                        response_text=ser.validated_data["response_text"], selected_answer=result.selected_answer)
         record_activity(request.user, category=SKILL_TO_CATEGORY.get(question.skill, "revision"),
                         minutes=MINUTES_PER_QUESTION, answered=1, correct=int(result.is_correct))
         return Response(result.as_dict())
@@ -207,9 +208,8 @@ class ExamAttemptViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
             for q in questions:
                 a = given.get(q.id, {})
                 res = grade(q, response_text=a.get("response_text", ""), answer_id=a.get("answer_id"))
-                QuestionResponse.objects.create(user=request.user, question=q, attempt=locked,
-                                                response_text=(a.get("response_text") or "")[:1000],
-                                                selected_answer=res.selected_answer, is_correct=res.is_correct)
+                record_response(request.user, q, attempt=locked, response_text=a.get("response_text") or "",
+                                selected_answer=res.selected_answer, is_correct=res.is_correct)
                 if res.is_correct:
                     score += q.points
                     correct_n += 1
@@ -230,3 +230,34 @@ class ExamAttemptViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
                      "message_bn": "অভিনন্দন! আপনি পাস করেছেন। 🎉" if locked.passed
                      else "এবার পাস হয়নি। ব্যাখ্যাগুলো পড়ে আবার চেষ্টা করুন — আপনি পারবেন!"})
         return Response(data)
+
+
+class RevisionView(APIView):
+    """Today's revision: questions answered wrong earlier that are due again, plus due saved words."""
+
+    @extend_schema(tags=["revision"], responses={200: RevisionSerializer},
+                   parameters=[OpenApiParameter("limit", int, required=False, description="Questions to return (1-30, default 10)")])
+    def get(self, request):
+        from vocabulary.models import SavedWord
+        try:
+            limit = max(1, min(30, int(request.query_params.get("limit", 10))))
+        except ValueError:
+            limit = 10
+        user = request.user
+        visible = _visible_question_q(user)
+        due = due_reviews(user).filter(**{"question__in": Question.objects.filter(visible)})
+        reviews = list(due.select_related("question").prefetch_related(
+            Prefetch("question__answers", queryset=Answer.objects.order_by("order", "id")))[:limit])
+        upcoming = (QuestionReview.objects.filter(user=user, mastered_at__isnull=True,
+                                                  due_date__gt=timezone.localdate())
+                    .order_by("due_date").values_list("due_date", flat=True).first())
+        data = {
+            "due_questions": due.count(),
+            "due_words": SavedWord.objects.filter(user=user, due_date__lte=timezone.localdate()).count(),
+            "in_revision": QuestionReview.objects.filter(user=user, mastered_at__isnull=True).count(),
+            "mastered": QuestionReview.objects.filter(user=user, mastered_at__isnull=False).count(),
+            "next_due_date": upcoming,
+            "questions": [{"box": r.box, "lapses": r.lapses, "question": r.question} for r in reviews],
+            "weak_topics": weak_topics(user),
+        }
+        return Response(RevisionSerializer(data, context={"request": request}).data)

@@ -15,7 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, post, useApi } from "@/lib/api";
 import { bnNum, STATUS_BN } from "@/lib/labels";
-import type { Book, Chapter, Course, LessonStatus, LessonSummary } from "@/lib/types";
+import type { Book, Chapter, Course, LessonStatus, LessonSummary, TocEntry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 function StatusIcon({ status }: { status: LessonStatus }) {
@@ -28,6 +28,10 @@ function AddReferenceDialog({ chapter, book, open, onOpenChange, onCreated }: {
   chapter: Chapter; book?: Book; open: boolean; onOpenChange: (o: boolean) => void; onCreated: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [tocId, setTocId] = useState("");
+  // Only tables of contents an admin checked against the printed edition are offered.
+  const { data: toc } = useApi<TocEntry[]>(open && book ? `books/toc/?volume__book=${book.id}&verified=true` : null);
+  const volumeTitle = (id: number) => book?.volumes.find((v) => v.id === id)?.title_bn ?? "";
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
@@ -35,12 +39,17 @@ function AddReferenceDialog({ chapter, book, open, onOpenChange, onCreated }: {
     try {
       await post("lessons/", {
         chapter: chapter.id,
-        title_bn: f.title_bn,
-        source_reference: f.source_reference,
-        book_volume: f.book_volume ? Number(f.book_volume) : null,
+        ...(tocId
+          ? { toc_entry: Number(tocId), title_bn: f.title_bn || undefined, source_reference: f.source_reference || undefined }
+          : {
+              title_bn: f.title_bn,
+              source_reference: f.source_reference,
+              book_volume: f.book_volume ? Number(f.book_volume) : null,
+            }),
         explanation_bn: f.explanation_bn || "এই পাঠের নোট এখানে লিখুন।",
         skill: "grammar",
       });
+      setTocId("");
       toast.success("আপনার পাঠ যোগ হয়েছে।");
       onOpenChange(false);
       onCreated();
@@ -57,11 +66,26 @@ function AddReferenceDialog({ chapter, book, open, onOpenChange, onCreated }: {
           <DialogTitle>নিজের বইয়ের পাঠ যোগ করুন</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
+          {toc && toc.length > 0 && (
+            <div className="space-y-1.5">
+              <Label htmlFor="toc_entry">বইয়ের সূচিপত্র থেকে পাঠ</Label>
+              <select id="toc_entry" value={tocId} onChange={(e) => setTocId(e.target.value)}
+                      className="h-9 w-full rounded-lg border bg-background px-2">
+                <option value="">— নিজে লিখব —</option>
+                {toc.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {volumeTitle(t.volume)} · পাঠ {bnNum(t.number)}: {t.title_bn || t.title_ar}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">সূচিপত্রটি ছাপা বইয়ের সাথে মিলিয়ে যাচাই করা। বেছে নিলে নাম ও পৃষ্ঠা নিজে থেকে বসবে।</p>
+            </div>
+          )}
           <div className="space-y-1.5">
-            <Label htmlFor="title_bn">পাঠের নাম</Label>
-            <Input id="title_bn" name="title_bn" required placeholder="যেমন: হাযা — এটা" />
+            <Label htmlFor="title_bn">পাঠের নাম{tocId && " (ঐচ্ছিক)"}</Label>
+            <Input id="title_bn" name="title_bn" required={!tocId} placeholder="যেমন: হাযা — এটা" />
           </div>
-          {book && book.volumes.length > 0 && (
+          {!tocId && book && book.volumes.length > 0 && (
             <div className="space-y-1.5">
               <Label htmlFor="book_volume">খণ্ড</Label>
               <select id="book_volume" name="book_volume" className="h-9 w-full rounded-lg border bg-background px-2">
@@ -74,7 +98,7 @@ function AddReferenceDialog({ chapter, book, open, onOpenChange, onCreated }: {
           )}
           <div className="space-y-1.5">
             <Label htmlFor="source_reference">বইয়ের রেফারেন্স</Label>
-            <Input id="source_reference" name="source_reference" required placeholder="যেমন: বই ১, পাঠ ৩, পৃষ্ঠা ১২" />
+            <Input id="source_reference" name="source_reference" required={!tocId} placeholder={tocId ? "সূচিপত্র থেকে নেওয়া হবে" : "যেমন: বই ১, পাঠ ৩, পৃষ্ঠা ১২"} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="explanation_bn">আপনার নোট (ঐচ্ছিক)</Label>

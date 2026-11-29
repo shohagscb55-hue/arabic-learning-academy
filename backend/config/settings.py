@@ -219,6 +219,7 @@ SPECTACULAR_SETTINGS = {
         "CulturalTopicCategoryEnum": "culture.models.CulturalTopic.Category",
         "VideoCategoryEnum": "youtube.models.VideoResource.Category",
         "ContentLanguageEnum": "core.translation.CONTENT_LANGUAGES",
+        "LessonBlockKindEnum": "courses.models.LessonBlock.Kind",
     },
 }
 

@@ -124,6 +124,48 @@ export interface LessonDetail extends LessonSummary {
   available_languages: string[];
   dialogues: Dialogue[];
   neighbours: { previous: number | null; next: number | null };
+  blocks: LessonBlock[];
+  toc_entry: number | null;
+}
+
+export type BlockKind = "text" | "grammar" | "tip" | "vocabulary" | "expressions" | "dialogue" | "audio" | "exercise" | "revision";
+
+/** One typed piece of a lesson body (localized; body_language says which language the text is in). */
+export interface LessonBlock {
+  id: number;
+  kind: BlockKind;
+  order: number;
+  title: string;
+  body: string;
+  body_language: "bn" | "en" | "ar";
+  vocabulary: Vocabulary[];
+  expressions: Expression[];
+  dialogue: Dialogue | null;
+  exercise: { id: number; title_bn: string; kind: string; question_count: number } | null;
+  audio: Audio | null;
+  review: { id: number; title: string; words: Vocabulary[] }[];
+}
+
+export interface TocEntry {
+  id: number;
+  volume: number;
+  number: number;
+  title_ar: string;
+  title_bn: string;
+  page_start: number | null;
+  page_end: number | null;
+  verified: boolean;
+  reference: string;
+}
+
+export interface Revision {
+  due_questions: number;
+  due_words: number;
+  in_revision: number;
+  mastered: number;
+  next_due_date: string | null;
+  questions: { box: number; lapses: number; question: Question }[];
+  weak_topics: { topic: string; answered: number; accuracy: number }[];
 }
 
 export interface Chapter {
@@ -195,9 +237,11 @@ export interface BookVolume {
   part: number | null;
   title_en: string;
   title_bn: string;
-  edition: string;
+  edition: number | null;
   level: Level;
   lesson_count: number;
+  toc_count: number;
+  toc_verified: boolean;
 }
 
 export interface Book {

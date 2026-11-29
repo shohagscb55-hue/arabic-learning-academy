@@ -117,7 +117,9 @@ class Lesson(PublishableModel):
     topic = models.CharField(max_length=60, blank=True, db_index=True, help_text="e.g. greetings, workplace")
     order = models.PositiveIntegerField(default=0)
     estimated_minutes = models.PositiveSmallIntegerField(default=10)
-    explanation_bn = models.TextField(help_text="Main lesson explanation in Bengali (Markdown).")
+    explanation_bn = models.TextField(
+        blank=True, help_text="Optional introduction (Markdown). The lesson body is its blocks; for learner-created "
+                              "textbook references this holds the learner's own notes.")
     explanation_en = models.TextField(blank=True)
     book_volume = models.ForeignKey("textbooks.BookVolume", null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="lessons")
@@ -128,6 +130,9 @@ class Lesson(PublishableModel):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="created_lessons",
         help_text="Set for learner-created textbook lesson references; null for shared content.",
     )
+    toc_entry = models.ForeignKey(
+        "textbooks.TocEntry", null=True, blank=True, on_delete=models.SET_NULL, related_name="lessons",
+        help_text="The textbook lesson this lesson refers to (from a verified table of contents).")
 
     class Meta:
         ordering = ["chapter", "order", "id"]
@@ -157,4 +162,74 @@ class LessonTranslation(TranslationBase):
         constraints = [models.UniqueConstraint(fields=["lesson", "language"], name="uniq_lesson_translation")]
 
 
-__all__ = ["Course", "CourseTranslation", "Unit", "Chapter", "Lesson", "LessonTranslation", "PublishStatus"]
+class LessonBlock(TimeStampedModel):
+    """One typed piece of a lesson body. Admins compose lessons from blocks without code.
+
+    Text kinds (text, grammar, tip) carry Markdown in body_*; the others point at content rows and may
+    add an optional heading/intro. `revision` repeats the words of earlier lessons (review_lessons).
+    """
+
+    class Kind(models.TextChoices):
+        TEXT = "text", "Explanation"
+        GRAMMAR = "grammar", "Grammar rule"
+        TIP = "tip", "Tip / Saudi usage note"
+        VOCABULARY = "vocabulary", "Vocabulary"
+        EXPRESSIONS = "expressions", "Phrases"
+        DIALOGUE = "dialogue", "Dialogue"
+        AUDIO = "audio", "Audio"
+        EXERCISE = "exercise", "Exercise"
+        REVISION = "revision", "Revision of earlier lessons"
+
+    TEXT_KINDS = {"text", "grammar", "tip"}
+
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="blocks")
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    order = models.PositiveIntegerField(default=0)
+    title_bn = models.CharField(max_length=200, blank=True)
+    title_en = models.CharField(max_length=200, blank=True)
+    body_bn = models.TextField(blank=True, help_text="Markdown")
+    body_en = models.TextField(blank=True)
+    vocabulary = models.ManyToManyField("vocabulary.Vocabulary", blank=True, related_name="blocks")
+    expressions = models.ManyToManyField("saudi_arabic.ArabicExpression", blank=True, related_name="blocks")
+    dialogue = models.ForeignKey("saudi_arabic.Dialogue", null=True, blank=True, on_delete=models.SET_NULL,
+                                 related_name="blocks")
+    exercise = models.ForeignKey("examinations.Exercise", null=True, blank=True, on_delete=models.SET_NULL,
+                                 related_name="blocks")
+    audio = models.ForeignKey("audio.AudioResource", null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name="blocks")
+    review_lessons = models.ManyToManyField(Lesson, blank=True, related_name="revised_in")
+
+    class Meta:
+        ordering = ["lesson", "order", "id"]
+        indexes = [models.Index(fields=["lesson", "order"])]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.kind in self.TEXT_KINDS and not self.body_bn.strip():
+            raise ValidationError({"body_bn": "Text blocks need a Bengali body."})
+        required = {"dialogue": "dialogue", "exercise": "exercise", "audio": "audio"}
+        field = required.get(self.kind)
+        if field and getattr(self, f"{field}_id") is None:
+            raise ValidationError({field: f"A {self.kind} block must point at a {field}."})
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        mirror_legacy(self, LessonBlockTranslation, "block", {
+            "bn": {"title": "title_bn", "body": "body_bn"}, "en": {"title": "title_en", "body": "body_en"},
+        })
+
+    def __str__(self):
+        return f"{self.lesson_id}#{self.order} {self.kind}"
+
+
+class LessonBlockTranslation(TranslationBase):
+    block = models.ForeignKey(LessonBlock, on_delete=models.CASCADE, related_name="translations")
+    title = models.CharField(max_length=200, blank=True)
+    body = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["block", "language"], name="uniq_block_translation")]
+
+
+__all__ = ["Course", "CourseTranslation", "Unit", "Chapter", "Lesson", "LessonTranslation", "LessonBlock",
+           "LessonBlockTranslation", "PublishStatus"]

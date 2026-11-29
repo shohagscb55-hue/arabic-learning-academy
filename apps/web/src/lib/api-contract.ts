@@ -5,8 +5,9 @@
  */
 import type { components } from "./api-schema";
 import type {
-  AIConversation, AIMessage, Audio, Course, CulturalTopic, DailyGoal, Dialogue, Exam, ExamAttempt, Exercise,
-  Expression, GradeResult, LessonDetail, LessonSummary, Note, Profile, Question, SavedWord, User, Video, Vocabulary,
+  AIConversation, AIMessage, Audio, Book, Course, CulturalTopic, DailyGoal, Dialogue, Exam, ExamAttempt, Exercise,
+  Expression, GradeResult, LessonBlock, LessonDetail, LessonSummary, Note, Profile, Question, Revision, SavedWord,
+  TocEntry, User, Video, Vocabulary,
 } from "./types";
 
 type S = components["schemas"];
@@ -36,4 +37,8 @@ export type ApiContract = [
   Fits<S["CulturalTopic"], CulturalTopic>,
   Fits<S["AIMessage"], AIMessage>,
   Fits<S["AIConversation"], AIConversation>,
+  Fits<S["LessonBlock"], LessonBlock>,
+  Fits<S["TocEntry"], TocEntry>,
+  Fits<S["Revision"], Revision>,
+  Fits<S["Book"], Book>,
 ];

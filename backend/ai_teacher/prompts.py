@@ -148,8 +148,10 @@ def learner_memory(user, conversation) -> str:
         expr = list(lesson.expressions.filter(Q(register="saudi") | Q(register="both"))[:10])
         if expr:
             lines.append("Lesson expressions: " + "; ".join(f"{e.arabic} = {e.meaning_bn}" for e in expr))
-        if lesson.explanation_bn:
-            lines.append("Lesson notes (Bengali):\n" + lesson.explanation_bn[:3000])
+        from courses.blocks import plain_text
+        notes = plain_text(lesson, 3000)
+        if notes:
+            lines.append("Lesson notes (Bengali):\n" + notes)
     return "\n".join(lines)
 
 

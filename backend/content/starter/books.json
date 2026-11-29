@@ -1,0 +1,105 @@
+{
+ "format": "arabic-academy-content/1",
+ "books": [
+  {
+   "series": "bayna_yadayk",
+   "slug": "al-arabiyyah-bayna-yadayk",
+   "title_en": "Al-Arabiyyah Bayna Yadayk",
+   "title_ar": "العَرَبِيَّة بَيْنَ يَدَيْك",
+   "title_bn": "আল-আরাবিয়্যাহ বাইনা ইয়াদাইক",
+   "authors": "Dr. Abdul Rahman Al-Fawzan, Dr. Mukhtar Al-Tahir Husayn, Dr. Muhammad Abdul Khaliq Fadl",
+   "publisher": "",
+   "description_bn": "শোনা, বলা, পড়া ও লেখার দক্ষতা একসাথে গড়ে তোলার যোগাযোগভিত্তিক বই।",
+   "copyright_note_bn": "এই অ্যাপে বইয়ের লেখা বা অডিও কপি করা হয়নি। আপনার নিজের কেনা বইয়ের পাঠ নম্বর ও পৃষ্ঠা লিখে রাখুন, চাইলে পাতার ছবি আপলোড করুন — সেগুলো শুধু আপনি দেখতে পাবেন। আপনার সংস্করণে খণ্ডের সংখ্যা ভিন্ন হলে অ্যাডমিন প্যানেল থেকে ঠিক করে নিন।",
+   "editions": [
+    {
+     "name": "Unspecified edition",
+     "publisher": "",
+     "year": null,
+     "isbn": "",
+     "language": "ar",
+     "notes": "Placeholder until an admin records the actual edition and verifies its table of contents against the printed book."
+    }
+   ],
+   "volumes": [
+    {
+     "number": 1,
+     "part": null,
+     "title_en": "Book 1",
+     "title_bn": "বই ১",
+     "edition_label": "",
+     "level": "beginner",
+     "edition": "Unspecified edition"
+    },
+    {
+     "number": 2,
+     "part": null,
+     "title_en": "Book 2",
+     "title_bn": "বই ২",
+     "edition_label": "",
+     "level": "intermediate",
+     "edition": "Unspecified edition"
+    },
+    {
+     "number": 3,
+     "part": null,
+     "title_en": "Book 3",
+     "title_bn": "বই ৩",
+     "edition_label": "",
+     "level": "advanced",
+     "edition": "Unspecified edition"
+    }
+   ]
+  },
+  {
+   "series": "madinah",
+   "slug": "madinah-arabic-course",
+   "title_en": "Madinah Arabic Course (Durus al-Lughah al-Arabiyyah)",
+   "title_ar": "دُرُوس اللُّغَة العَرَبِيَّة لِغَيْر النَّاطِقِين بِهَا",
+   "title_bn": "মদিনা আরবি কোর্স",
+   "authors": "Dr. V. Abdur Rahim",
+   "publisher": "Islamic University of Madinah (original)",
+   "description_bn": "ধাপে ধাপে আরবি ব্যাকরণ শেখার জনপ্রিয় বই। এই অ্যাপের মদিনা অংশে একই ধরনের বিষয় নিজের ভাষায় বাংলায় ব্যাখ্যা করা হয়েছে।",
+   "copyright_note_bn": "এই অ্যাপে বইয়ের লেখা বা অডিও কপি করা হয়নি। আপনার নিজের কেনা বইয়ের পাঠ নম্বর ও পৃষ্ঠা লিখে রাখুন, চাইলে পাতার ছবি আপলোড করুন — সেগুলো শুধু আপনি দেখতে পাবেন। আপনার সংস্করণে খণ্ডের সংখ্যা ভিন্ন হলে অ্যাডমিন প্যানেল থেকে ঠিক করে নিন।",
+   "editions": [
+    {
+     "name": "Unspecified edition",
+     "publisher": "",
+     "year": null,
+     "isbn": "",
+     "language": "ar",
+     "notes": "Placeholder until an admin records the actual edition and verifies its table of contents against the printed book."
+    }
+   ],
+   "volumes": [
+    {
+     "number": 1,
+     "part": null,
+     "title_en": "Book 1",
+     "title_bn": "বই ১",
+     "edition_label": "",
+     "level": "beginner",
+     "edition": "Unspecified edition"
+    },
+    {
+     "number": 2,
+     "part": null,
+     "title_en": "Book 2",
+     "title_bn": "বই ২",
+     "edition_label": "",
+     "level": "intermediate",
+     "edition": "Unspecified edition"
+    },
+    {
+     "number": 3,
+     "part": null,
+     "title_en": "Book 3",
+     "title_bn": "বই ৩",
+     "edition_label": "",
+     "level": "advanced",
+     "edition": "Unspecified edition"
+    }
+   ]
+  }
+ ]
+}

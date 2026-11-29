@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from vocabulary.models import Vocabulary
 
-from .models import Chapter, Course, CourseTranslation, Lesson, LessonTranslation, Unit
+from .models import LessonBlock, Chapter, Course, CourseTranslation, Lesson, LessonTranslation, Unit
 
 
 class PublishableAdmin(admin.ModelAdmin):
@@ -82,9 +82,19 @@ class LessonTranslationInline(admin.StackedInline):
     extra = 0
 
 
+class LessonBlockInline(admin.StackedInline):
+    model = LessonBlock
+    fk_name = "lesson"
+    extra = 0
+    fields = ["order", "kind", "title_bn", "title_en", "body_bn", "body_en", "vocabulary", "expressions", "dialogue",
+              "exercise", "audio", "review_lessons"]
+    autocomplete_fields = ["vocabulary", "expressions", "review_lessons"]
+    ordering = ["order", "id"]
+
+
 @admin.register(Lesson)
 class LessonAdmin(PublishableAdmin):
     list_display = ["title_bn", "chapter", "skill", "status", "order", "created_by", "deleted_at"]
     list_filter = ["status", "skill", "chapter__unit__course__track"]
     search_fields = ["title_bn", "title_en"]
-    inlines = [LessonTranslationInline, VocabularyInline]
+    inlines = [LessonTranslationInline, LessonBlockInline, VocabularyInline]

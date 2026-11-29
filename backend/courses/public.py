@@ -15,6 +15,7 @@ from saudi_arabic.models import ArabicExpression, Dialogue
 from saudi_arabic.serializers import ArabicExpressionSerializer, DialogueSerializer
 from vocabulary.serializers import VocabularySerializer
 
+from .blocks import LessonBlockSerializer, blocks_prefetch, lesson_languages
 from .models import Chapter, Course, Lesson, Unit
 
 PUBLISHED = PublishStatus.PUBLISHED
@@ -47,9 +48,8 @@ class PublicLessonSummarySerializer(_Localized, serializers.ModelSerializer):
         return t.title if t else obj.title_bn
 
     def get_has_translation(self, obj) -> bool:
-        """True when the lesson's explanation exists in the requested language (not a Bengali fallback)."""
-        lang = self.lang()
-        return lang == "bn" or any(t.language == lang and t.explanation for t in obj.translations.all())
+        """True when the lesson text exists in the requested language (not a Bengali fallback)."""
+        return self.lang() in lesson_languages(obj)
 
 
 class PublicChapterSerializer(_Localized, serializers.ModelSerializer):
@@ -114,13 +114,14 @@ class PublicLessonSerializer(PublicLessonSummarySerializer):
     expressions = ArabicExpressionSerializer(many=True, read_only=True)
     dialogues = DialogueSerializer(many=True, read_only=True)
     audio = AudioResourceSerializer(many=True, read_only=True)
+    blocks = LessonBlockSerializer(many=True, read_only=True)
     course = serializers.SerializerMethodField()
     neighbours = serializers.SerializerMethodField()
     exercise_count = serializers.SerializerMethodField()
 
     class Meta(PublicLessonSummarySerializer.Meta):
         fields = PublicLessonSummarySerializer.Meta.fields + [
-            "explanation", "explanation_language", "available_languages", "vocabulary", "expressions", "dialogues",
+            "explanation", "explanation_language", "available_languages", "blocks", "vocabulary", "expressions", "dialogues",
             "audio", "course", "neighbours", "exercise_count", "published_at",
         ]
 
@@ -141,7 +142,8 @@ class PublicLessonSerializer(PublicLessonSummarySerializer):
 
     @extend_schema_field(serializers.ListField(child=serializers.ChoiceField(choices=CONTENT_LANGUAGES)))
     def get_available_languages(self, obj) -> list[str]:
-        return sorted({"bn"} | {t.language for t in obj.translations.all() if t.explanation})
+        """Languages the lesson text (intro + text blocks) fully exists in."""
+        return lesson_languages(obj)
 
     @extend_schema_field(inline_serializer("PublicLessonCourse", {
         "slug": serializers.CharField(), "title": serializers.CharField(), "track": serializers.CharField(),
@@ -192,7 +194,8 @@ class PublicCourseDetail(PublicAPIMixin, generics.RetrieveAPIView):
     lookup_field = "slug"
 
     def get_queryset(self):
-        lessons = Lesson.objects.filter(SHARED_LESSON).prefetch_related("translations").order_by("order", "id")
+        lessons = (Lesson.objects.filter(SHARED_LESSON).prefetch_related("translations", "blocks__translations")
+                   .order_by("order", "id"))
         return published_courses().prefetch_related(
             Prefetch("units", queryset=Unit.objects.order_by("order", "id")),
             Prefetch("units__chapters", queryset=Chapter.objects.order_by("order", "id")),
@@ -213,6 +216,7 @@ class PublicLessonDetail(PublicAPIMixin, generics.RetrieveAPIView):
             Prefetch("expressions", queryset=ArabicExpression.objects.filter(status=PUBLISHED)
                      .prefetch_related("audio", "translations")),
             Prefetch("dialogues", queryset=Dialogue.objects.filter(status=PUBLISHED).prefetch_related("lines")),
+            *blocks_prefetch(),
         )
 
 

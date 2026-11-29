@@ -5,7 +5,8 @@ from rest_framework.exceptions import PermissionDenied
 from core.models import PublishStatus
 from core.permissions import IsAdminOrReadOnly
 
-from .models import Chapter, Course, Lesson, Unit
+from .blocks import LessonBlockWriteSerializer, blocks_prefetch
+from .models import Chapter, Course, Lesson, LessonBlock, Unit
 from .selectors import progress_map, visible_lessons_q
 from .serializers import (
     ChapterSerializer, CourseDetailSerializer, CourseListSerializer, LessonDetailSerializer, LessonListSerializer,
@@ -101,7 +102,7 @@ class LessonViewSet(viewsets.ModelViewSet):
               .select_related("chapter__unit__course").prefetch_related("translations"))
         if self.action == "retrieve":
             qs = qs.prefetch_related("vocabulary__audio", "expressions__audio", "dialogues__lines", "audio",
-                                     "exercises__questions")
+                                     "exercises__questions", *blocks_prefetch())
         return qs
 
     def get_serializer_class(self):
@@ -130,3 +131,18 @@ class LessonViewSet(viewsets.ModelViewSet):
         if request.method not in permissions.SAFE_METHODS and not (
                 request.user.can_manage_content or obj.created_by_id == request.user.id):
             raise PermissionDenied("শুধু নিজের তৈরি পাঠ পরিবর্তন করা যায়।")
+
+
+class LessonBlockViewSet(viewsets.ModelViewSet):
+    """Compose shared lessons from blocks (content roles write; learners only read blocks of visible lessons)."""
+
+    queryset = LessonBlock.objects.none()  # for schema generation; get_queryset() scopes per user
+    serializer_class = LessonBlockWriteSerializer
+    permission_classes = [IsAdminOrReadOnly]
+    filterset_fields = ["lesson", "kind"]
+    pagination_class = None
+
+    def get_queryset(self):
+        lessons = Lesson.objects.filter(visible_lessons_q(self.request.user))
+        qs = LessonBlock.objects.prefetch_related("vocabulary", "expressions", "review_lessons")
+        return qs if self.request.user.can_manage_content else qs.filter(lesson__in=lessons)

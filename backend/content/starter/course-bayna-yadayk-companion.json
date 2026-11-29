@@ -1,0 +1,5108 @@
+{
+ "format": "arabic-academy-content/1",
+ "course": {
+  "slug": "bayna-yadayk-companion",
+  "track": "bayna_yadayk",
+  "title_bn": "আল-আরাবিয়্যাহ বাইনা ইয়াদাইক — সহায়ক পাঠ",
+  "title_ar": "العَرَبِيَّة بَيْنَ يَدَيْك",
+  "title_en": "Al-Arabiyyah Bayna Yadayk",
+  "description_bn": "দৈনন্দিন বিষয়ভিত্তিক কথোপকথন — শোনা, বলা, পড়া ও লেখা।",
+  "description_en": "",
+  "level": "beginner",
+  "order": 4,
+  "is_free": true,
+  "status": "published",
+  "translations": [
+   {
+    "language": "en",
+    "title": "Al-Arabiyyah Bayna Yadayk",
+    "description": ""
+   }
+  ],
+  "book": "al-arabiyyah-bayna-yadayk",
+  "units": [
+   {
+    "slug": "daily-life-1",
+    "title_bn": "দৈনন্দিন জীবন ১: পরিচয়, পরিবার, বাসস্থান",
+    "title_ar": "الحَيَاة اليَوْمِيَّة ١",
+    "title_en": "",
+    "description_bn": "শোনা, বলা, পড়া ও লেখা — পরিচয়, পরিবার ও বাসা নিয়ে কথোপকথন।",
+    "order": 1,
+    "chapters": [
+     {
+      "slug": "daily-life-1",
+      "title_bn": "দৈনন্দিন জীবন ১: পরিচয়, পরিবার, বাসস্থান",
+      "title_ar": "الحَيَاة اليَوْمِيَّة ١",
+      "title_en": "",
+      "description_bn": "শোনা, বলা, পড়া ও লেখা — পরিচয়, পরিবার ও বাসা নিয়ে কথোপকথন।",
+      "order": 1,
+      "source_page_range": "",
+      "textbook_verified": false,
+      "book_volume": null,
+      "lessons": [
+       {
+        "slug": "greetings-introductions",
+        "title_bn": "অভিবাদন ও পরিচয়",
+        "title_ar": "التَّحِيَّة وَالتَّعَارُف",
+        "title_en": "Greetings and introductions",
+        "skill": "conversation",
+        "topic": "greetings",
+        "order": 1,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Greetings and introductions",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "أَهْلًا وَسَهْلًا",
+          "pronunciation_bn": "আহলান ওয়া সাহলান",
+          "meaning_bn": "স্বাগতম",
+          "meaning_en": "welcome",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "greetings",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "welcome",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مَا اسْمُكَ؟",
+          "pronunciation_bn": "মাস্‌মুকা?",
+          "meaning_bn": "আপনার নাম কী?",
+          "meaning_en": "what is your name?",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "greetings",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "what is your name?",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "تَشَرَّفْنَا",
+          "pronunciation_bn": "তাশাররাফনা",
+          "meaning_bn": "পরিচিত হয়ে খুশি হলাম",
+          "meaning_en": "nice to meet you",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "greetings",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "nice to meet you",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "صَبَاحُ الخَيْرِ",
+          "pronunciation_bn": "সাবাহুল খাইর",
+          "meaning_bn": "সুপ্রভাত",
+          "meaning_en": "good morning",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "greetings",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "good morning",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مَسَاءُ الخَيْرِ",
+          "pronunciation_bn": "মাসাউল খাইর",
+          "meaning_bn": "শুভ সন্ধ্যা",
+          "meaning_en": "good evening",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "greetings",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "good evening",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "كَيْفَ حَالُكَ؟",
+          "pronunciation_bn": "কাইফা হালুকা?",
+          "meaning_bn": "কেমন আছেন?",
+          "meaning_en": "how are you?",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "greetings",
+          "level": "beginner",
+          "order": 5,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "how are you?",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "بِخَيْرٍ",
+          "pronunciation_bn": "বিখাইরিন",
+          "meaning_bn": "ভালো আছি",
+          "meaning_en": "fine",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "greetings",
+          "level": "beginner",
+          "order": 6,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "fine",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-greetings-introductions",
+          "title_bn": "অভিবাদন ও পরিচয়",
+          "title_ar": "التَّحِيَّة وَالتَّعَارُف",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "السَّلَامُ عَلَيْكُمْ",
+            "pronunciation_bn": "আস-সালামু আলাইকুম",
+            "meaning_bn": "আপনার উপর শান্তি বর্ষিত হোক",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "খালিদ",
+            "arabic": "وَعَلَيْكُمُ السَّلَامُ",
+            "pronunciation_bn": "ওয়া আলাইকুমুস সালাম",
+            "meaning_bn": "আপনার উপরও শান্তি বর্ষিত হোক",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "مَا اسْمُكَ؟",
+            "pronunciation_bn": "মাস্‌মুকা?",
+            "meaning_bn": "আপনার নাম কী?",
+            "meaning_en": ""
+           },
+           {
+            "order": 3,
+            "speaker_bn": "খালিদ",
+            "arabic": "اِسْمِي خَالِدٌ. وَمَا اسْمُكَ أَنْتَ؟",
+            "pronunciation_bn": "ইসমী খালিদুন। ওয়া মাস্‌মুকা আনতা?",
+            "meaning_bn": "আমার নাম খালিদ। আর আপনার নাম কী?",
+            "meaning_en": ""
+           },
+           {
+            "order": 4,
+            "speaker_bn": "করিম",
+            "arabic": "اِسْمِي كَرِيمٌ، أَنَا مِنْ بَنْغْلَادِيش",
+            "pronunciation_bn": "ইসমী কারীমুন, আনা মিন বাংলাদেশ",
+            "meaning_bn": "আমার নাম করিম, আমি বাংলাদেশ থেকে",
+            "meaning_en": ""
+           },
+           {
+            "order": 5,
+            "speaker_bn": "খালিদ",
+            "arabic": "أَهْلًا وَسَهْلًا",
+            "pronunciation_bn": "আহলান ওয়া সাহলান",
+            "meaning_bn": "স্বাগতম",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: অভিবাদন ও পরিচয়",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "conversation",
+            "prompt_bn": "কেউ বলল: السَّلَامُ عَلَيْكُمْ — আপনি কী উত্তর দেবেন?",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "সালামের উত্তর: وَعَلَيْكُمُ السَّلَامُ।",
+            "topic": "greetings",
+            "skill": "conversation",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "وَعَلَيْكُمُ السَّلَامُ",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "صَبَاحُ الخَيْرِ",
+              "is_correct": false,
+              "feedback_bn": "এটা সুপ্রভাত — সালামের উত্তর নয়।"
+             },
+             {
+              "text": "مَعَ السَّلَامَةِ",
+              "is_correct": false,
+              "feedback_bn": "এটা বিদায়ের সময় বলা হয়।"
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "sentence_build",
+            "prompt_bn": "সাজিয়ে লিখুন: 'আমার নাম করিম'",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "اِسْمِي (আমার নাম) + كَرِيمٌ।",
+            "topic": "greetings",
+            "skill": "conversation",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "اِسْمِي كَرِيمٌ",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "أَهْلًا وَسَهْلًا",
+            "audio_text": "أَهْلًا وَسَهْلًا",
+            "explanation_bn": "أَهْلًا وَسَهْلًا (আহলান ওয়া সাহলান) মানে “স্বাগতম”।",
+            "topic": "greetings",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "স্বাগতম",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "আপনার নাম কী?",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "পরিচিত হয়ে খুশি হলাম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "সুপ্রভাত",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "مَا اسْمُكَ؟",
+            "audio_text": "مَا اسْمُكَ؟",
+            "explanation_bn": "مَا اسْمُكَ؟ (মাস্‌মুকা?) মানে “আপনার নাম কী?”।",
+            "topic": "greetings",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "আপনার নাম কী?",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "স্বাগতম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "পরিচিত হয়ে খুশি হলাম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "সুপ্রভাত",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "تَشَرَّفْنَا",
+            "audio_text": "تَشَرَّفْنَا",
+            "explanation_bn": "تَشَرَّفْنَا (তাশাররাফনা) মানে “পরিচিত হয়ে খুশি হলাম”।",
+            "topic": "greetings",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "পরিচিত হয়ে খুশি হলাম",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "স্বাগতম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "আপনার নাম কী?",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "সুপ্রভাত",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "صَبَاحُ الخَيْرِ",
+            "audio_text": "صَبَاحُ الخَيْرِ",
+            "explanation_bn": "صَبَاحُ الخَيْرِ (সাবাহুল খাইর) মানে “সুপ্রভাত”।",
+            "topic": "greetings",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "সুপ্রভাত",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "স্বাগতম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "আপনার নাম কী?",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "পরিচিত হয়ে খুশি হলাম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "أَهْلًا وَسَهْلًا",
+            "explanation_bn": "বলা হয়েছে: أَهْلًا وَسَهْلًا (আহলান ওয়া সাহলান) — স্বাগতম।",
+            "topic": "greetings",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "أَهْلًا وَسَهْلًا",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "مَا اسْمُكَ؟",
+              "is_correct": false,
+              "feedback_bn": "এটা মাস্‌মুকা? — আপনার নাম কী?।"
+             },
+             {
+              "text": "تَشَرَّفْنَا",
+              "is_correct": false,
+              "feedback_bn": "এটা তাশাররাফনা — পরিচিত হয়ে খুশি হলাম।"
+             },
+             {
+              "text": "صَبَاحُ الخَيْرِ",
+              "is_correct": false,
+              "feedback_bn": "এটা সাবাহুল খাইর — সুপ্রভাত।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "مَا اسْمُكَ؟",
+            "explanation_bn": "বলা হয়েছে: مَا اسْمُكَ؟ (মাস্‌মুকা?) — আপনার নাম কী?।",
+            "topic": "greetings",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "مَا اسْمُكَ؟",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "أَهْلًا وَسَهْلًا",
+              "is_correct": false,
+              "feedback_bn": "এটা আহলান ওয়া সাহলান — স্বাগতম।"
+             },
+             {
+              "text": "تَشَرَّفْنَا",
+              "is_correct": false,
+              "feedback_bn": "এটা তাশাররাফনা — পরিচিত হয়ে খুশি হলাম।"
+             },
+             {
+              "text": "صَبَاحُ الخَيْرِ",
+              "is_correct": false,
+              "feedback_bn": "এটা সাবাহুল খাইর — সুপ্রভাত।"
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: নতুন সহকর্মীর সাথে পরিচয়",
+          "title_en": "",
+          "body_bn": "**করিম:**\n\nالسَّلَامُ عَلَيْكُمْ\n\nউচ্চারণ: আস-সালামু আলাইকুম\n\nঅর্থ: আপনার উপর শান্তি বর্ষিত হোক\n\n**খালিদ:**\n\nوَعَلَيْكُمُ السَّلَامُ\n\nউচ্চারণ: ওয়া আলাইকুমুস সালাম\n\nঅর্থ: আপনার উপরও শান্তি বর্ষিত হোক\n\n**করিম:**\n\nمَا اسْمُكَ؟\n\nউচ্চারণ: মাস্‌মুকা?\n\nঅর্থ: আপনার নাম কী?\n\n**খালিদ:**\n\nاِسْمِي خَالِدٌ. وَمَا اسْمُكَ أَنْتَ؟\n\nউচ্চারণ: ইসমী খালিদুন। ওয়া মাস্‌মুকা আনতা?\n\nঅর্থ: আমার নাম খালিদ। আর আপনার নাম কী?\n\n**করিম:**\n\nاِسْمِي كَرِيمٌ، أَنَا مِنْ بَنْغْلَادِيش\n\nউচ্চারণ: ইসমী কারীমুন, আনা মিন বাংলাদেশ\n\nঅর্থ: আমার নাম করিম, আমি বাংলাদেশ থেকে\n\n**খালিদ:**\n\nأَهْلًا وَسَهْلًا\n\nউচ্চারণ: আহলান ওয়া সাহলান\n\nঅর্থ: স্বাগতম\n\n**লক্ষ করুন:** مَا اسْمُكَ؟ পুরুষকে বলা হয়; মহিলাকে বলতে হয় مَا اسْمُكِ؟ (মাস্‌মুকি)।",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-greetings-introductions"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "أَهْلًا وَسَهْلًا",
+           "مَا اسْمُكَ؟",
+           "تَشَرَّفْنَا",
+           "صَبَاحُ الخَيْرِ",
+           "مَسَاءُ الخَيْرِ",
+           "كَيْفَ حَالُكَ؟",
+           "بِخَيْرٍ"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       },
+       {
+        "slug": "family",
+        "title_bn": "পরিবার",
+        "title_ar": "الأُسْرَة",
+        "title_en": "Family",
+        "skill": "vocabulary",
+        "topic": "family",
+        "order": 2,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Family",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "أُسْرَة",
+          "pronunciation_bn": "উসরা",
+          "meaning_bn": "পরিবার",
+          "meaning_en": "family",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "family",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "أَخ",
+          "pronunciation_bn": "আখ",
+          "meaning_bn": "ভাই",
+          "meaning_en": "brother",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "brother",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "أُخْت",
+          "pronunciation_bn": "উখত",
+          "meaning_bn": "বোন",
+          "meaning_en": "sister",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "sister",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "زَوْجَة",
+          "pronunciation_bn": "যাওজা",
+          "meaning_bn": "স্ত্রী",
+          "meaning_en": "wife",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "wife",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "زَوْج",
+          "pronunciation_bn": "যাওজ",
+          "meaning_bn": "স্বামী",
+          "meaning_en": "husband",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "husband",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "اِبْن",
+          "pronunciation_bn": "ইবন",
+          "meaning_bn": "ছেলে (সন্তান)",
+          "meaning_en": "son",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 5,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "son",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "بِنْت",
+          "pronunciation_bn": "বিনত",
+          "meaning_bn": "মেয়ে (সন্তান)",
+          "meaning_en": "daughter",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 6,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "daughter",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "عِنْدِي",
+          "pronunciation_bn": "ইনদী",
+          "meaning_bn": "আমার আছে",
+          "meaning_en": "I have",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 7,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "I have",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مُتَزَوِّج",
+          "pronunciation_bn": "মুতাযাওয়িজ",
+          "meaning_bn": "বিবাহিত",
+          "meaning_en": "married",
+          "part_of_speech": "adjective",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "family",
+          "level": "beginner",
+          "order": 8,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "married",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-family",
+          "title_bn": "পরিবার",
+          "title_ar": "الأُسْرَة",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "هَلْ أُسْرَتُكَ هُنَا؟",
+            "pronunciation_bn": "হাল উসরাতুকা হুনা?",
+            "meaning_bn": "আপনার পরিবার কি এখানে?",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "لَا، أُسْرَتِي فِي بَنْغْلَادِيش",
+            "pronunciation_bn": "লা, উসরাতী ফী বাংলাদেশ",
+            "meaning_bn": "না, আমার পরিবার বাংলাদেশে",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "هَلْ أَنْتَ مُتَزَوِّجٌ؟",
+            "pronunciation_bn": "হাল আনতা মুতাযাওয়িজুন?",
+            "meaning_bn": "আপনি কি বিবাহিত?",
+            "meaning_en": ""
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "نَعَمْ، عِنْدِي زَوْجَةٌ وَابْنٌ وَبِنْتٌ",
+            "pronunciation_bn": "নাআম, ইনদী যাওজাতুন ওয়াবনুন ওয়া বিনতুন",
+            "meaning_bn": "হ্যাঁ, আমার স্ত্রী, এক ছেলে ও এক মেয়ে আছে",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: পরিবার",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "sentence_build",
+            "prompt_bn": "সাজিয়ে লিখুন: 'আমার একটি মেয়ে আছে'",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "عِنْدِي (আমার আছে) + بِنْتٌ (একটি মেয়ে)।",
+            "topic": "family",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "عِنْدِي بِنْتٌ",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "أُسْرَة",
+            "audio_text": "أُسْرَة",
+            "explanation_bn": "أُسْرَة (উসরা) মানে “পরিবার”।",
+            "topic": "family",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "পরিবার",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ভাই",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বোন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "স্ত্রী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "أَخ",
+            "audio_text": "أَخ",
+            "explanation_bn": "أَخ (আখ) মানে “ভাই”।",
+            "topic": "family",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "ভাই",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "পরিবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বোন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "স্ত্রী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "أُخْت",
+            "audio_text": "أُخْت",
+            "explanation_bn": "أُخْت (উখত) মানে “বোন”।",
+            "topic": "family",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "বোন",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "পরিবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ভাই",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "স্ত্রী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "زَوْجَة",
+            "audio_text": "زَوْجَة",
+            "explanation_bn": "زَوْجَة (যাওজা) মানে “স্ত্রী”।",
+            "topic": "family",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "স্ত্রী",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "পরিবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ভাই",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বোন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "أُسْرَة",
+            "explanation_bn": "বলা হয়েছে: أُسْرَة (উসরা) — পরিবার।",
+            "topic": "family",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "أُسْرَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "أَخ",
+              "is_correct": false,
+              "feedback_bn": "এটা আখ — ভাই।"
+             },
+             {
+              "text": "أُخْت",
+              "is_correct": false,
+              "feedback_bn": "এটা উখত — বোন।"
+             },
+             {
+              "text": "زَوْجَة",
+              "is_correct": false,
+              "feedback_bn": "এটা যাওজা — স্ত্রী।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "أَخ",
+            "explanation_bn": "বলা হয়েছে: أَخ (আখ) — ভাই।",
+            "topic": "family",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "أَخ",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "أُسْرَة",
+              "is_correct": false,
+              "feedback_bn": "এটা উসরা — পরিবার।"
+             },
+             {
+              "text": "أُخْت",
+              "is_correct": false,
+              "feedback_bn": "এটা উখত — বোন।"
+             },
+             {
+              "text": "زَوْجَة",
+              "is_correct": false,
+              "feedback_bn": "এটা যাওজা — স্ত্রী।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “পরিবার”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“পরিবার” = أُسْرَة (উসরা)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "family",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "أُسْرَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 8,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “ভাই”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“ভাই” = أَخ (আখ)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "family",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "أَخ",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: পরিবারের কথা",
+          "title_en": "",
+          "body_bn": "**সহকর্মী:**\n\nهَلْ أُسْرَتُكَ هُنَا؟\n\nউচ্চারণ: হাল উসরাতুকা হুনা?\n\nঅর্থ: আপনার পরিবার কি এখানে?\n\n**করিম:**\n\nلَا، أُسْرَتِي فِي بَنْغْلَادِيش\n\nউচ্চারণ: লা, উসরাতী ফী বাংলাদেশ\n\nঅর্থ: না, আমার পরিবার বাংলাদেশে\n\n**সহকর্মী:**\n\nهَلْ أَنْتَ مُتَزَوِّجٌ؟\n\nউচ্চারণ: হাল আনতা মুতাযাওয়িজুন?\n\nঅর্থ: আপনি কি বিবাহিত?\n\n**করিম:**\n\nنَعَمْ، عِنْدِي زَوْجَةٌ وَابْنٌ وَبِنْتٌ\n\nউচ্চারণ: নাআম, ইনদী যাওজাতুন ওয়াবনুন ওয়া বিনতুন\n\nঅর্থ: হ্যাঁ, আমার স্ত্রী, এক ছেলে ও এক মেয়ে আছে\n\n**নতুন শব্দ:** عِنْدِي (ইনদী) = আমার আছে। খুব কাজের শব্দ!",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-family"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "أُسْرَة",
+           "أَخ",
+           "أُخْت",
+           "زَوْجَة",
+           "زَوْج",
+           "اِبْن",
+           "بِنْت",
+           "عِنْدِي",
+           "مُتَزَوِّج"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       },
+       {
+        "slug": "home",
+        "title_bn": "বাসা ও থাকার জায়গা",
+        "title_ar": "السَّكَن",
+        "title_en": "Home and housing",
+        "skill": "vocabulary",
+        "topic": "home",
+        "order": 3,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Home and housing",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "شَقَّة",
+          "pronunciation_bn": "শাক্কা",
+          "meaning_bn": "ফ্ল্যাট",
+          "meaning_en": "apartment",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "home",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "apartment",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مَطْبَخ",
+          "pronunciation_bn": "মাতবাখ",
+          "meaning_bn": "রান্নাঘর",
+          "meaning_en": "kitchen",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "home",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "kitchen",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "حَمَّام",
+          "pronunciation_bn": "হাম্মাম",
+          "meaning_bn": "বাথরুম",
+          "meaning_en": "bathroom",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "home",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "bathroom",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "سَرِير",
+          "pronunciation_bn": "সারীর",
+          "meaning_bn": "খাট / বিছানা",
+          "meaning_en": "bed",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "home",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "bed",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مُكَيِّف",
+          "pronunciation_bn": "মুকাইয়িফ",
+          "meaning_bn": "এসি",
+          "meaning_en": "air conditioner",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "home",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "air conditioner",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "إِيجَار",
+          "pronunciation_bn": "ঈজার",
+          "meaning_bn": "ভাড়া",
+          "meaning_en": "rent",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "home",
+          "level": "beginner",
+          "order": 5,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "rent",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-home",
+          "title_bn": "বাসা ও থাকার জায়গা",
+          "title_ar": "السَّكَن",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "أَيْنَ تَسْكُنُ؟",
+            "pronunciation_bn": "আইনা তাসকুনু?",
+            "meaning_bn": "আপনি কোথায় থাকেন?",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "أَسْكُنُ فِي شَقَّةٍ قَرِيبَةٍ مِنَ العَمَلِ",
+            "pronunciation_bn": "আসকুনু ফী শাক্কাতিন ক্বারীবাতিন মিনাল আমাল",
+            "meaning_bn": "আমি কাজের কাছে একটি ফ্ল্যাটে থাকি",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "كَمْ غُرْفَةً فِي الشَّقَّةِ؟",
+            "pronunciation_bn": "কাম গুরফাতান ফিশ শাক্কাহ?",
+            "meaning_bn": "ফ্ল্যাটে কয়টি রুম?",
+            "meaning_en": ""
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "فِيهَا غُرْفَتَانِ وَمَطْبَخٌ وَحَمَّامٌ",
+            "pronunciation_bn": "ফীহা গুরফাতানি ওয়া মাতবাখুন ওয়া হাম্মামুন",
+            "meaning_bn": "এতে দুটি রুম, একটি রান্নাঘর ও একটি বাথরুম আছে",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: বাসা ও থাকার জায়গা",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: রান্নাঘর",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "রান্নাঘর = مَطْبَخ (মাতবাখ)।",
+            "topic": "home",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "مطبخ",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "شَقَّة",
+            "audio_text": "شَقَّة",
+            "explanation_bn": "شَقَّة (শাক্কা) মানে “ফ্ল্যাট”।",
+            "topic": "home",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "ফ্ল্যাট",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "রান্নাঘর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বাথরুম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "খাট / বিছানা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "مَطْبَخ",
+            "audio_text": "مَطْبَخ",
+            "explanation_bn": "مَطْبَخ (মাতবাখ) মানে “রান্নাঘর”।",
+            "topic": "home",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "রান্নাঘর",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ফ্ল্যাট",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বাথরুম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "খাট / বিছানা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "حَمَّام",
+            "audio_text": "حَمَّام",
+            "explanation_bn": "حَمَّام (হাম্মাম) মানে “বাথরুম”।",
+            "topic": "home",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "বাথরুম",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ফ্ল্যাট",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "রান্নাঘর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "খাট / বিছানা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "سَرِير",
+            "audio_text": "سَرِير",
+            "explanation_bn": "سَرِير (সারীর) মানে “খাট / বিছানা”।",
+            "topic": "home",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "খাট / বিছানা",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ফ্ল্যাট",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "রান্নাঘর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বাথরুম",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "شَقَّة",
+            "explanation_bn": "বলা হয়েছে: شَقَّة (শাক্কা) — ফ্ল্যাট।",
+            "topic": "home",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "شَقَّة",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "مَطْبَخ",
+              "is_correct": false,
+              "feedback_bn": "এটা মাতবাখ — রান্নাঘর।"
+             },
+             {
+              "text": "حَمَّام",
+              "is_correct": false,
+              "feedback_bn": "এটা হাম্মাম — বাথরুম।"
+             },
+             {
+              "text": "سَرِير",
+              "is_correct": false,
+              "feedback_bn": "এটা সারীর — খাট / বিছানা।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "مَطْبَخ",
+            "explanation_bn": "বলা হয়েছে: مَطْبَخ (মাতবাখ) — রান্নাঘর।",
+            "topic": "home",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "مَطْبَخ",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "شَقَّة",
+              "is_correct": false,
+              "feedback_bn": "এটা শাক্কা — ফ্ল্যাট।"
+             },
+             {
+              "text": "حَمَّام",
+              "is_correct": false,
+              "feedback_bn": "এটা হাম্মাম — বাথরুম।"
+             },
+             {
+              "text": "سَرِير",
+              "is_correct": false,
+              "feedback_bn": "এটা সারীর — খাট / বিছানা।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “ফ্ল্যাট”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“ফ্ল্যাট” = شَقَّة (শাক্কা)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "home",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "شَقَّة",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 8,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “রান্নাঘর”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“রান্নাঘর” = مَطْبَخ (মাতবাখ)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "home",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "مَطْبَخ",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: কোথায় থাকেন?",
+          "title_en": "",
+          "body_bn": "**সহকর্মী:**\n\nأَيْنَ تَسْكُنُ؟\n\nউচ্চারণ: আইনা তাসকুনু?\n\nঅর্থ: আপনি কোথায় থাকেন?\n\n**করিম:**\n\nأَسْكُنُ فِي شَقَّةٍ قَرِيبَةٍ مِنَ العَمَلِ\n\nউচ্চারণ: আসকুনু ফী শাক্কাতিন ক্বারীবাতিন মিনাল আমাল\n\nঅর্থ: আমি কাজের কাছে একটি ফ্ল্যাটে থাকি\n\n**সহকর্মী:**\n\nكَمْ غُرْفَةً فِي الشَّقَّةِ؟\n\nউচ্চারণ: কাম গুরফাতান ফিশ শাক্কাহ?\n\nঅর্থ: ফ্ল্যাটে কয়টি রুম?\n\n**করিম:**\n\nفِيهَا غُرْفَتَانِ وَمَطْبَخٌ وَحَمَّامٌ\n\nউচ্চারণ: ফীহা গুরফাতানি ওয়া মাতবাখুন ওয়া হাম্মামুন\n\nঅর্থ: এতে দুটি রুম, একটি রান্নাঘর ও একটি বাথরুম আছে",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-home"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "شَقَّة",
+           "مَطْبَخ",
+           "حَمَّام",
+           "سَرِير",
+           "مُكَيِّف",
+           "إِيجَار"
+          ]
+         },
+         {
+          "kind": "revision",
+          "title_bn": "রিভিশন: এই অধ্যায়ের শব্দ",
+          "title_en": "",
+          "body_bn": "এই অধ্যায়ের আগের পাঠগুলোর শব্দ আবার দেখে নিন। প্রতিটি শব্দ শুনুন, জোরে বলুন, তারপর অর্থ মিলিয়ে নিন।",
+          "body_en": "",
+          "review_lessons": [
+           "bayna-yadayk-companion/daily-life-1/daily-life-1/greetings-introductions",
+           "bayna-yadayk-companion/daily-life-1/daily-life-1/family"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "slug": "daily-life-2",
+    "title_bn": "দৈনন্দিন জীবন ২: কাজ, কেনাকাটা, যাতায়াত",
+    "title_ar": "الحَيَاة اليَوْمِيَّة ٢",
+    "title_en": "",
+    "description_bn": "কর্মস্থল, দোকান, যানবাহন, খাবার, ভ্রমণ ও সামাজিকতা।",
+    "order": 2,
+    "chapters": [
+     {
+      "slug": "daily-life-2",
+      "title_bn": "দৈনন্দিন জীবন ২: কাজ, কেনাকাটা, যাতায়াত",
+      "title_ar": "الحَيَاة اليَوْمِيَّة ٢",
+      "title_en": "",
+      "description_bn": "কর্মস্থল, দোকান, যানবাহন, খাবার, ভ্রমণ ও সামাজিকতা।",
+      "order": 1,
+      "source_page_range": "",
+      "textbook_verified": false,
+      "book_volume": null,
+      "lessons": [
+       {
+        "slug": "work",
+        "title_bn": "কর্মস্থল",
+        "title_ar": "العَمَل",
+        "title_en": "Work",
+        "skill": "conversation",
+        "topic": "workplace",
+        "order": 1,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Work",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "عَمَل",
+          "pronunciation_bn": "আমাল",
+          "meaning_bn": "কাজ",
+          "meaning_en": "work",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "workplace",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "work",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "دَوَام",
+          "pronunciation_bn": "দাওয়াম",
+          "meaning_bn": "ডিউটি / কাজের সময়",
+          "meaning_en": "working hours",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "workplace",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "working hours",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "رَاتِب",
+          "pronunciation_bn": "রাতিব",
+          "meaning_bn": "বেতন",
+          "meaning_en": "salary",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "workplace",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "salary",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مُوَظَّف",
+          "pronunciation_bn": "মুওয়াযযাফ",
+          "meaning_bn": "কর্মচারী",
+          "meaning_en": "employee",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "workplace",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "employee",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "إِجَازَة",
+          "pronunciation_bn": "ইজাযা",
+          "meaning_bn": "ছুটি",
+          "meaning_en": "leave / holiday",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "workplace",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "leave / holiday",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "كَهْرَبَائِيّ",
+          "pronunciation_bn": "কাহরাবাঈ",
+          "meaning_bn": "ইলেকট্রিশিয়ান",
+          "meaning_en": "electrician",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "workplace",
+          "level": "beginner",
+          "order": 5,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "electrician",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "سَائِق",
+          "pronunciation_bn": "সাইক্ব",
+          "meaning_bn": "ড্রাইভার",
+          "meaning_en": "driver",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "workplace",
+          "level": "beginner",
+          "order": 6,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "driver",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "حَسَنًا",
+          "pronunciation_bn": "হাসানান",
+          "meaning_bn": "ঠিক আছে",
+          "meaning_en": "okay",
+          "part_of_speech": "particle",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "workplace",
+          "level": "beginner",
+          "order": 7,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "okay",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-work",
+          "title_bn": "কর্মস্থল",
+          "title_ar": "العَمَل",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "ম্যানেজার",
+            "arabic": "مَا عَمَلُكَ؟",
+            "pronunciation_bn": "মা আমালুকা?",
+            "meaning_bn": "আপনার কাজ কী?",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "أَنَا كَهْرَبَائِيٌّ",
+            "pronunciation_bn": "আনা কাহরাবাইয়্যুন",
+            "meaning_bn": "আমি একজন ইলেকট্রিশিয়ান",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "ম্যানেজার",
+            "arabic": "يَبْدَأُ الدَّوَامُ السَّاعَةَ السَّابِعَةَ",
+            "pronunciation_bn": "ইয়াবদাউদ দাওয়ামুস সাআতাস সাবিআহ",
+            "meaning_bn": "ডিউটি সাতটায় শুরু হয়",
+            "meaning_en": ""
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "حَسَنًا، إِنْ شَاءَ اللهُ",
+            "pronunciation_bn": "হাসানান, ইনশাআল্লাহ",
+            "meaning_bn": "ঠিক আছে, ইনশাআল্লাহ",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: কর্মস্থল",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "mcq",
+            "prompt_bn": "'বেতন' আরবিতে কী?",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "বেতন = رَاتِب (রাতিব)।",
+            "topic": "workplace",
+            "skill": "conversation",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "رَاتِب",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "إِجَازَة",
+              "is_correct": false,
+              "feedback_bn": "إِجَازَة মানে ছুটি।"
+             },
+             {
+              "text": "دَوَام",
+              "is_correct": false,
+              "feedback_bn": "دَوَام মানে ডিউটির সময়।"
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "عَمَل",
+            "audio_text": "عَمَل",
+            "explanation_bn": "عَمَل (আমাল) মানে “কাজ”।",
+            "topic": "workplace",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "কাজ",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ডিউটি / কাজের সময়",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বেতন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "কর্মচারী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "دَوَام",
+            "audio_text": "دَوَام",
+            "explanation_bn": "دَوَام (দাওয়াম) মানে “ডিউটি / কাজের সময়”।",
+            "topic": "workplace",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "ডিউটি / কাজের সময়",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "কাজ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বেতন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "কর্মচারী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "رَاتِب",
+            "audio_text": "رَاتِب",
+            "explanation_bn": "رَاتِب (রাতিব) মানে “বেতন”।",
+            "topic": "workplace",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "বেতন",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "কাজ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ডিউটি / কাজের সময়",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "কর্মচারী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "مُوَظَّف",
+            "audio_text": "مُوَظَّف",
+            "explanation_bn": "مُوَظَّف (মুওয়াযযাফ) মানে “কর্মচারী”।",
+            "topic": "workplace",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "কর্মচারী",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "কাজ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ডিউটি / কাজের সময়",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বেতন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "عَمَل",
+            "explanation_bn": "বলা হয়েছে: عَمَل (আমাল) — কাজ।",
+            "topic": "workplace",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "عَمَل",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "دَوَام",
+              "is_correct": false,
+              "feedback_bn": "এটা দাওয়াম — ডিউটি / কাজের সময়।"
+             },
+             {
+              "text": "رَاتِب",
+              "is_correct": false,
+              "feedback_bn": "এটা রাতিব — বেতন।"
+             },
+             {
+              "text": "مُوَظَّف",
+              "is_correct": false,
+              "feedback_bn": "এটা মুওয়াযযাফ — কর্মচারী।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "دَوَام",
+            "explanation_bn": "বলা হয়েছে: دَوَام (দাওয়াম) — ডিউটি / কাজের সময়।",
+            "topic": "workplace",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "دَوَام",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "عَمَل",
+              "is_correct": false,
+              "feedback_bn": "এটা আমাল — কাজ।"
+             },
+             {
+              "text": "رَاتِب",
+              "is_correct": false,
+              "feedback_bn": "এটা রাতিব — বেতন।"
+             },
+             {
+              "text": "مُوَظَّف",
+              "is_correct": false,
+              "feedback_bn": "এটা মুওয়াযযাফ — কর্মচারী।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “কাজ”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“কাজ” = عَمَل (আমাল)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "workplace",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "عَمَل",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 8,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “ডিউটি / কাজের সময়”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“ডিউটি / কাজের সময়” = دَوَام (দাওয়াম)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "workplace",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "دَوَام",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: কাজের প্রথম দিন",
+          "title_en": "",
+          "body_bn": "**ম্যানেজার:**\n\nمَا عَمَلُكَ؟\n\nউচ্চারণ: মা আমালুকা?\n\nঅর্থ: আপনার কাজ কী?\n\n**করিম:**\n\nأَنَا كَهْرَبَائِيٌّ\n\nউচ্চারণ: আনা কাহরাবাইয়্যুন\n\nঅর্থ: আমি একজন ইলেকট্রিশিয়ান\n\n**ম্যানেজার:**\n\nيَبْدَأُ الدَّوَامُ السَّاعَةَ السَّابِعَةَ\n\nউচ্চারণ: ইয়াবদাউদ দাওয়ামুস সাআতাস সাবিআহ\n\nঅর্থ: ডিউটি সাতটায় শুরু হয়\n\n**করিম:**\n\nحَسَنًا، إِنْ شَاءَ اللهُ\n\nউচ্চারণ: হাসানান, ইনশাআল্লাহ\n\nঅর্থ: ঠিক আছে, ইনশাআল্লাহ",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-work"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "عَمَل",
+           "دَوَام",
+           "رَاتِب",
+           "مُوَظَّف",
+           "إِجَازَة",
+           "كَهْرَبَائِيّ",
+           "سَائِق",
+           "حَسَنًا"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       },
+       {
+        "slug": "shopping",
+        "title_bn": "কেনাকাটা",
+        "title_ar": "التَّسَوُّق",
+        "title_en": "Shopping",
+        "skill": "conversation",
+        "topic": "shopping",
+        "order": 2,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Shopping",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "بِكَمْ؟",
+          "pronunciation_bn": "বিকাম?",
+          "meaning_bn": "দাম কত?",
+          "meaning_en": "how much?",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "shopping",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "how much?",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "رِيَال",
+          "pronunciation_bn": "রিয়াল",
+          "meaning_bn": "রিয়াল (মুদ্রা)",
+          "meaning_en": "riyal",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "shopping",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "riyal",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "غَالٍ",
+          "pronunciation_bn": "গালিন",
+          "meaning_bn": "দামি",
+          "meaning_en": "expensive",
+          "part_of_speech": "adjective",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "shopping",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "expensive",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "رَخِيص",
+          "pronunciation_bn": "রাখীস",
+          "meaning_bn": "সস্তা",
+          "meaning_en": "cheap",
+          "part_of_speech": "adjective",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "shopping",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "cheap",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "قَمِيص",
+          "pronunciation_bn": "ক্বামীস",
+          "meaning_bn": "শার্ট",
+          "meaning_en": "shirt",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "shopping",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "shirt",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "اِشْتَرَى",
+          "pronunciation_bn": "ইশতারা",
+          "meaning_bn": "সে কিনল",
+          "meaning_en": "he bought",
+          "part_of_speech": "verb",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "shopping",
+          "level": "beginner",
+          "order": 5,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "he bought",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "سِعْر",
+          "pronunciation_bn": "সি'র",
+          "meaning_bn": "দাম",
+          "meaning_en": "price",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "shopping",
+          "level": "beginner",
+          "order": 6,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "price",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-shopping",
+          "title_bn": "কেনাকাটা",
+          "title_ar": "التَّسَوُّق",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "بِكَمْ هَذَا القَمِيصُ؟",
+            "pronunciation_bn": "বিকাম হাযাল ক্বামীস?",
+            "meaning_bn": "এই শার্টটির দাম কত?",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "দোকানদার",
+            "arabic": "بِخَمْسِينَ رِيَالًا",
+            "pronunciation_bn": "বিখামসীনা রিয়ালান",
+            "meaning_bn": "পঞ্চাশ রিয়াল",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "هَذَا غَالٍ، هَلْ عِنْدَكَ أَرْخَصُ؟",
+            "pronunciation_bn": "হাযা গালিন, হাল ইনদাকা আরখাসু?",
+            "meaning_bn": "এটা দামি, আপনার কাছে কি কম দামের আছে?",
+            "meaning_en": ""
+           },
+           {
+            "order": 3,
+            "speaker_bn": "দোকানদার",
+            "arabic": "نَعَمْ، هَذَا بِثَلَاثِينَ",
+            "pronunciation_bn": "নাআম, হাযা বিছালাছীন",
+            "meaning_bn": "হ্যাঁ, এটা ত্রিশ রিয়াল",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: কেনাকাটা",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "sentence_build",
+            "prompt_bn": "সাজিয়ে লিখুন: 'এটার দাম কত?'",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "بِكَمْ (কত দিয়ে) + هَذَا (এটা)।",
+            "topic": "shopping",
+            "skill": "conversation",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "بِكَمْ هَذَا",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "بِكَمْ؟",
+            "audio_text": "بِكَمْ؟",
+            "explanation_bn": "بِكَمْ؟ (বিকাম?) মানে “দাম কত?”।",
+            "topic": "shopping",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "দাম কত?",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "রিয়াল (মুদ্রা)",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "দামি",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "সস্তা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "رِيَال",
+            "audio_text": "رِيَال",
+            "explanation_bn": "رِيَال (রিয়াল) মানে “রিয়াল (মুদ্রা)”।",
+            "topic": "shopping",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "রিয়াল (মুদ্রা)",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "দাম কত?",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "দামি",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "সস্তা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "غَالٍ",
+            "audio_text": "غَالٍ",
+            "explanation_bn": "غَالٍ (গালিন) মানে “দামি”।",
+            "topic": "shopping",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "দামি",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "দাম কত?",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "রিয়াল (মুদ্রা)",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "সস্তা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "رَخِيص",
+            "audio_text": "رَخِيص",
+            "explanation_bn": "رَخِيص (রাখীস) মানে “সস্তা”।",
+            "topic": "shopping",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "সস্তা",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "দাম কত?",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "রিয়াল (মুদ্রা)",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "দামি",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "بِكَمْ؟",
+            "explanation_bn": "বলা হয়েছে: بِكَمْ؟ (বিকাম?) — দাম কত?।",
+            "topic": "shopping",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "بِكَمْ؟",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "رِيَال",
+              "is_correct": false,
+              "feedback_bn": "এটা রিয়াল — রিয়াল (মুদ্রা)।"
+             },
+             {
+              "text": "غَالٍ",
+              "is_correct": false,
+              "feedback_bn": "এটা গালিন — দামি।"
+             },
+             {
+              "text": "رَخِيص",
+              "is_correct": false,
+              "feedback_bn": "এটা রাখীস — সস্তা।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "رِيَال",
+            "explanation_bn": "বলা হয়েছে: رِيَال (রিয়াল) — রিয়াল (মুদ্রা)।",
+            "topic": "shopping",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "رِيَال",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "بِكَمْ؟",
+              "is_correct": false,
+              "feedback_bn": "এটা বিকাম? — দাম কত?।"
+             },
+             {
+              "text": "غَالٍ",
+              "is_correct": false,
+              "feedback_bn": "এটা গালিন — দামি।"
+             },
+             {
+              "text": "رَخِيص",
+              "is_correct": false,
+              "feedback_bn": "এটা রাখীস — সস্তা।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “রিয়াল (মুদ্রা)”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“রিয়াল (মুদ্রা)” = رِيَال (রিয়াল)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "shopping",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "رِيَال",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 8,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “দামি”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“দামি” = غَالٍ (গালিন)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "shopping",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "غَالٍ",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: দোকানে",
+          "title_en": "",
+          "body_bn": "**করিম:**\n\nبِكَمْ هَذَا القَمِيصُ؟\n\nউচ্চারণ: বিকাম হাযাল ক্বামীস?\n\nঅর্থ: এই শার্টটির দাম কত?\n\n**দোকানদার:**\n\nبِخَمْسِينَ رِيَالًا\n\nউচ্চারণ: বিখামসীনা রিয়ালান\n\nঅর্থ: পঞ্চাশ রিয়াল\n\n**করিম:**\n\nهَذَا غَالٍ، هَلْ عِنْدَكَ أَرْخَصُ؟\n\nউচ্চারণ: হাযা গালিন, হাল ইনদাকা আরখাসু?\n\nঅর্থ: এটা দামি, আপনার কাছে কি কম দামের আছে?\n\n**দোকানদার:**\n\nنَعَمْ، هَذَا بِثَلَاثِينَ\n\nউচ্চারণ: নাআম, হাযা বিছালাছীন\n\nঅর্থ: হ্যাঁ, এটা ত্রিশ রিয়াল",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-shopping"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "بِكَمْ؟",
+           "رِيَال",
+           "غَالٍ",
+           "رَخِيص",
+           "قَمِيص",
+           "اِشْتَرَى",
+           "سِعْر"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       },
+       {
+        "slug": "transport",
+        "title_bn": "যানবাহন",
+        "title_ar": "المُوَاصَلَات",
+        "title_en": "Transportation",
+        "skill": "vocabulary",
+        "topic": "transport",
+        "order": 3,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Transportation",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "حَافِلَة",
+          "pronunciation_bn": "হাফিলা",
+          "meaning_bn": "বাস",
+          "meaning_en": "bus",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "transport",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "bus",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "قِطَار",
+          "pronunciation_bn": "ক্বিতার",
+          "meaning_bn": "ট্রেন",
+          "meaning_en": "train",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "transport",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "train",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "طَائِرَة",
+          "pronunciation_bn": "ত্বাইরা",
+          "meaning_bn": "উড়োজাহাজ",
+          "meaning_en": "airplane",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "transport",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "airplane",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مَطَار",
+          "pronunciation_bn": "মাতার",
+          "meaning_bn": "বিমানবন্দর",
+          "meaning_en": "airport",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "transport",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "airport",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مَحَطَّة",
+          "pronunciation_bn": "মাহাত্তা",
+          "meaning_bn": "স্টেশন",
+          "meaning_en": "station",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "transport",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "station",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "طَرِيق",
+          "pronunciation_bn": "ত্বারীক্ব",
+          "meaning_bn": "রাস্তা",
+          "meaning_en": "road",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "transport",
+          "level": "beginner",
+          "order": 5,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "road",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "مِنْ فَضْلِكَ",
+          "pronunciation_bn": "মিন ফাদলিকা",
+          "meaning_bn": "দয়া করে",
+          "meaning_en": "please",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "transport",
+          "level": "beginner",
+          "order": 6,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "please",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-transport",
+          "title_bn": "যানবাহন",
+          "title_ar": "المُوَاصَلَات",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "করিম",
+            "arabic": "مِنْ فَضْلِكَ، أَيْنَ مَحَطَّةُ الحَافِلَاتِ؟",
+            "pronunciation_bn": "মিন ফাদলিকা, আইনা মাহাত্তাতুল হাফিলাত?",
+            "meaning_bn": "দয়া করে বলুন, বাস স্টেশন কোথায়?",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "পথচারী",
+            "arabic": "اِمْشِ إِلَى الأَمَامِ ثُمَّ يَمِينًا",
+            "pronunciation_bn": "ইমশি ইলাল আমামি ছুম্মা ইয়ামীনান",
+            "meaning_bn": "সামনে হাঁটুন, তারপর ডানে",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "করিম",
+            "arabic": "شُكْرًا جَزِيلًا",
+            "pronunciation_bn": "শুকরান জাযীলান",
+            "meaning_bn": "অনেক ধন্যবাদ",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: যানবাহন",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: বিমানবন্দর",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "বিমানবন্দর = مَطَار (মাতার)।",
+            "topic": "transport",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "مطار",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "حَافِلَة",
+            "audio_text": "حَافِلَة",
+            "explanation_bn": "حَافِلَة (হাফিলা) মানে “বাস”।",
+            "topic": "transport",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "বাস",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ট্রেন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "উড়োজাহাজ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বিমানবন্দর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "قِطَار",
+            "audio_text": "قِطَار",
+            "explanation_bn": "قِطَار (ক্বিতার) মানে “ট্রেন”।",
+            "topic": "transport",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "ট্রেন",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "বাস",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "উড়োজাহাজ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বিমানবন্দর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "طَائِرَة",
+            "audio_text": "طَائِرَة",
+            "explanation_bn": "طَائِرَة (ত্বাইরা) মানে “উড়োজাহাজ”।",
+            "topic": "transport",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "উড়োজাহাজ",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "বাস",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ট্রেন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "বিমানবন্দর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "مَطَار",
+            "audio_text": "مَطَار",
+            "explanation_bn": "مَطَار (মাতার) মানে “বিমানবন্দর”।",
+            "topic": "transport",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "বিমানবন্দর",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "বাস",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ট্রেন",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "উড়োজাহাজ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "حَافِلَة",
+            "explanation_bn": "বলা হয়েছে: حَافِلَة (হাফিলা) — বাস।",
+            "topic": "transport",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "حَافِلَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "قِطَار",
+              "is_correct": false,
+              "feedback_bn": "এটা ক্বিতার — ট্রেন।"
+             },
+             {
+              "text": "طَائِرَة",
+              "is_correct": false,
+              "feedback_bn": "এটা ত্বাইরা — উড়োজাহাজ।"
+             },
+             {
+              "text": "مَطَار",
+              "is_correct": false,
+              "feedback_bn": "এটা মাতার — বিমানবন্দর।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "قِطَار",
+            "explanation_bn": "বলা হয়েছে: قِطَار (ক্বিতার) — ট্রেন।",
+            "topic": "transport",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "قِطَار",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "حَافِلَة",
+              "is_correct": false,
+              "feedback_bn": "এটা হাফিলা — বাস।"
+             },
+             {
+              "text": "طَائِرَة",
+              "is_correct": false,
+              "feedback_bn": "এটা ত্বাইরা — উড়োজাহাজ।"
+             },
+             {
+              "text": "مَطَار",
+              "is_correct": false,
+              "feedback_bn": "এটা মাতার — বিমানবন্দর।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “বাস”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“বাস” = حَافِلَة (হাফিলা)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "transport",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "حَافِلَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 8,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “ট্রেন”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“ট্রেন” = قِطَار (ক্বিতার)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "transport",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "قِطَار",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: বাস স্টপে",
+          "title_en": "",
+          "body_bn": "**করিম:**\n\nمِنْ فَضْلِكَ، أَيْنَ مَحَطَّةُ الحَافِلَاتِ؟\n\nউচ্চারণ: মিন ফাদলিকা, আইনা মাহাত্তাতুল হাফিলাত?\n\nঅর্থ: দয়া করে বলুন, বাস স্টেশন কোথায়?\n\n**পথচারী:**\n\nاِمْشِ إِلَى الأَمَامِ ثُمَّ يَمِينًا\n\nউচ্চারণ: ইমশি ইলাল আমামি ছুম্মা ইয়ামীনান\n\nঅর্থ: সামনে হাঁটুন, তারপর ডানে\n\n**করিম:**\n\nشُكْرًا جَزِيلًا\n\nউচ্চারণ: শুকরান জাযীলান\n\nঅর্থ: অনেক ধন্যবাদ",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-transport"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "حَافِلَة",
+           "قِطَار",
+           "طَائِرَة",
+           "مَطَار",
+           "مَحَطَّة",
+           "طَرِيق",
+           "مِنْ فَضْلِكَ"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       },
+       {
+        "slug": "food",
+        "title_bn": "খাবার",
+        "title_ar": "الطَّعَام",
+        "title_en": "Food",
+        "skill": "vocabulary",
+        "topic": "food",
+        "order": 4,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Food",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "فُطُور",
+          "pronunciation_bn": "ফুতূর",
+          "meaning_bn": "সকালের নাস্তা",
+          "meaning_en": "breakfast",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "food",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "breakfast",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "غَدَاء",
+          "pronunciation_bn": "গাদা",
+          "meaning_bn": "দুপুরের খাবার",
+          "meaning_en": "lunch",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "food",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "lunch",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "عَشَاء",
+          "pronunciation_bn": "আশা",
+          "meaning_bn": "রাতের খাবার",
+          "meaning_en": "dinner",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "food",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "dinner",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "لَحْم",
+          "pronunciation_bn": "লাহম",
+          "meaning_bn": "মাংস",
+          "meaning_en": "meat",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "food",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "meat",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "سَمَك",
+          "pronunciation_bn": "সামাক",
+          "meaning_bn": "মাছ",
+          "meaning_en": "fish",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "food",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "fish",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "خُضَار",
+          "pronunciation_bn": "খুদার",
+          "meaning_bn": "সবজি",
+          "meaning_en": "vegetables",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "food",
+          "level": "beginner",
+          "order": 5,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "vegetables",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "جَائِع",
+          "pronunciation_bn": "জাইআ'",
+          "meaning_bn": "ক্ষুধার্ত",
+          "meaning_en": "hungry",
+          "part_of_speech": "adjective",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "food",
+          "level": "beginner",
+          "order": 6,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "hungry",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "أَرُزّ",
+          "pronunciation_bn": "আরুয্‌য",
+          "meaning_bn": "ভাত / চাল",
+          "meaning_en": "rice",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "food",
+          "level": "beginner",
+          "order": 7,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "rice",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-food",
+          "title_bn": "খাবার",
+          "title_ar": "الطَّعَام",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "هَلْ تَغَدَّيْتَ؟",
+            "pronunciation_bn": "হাল তাগাদ্দাইতা?",
+            "meaning_bn": "দুপুরের খাবার খেয়েছেন?",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "لَا، أَنَا جَائِعٌ",
+            "pronunciation_bn": "লা, আনা জাইউন",
+            "meaning_bn": "না, আমি ক্ষুধার্ত",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "সহকর্মী",
+            "arabic": "تَعَالَ نَأْكُلْ أَرُزًّا وَدَجَاجًا",
+            "pronunciation_bn": "তাআলা না'কুল আরুযযান ওয়া দাজাজান",
+            "meaning_bn": "আসুন, ভাত আর মুরগি খাই",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: খাবার",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "mcq",
+            "prompt_bn": "'রাতের খাবার' কোনটি?",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "عَشَاء = রাতের খাবার। غَدَاء = দুপুরের, فُطُور = সকালের।",
+            "topic": "food",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "عَشَاء",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "غَدَاء",
+              "is_correct": false,
+              "feedback_bn": "غَدَاء দুপুরের খাবার।"
+             },
+             {
+              "text": "فُطُور",
+              "is_correct": false,
+              "feedback_bn": "فُطُور সকালের নাস্তা।"
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "فُطُور",
+            "audio_text": "فُطُور",
+            "explanation_bn": "فُطُور (ফুতূর) মানে “সকালের নাস্তা”।",
+            "topic": "food",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "সকালের নাস্তা",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "দুপুরের খাবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "রাতের খাবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "মাংস",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "غَدَاء",
+            "audio_text": "غَدَاء",
+            "explanation_bn": "غَدَاء (গাদা) মানে “দুপুরের খাবার”।",
+            "topic": "food",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "দুপুরের খাবার",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "সকালের নাস্তা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "রাতের খাবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "মাংস",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "عَشَاء",
+            "audio_text": "عَشَاء",
+            "explanation_bn": "عَشَاء (আশা) মানে “রাতের খাবার”।",
+            "topic": "food",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "রাতের খাবার",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "সকালের নাস্তা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "দুপুরের খাবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "মাংস",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "لَحْم",
+            "audio_text": "لَحْم",
+            "explanation_bn": "لَحْم (লাহম) মানে “মাংস”।",
+            "topic": "food",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "মাংস",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "সকালের নাস্তা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "দুপুরের খাবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "রাতের খাবার",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "فُطُور",
+            "explanation_bn": "বলা হয়েছে: فُطُور (ফুতূর) — সকালের নাস্তা।",
+            "topic": "food",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "فُطُور",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "غَدَاء",
+              "is_correct": false,
+              "feedback_bn": "এটা গাদা — দুপুরের খাবার।"
+             },
+             {
+              "text": "عَشَاء",
+              "is_correct": false,
+              "feedback_bn": "এটা আশা — রাতের খাবার।"
+             },
+             {
+              "text": "لَحْم",
+              "is_correct": false,
+              "feedback_bn": "এটা লাহম — মাংস।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "غَدَاء",
+            "explanation_bn": "বলা হয়েছে: غَدَاء (গাদা) — দুপুরের খাবার।",
+            "topic": "food",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "غَدَاء",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "فُطُور",
+              "is_correct": false,
+              "feedback_bn": "এটা ফুতূর — সকালের নাস্তা।"
+             },
+             {
+              "text": "عَشَاء",
+              "is_correct": false,
+              "feedback_bn": "এটা আশা — রাতের খাবার।"
+             },
+             {
+              "text": "لَحْم",
+              "is_correct": false,
+              "feedback_bn": "এটা লাহম — মাংস।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “সকালের নাস্তা”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“সকালের নাস্তা” = فُطُور (ফুতূর)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "food",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "فُطُور",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 8,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “দুপুরের খাবার”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“দুপুরের খাবার” = غَدَاء (গাদা)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "food",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "غَدَاء",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: দুপুরের খাবার",
+          "title_en": "",
+          "body_bn": "**সহকর্মী:**\n\nهَلْ تَغَدَّيْتَ؟\n\nউচ্চারণ: হাল তাগাদ্দাইতা?\n\nঅর্থ: দুপুরের খাবার খেয়েছেন?\n\n**করিম:**\n\nلَا، أَنَا جَائِعٌ\n\nউচ্চারণ: লা, আনা জাইউন\n\nঅর্থ: না, আমি ক্ষুধার্ত\n\n**সহকর্মী:**\n\nتَعَالَ نَأْكُلْ أَرُزًّا وَدَجَاجًا\n\nউচ্চারণ: তাআলা না'কুল আরুযযান ওয়া দাজাজান\n\nঅর্থ: আসুন, ভাত আর মুরগি খাই",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-food"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "فُطُور",
+           "غَدَاء",
+           "عَشَاء",
+           "لَحْم",
+           "سَمَك",
+           "خُضَار",
+           "جَائِع",
+           "أَرُزّ"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       },
+       {
+        "slug": "travel",
+        "title_bn": "ভ্রমণ ও কাগজপত্র",
+        "title_ar": "السَّفَر",
+        "title_en": "Travel",
+        "skill": "vocabulary",
+        "topic": "travel",
+        "order": 5,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Travel",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "سَفَر",
+          "pronunciation_bn": "সাফার",
+          "meaning_bn": "ভ্রমণ",
+          "meaning_en": "travel",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "travel",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "travel",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "جَوَاز سَفَر",
+          "pronunciation_bn": "জাওয়ায সাফার",
+          "meaning_bn": "পাসপোর্ট",
+          "meaning_en": "passport",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "travel",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "passport",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "تَأْشِيرَة",
+          "pronunciation_bn": "তা'শীরা",
+          "meaning_bn": "ভিসা",
+          "meaning_en": "visa",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "travel",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "visa",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "حَقِيبَة",
+          "pronunciation_bn": "হাক্বীবা",
+          "meaning_bn": "ব্যাগ",
+          "meaning_en": "bag",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "travel",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "bag",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "تَذْكِرَة",
+          "pronunciation_bn": "তাযকিরা",
+          "meaning_bn": "টিকেট",
+          "meaning_en": "ticket",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "travel",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "ticket",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "تَفَضَّلْ",
+          "pronunciation_bn": "তাফাদ্দাল",
+          "meaning_bn": "নিন / আসুন (সম্মান করে)",
+          "meaning_en": "here you are / please",
+          "part_of_speech": "phrase",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "travel",
+          "level": "beginner",
+          "order": 5,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "here you are / please",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-travel",
+          "title_bn": "ভ্রমণ ও কাগজপত্র",
+          "title_ar": "السَّفَر",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "কর্মকর্তা",
+            "arabic": "جَوَازُ السَّفَرِ مِنْ فَضْلِكَ",
+            "pronunciation_bn": "জাওয়াযুস সাফারি মিন ফাদলিকা",
+            "meaning_bn": "পাসপোর্ট দিন, দয়া করে",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "تَفَضَّلْ",
+            "pronunciation_bn": "তাফাদ্দাল",
+            "meaning_bn": "এই যে, নিন",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "কর্মকর্তা",
+            "arabic": "إِلَى أَيْنَ تُسَافِرُ؟",
+            "pronunciation_bn": "ইলা আইনা তুসাফিরু?",
+            "meaning_bn": "কোথায় যাচ্ছেন?",
+            "meaning_en": ""
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "أُسَافِرُ إِلَى دَاكَا فِي إِجَازَةٍ",
+            "pronunciation_bn": "উসাফিরু ইলা ঢাকা ফী ইজাযাহ",
+            "meaning_bn": "ছুটিতে ঢাকা যাচ্ছি",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: ভ্রমণ ও কাগজপত্র",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "mcq",
+            "prompt_bn": "'ভিসা' আরবিতে কী?",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "ভিসা = تَأْشِيرَة (তা'শীরা)।",
+            "topic": "travel",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "تَأْشِيرَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "تَذْكِرَة",
+              "is_correct": false,
+              "feedback_bn": "تَذْكِرَة মানে টিকেট।"
+             },
+             {
+              "text": "حَقِيبَة",
+              "is_correct": false,
+              "feedback_bn": "حَقِيبَة মানে ব্যাগ।"
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "سَفَر",
+            "audio_text": "سَفَر",
+            "explanation_bn": "سَفَر (সাফার) মানে “ভ্রমণ”।",
+            "topic": "travel",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "ভ্রমণ",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "পাসপোর্ট",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ভিসা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ব্যাগ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "جَوَاز سَفَر",
+            "audio_text": "جَوَاز سَفَر",
+            "explanation_bn": "جَوَاز سَفَر (জাওয়ায সাফার) মানে “পাসপোর্ট”।",
+            "topic": "travel",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "পাসপোর্ট",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ভ্রমণ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ভিসা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ব্যাগ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "تَأْشِيرَة",
+            "audio_text": "تَأْشِيرَة",
+            "explanation_bn": "تَأْشِيرَة (তা'শীরা) মানে “ভিসা”।",
+            "topic": "travel",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "ভিসা",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ভ্রমণ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "পাসপোর্ট",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ব্যাগ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "حَقِيبَة",
+            "audio_text": "حَقِيبَة",
+            "explanation_bn": "حَقِيبَة (হাক্বীবা) মানে “ব্যাগ”।",
+            "topic": "travel",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "ব্যাগ",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "ভ্রমণ",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "পাসপোর্ট",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "ভিসা",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "سَفَر",
+            "explanation_bn": "বলা হয়েছে: سَفَر (সাফার) — ভ্রমণ।",
+            "topic": "travel",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "سَفَر",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "جَوَاز سَفَر",
+              "is_correct": false,
+              "feedback_bn": "এটা জাওয়ায সাফার — পাসপোর্ট।"
+             },
+             {
+              "text": "تَأْشِيرَة",
+              "is_correct": false,
+              "feedback_bn": "এটা তা'শীরা — ভিসা।"
+             },
+             {
+              "text": "حَقِيبَة",
+              "is_correct": false,
+              "feedback_bn": "এটা হাক্বীবা — ব্যাগ।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "جَوَاز سَفَر",
+            "explanation_bn": "বলা হয়েছে: جَوَاز سَفَر (জাওয়ায সাফার) — পাসপোর্ট।",
+            "topic": "travel",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "جَوَاز سَفَر",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "سَفَر",
+              "is_correct": false,
+              "feedback_bn": "এটা সাফার — ভ্রমণ।"
+             },
+             {
+              "text": "تَأْشِيرَة",
+              "is_correct": false,
+              "feedback_bn": "এটা তা'শীরা — ভিসা।"
+             },
+             {
+              "text": "حَقِيبَة",
+              "is_correct": false,
+              "feedback_bn": "এটা হাক্বীবা — ব্যাগ।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “ভ্রমণ”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“ভ্রমণ” = سَفَر (সাফার)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "travel",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "سَفَر",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 8,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “ভিসা”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“ভিসা” = تَأْشِيرَة (তা'শীরা)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "travel",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "تَأْشِيرَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: বিমানবন্দরে",
+          "title_en": "",
+          "body_bn": "**কর্মকর্তা:**\n\nجَوَازُ السَّفَرِ مِنْ فَضْلِكَ\n\nউচ্চারণ: জাওয়াযুস সাফারি মিন ফাদলিকা\n\nঅর্থ: পাসপোর্ট দিন, দয়া করে\n\n**করিম:**\n\nتَفَضَّلْ\n\nউচ্চারণ: তাফাদ্দাল\n\nঅর্থ: এই যে, নিন\n\n**কর্মকর্তা:**\n\nإِلَى أَيْنَ تُسَافِرُ؟\n\nউচ্চারণ: ইলা আইনা তুসাফিরু?\n\nঅর্থ: কোথায় যাচ্ছেন?\n\n**করিম:**\n\nأُسَافِرُ إِلَى دَاكَا فِي إِجَازَةٍ\n\nউচ্চারণ: উসাফিরু ইলা ঢাকা ফী ইজাযাহ\n\nঅর্থ: ছুটিতে ঢাকা যাচ্ছি",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-travel"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "سَفَر",
+           "جَوَاز سَفَر",
+           "تَأْشِيرَة",
+           "حَقِيبَة",
+           "تَذْكِرَة",
+           "تَفَضَّلْ"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       },
+       {
+        "slug": "social-visits",
+        "title_bn": "বেড়ানো ও আতিথেয়তা",
+        "title_ar": "الزِّيَارَة وَالضِّيَافَة",
+        "title_en": "Visits and hospitality",
+        "skill": "culture",
+        "topic": "social",
+        "order": 6,
+        "estimated_minutes": 10,
+        "explanation_bn": "",
+        "explanation_en": "",
+        "status": "published",
+        "source_reference": "",
+        "translations": [
+         {
+          "language": "en",
+          "title": "Visits and hospitality",
+          "explanation": ""
+         }
+        ],
+        "book_volume": null,
+        "vocabulary": [
+         {
+          "arabic": "زِيَارَة",
+          "pronunciation_bn": "যিয়ারা",
+          "meaning_bn": "সাক্ষাৎ / বেড়ানো",
+          "meaning_en": "visit",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "social",
+          "level": "beginner",
+          "order": 0,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "visit",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "قَهْوَة",
+          "pronunciation_bn": "ক্বাহওয়া",
+          "meaning_bn": "কফি",
+          "meaning_en": "coffee",
+          "part_of_speech": "noun",
+          "gender": "f",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "social",
+          "level": "beginner",
+          "order": 1,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "coffee",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "تَمْر",
+          "pronunciation_bn": "তামর",
+          "meaning_bn": "খেজুর",
+          "meaning_en": "dates",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "social",
+          "level": "beginner",
+          "order": 2,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "dates",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "جَار",
+          "pronunciation_bn": "জার",
+          "meaning_bn": "প্রতিবেশী",
+          "meaning_en": "neighbour",
+          "part_of_speech": "noun",
+          "gender": "m",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "social",
+          "level": "beginner",
+          "order": 3,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "neighbour",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         },
+         {
+          "arabic": "اُدْخُلْ",
+          "pronunciation_bn": "উদখুল",
+          "meaning_bn": "ভিতরে আসুন",
+          "meaning_en": "come in",
+          "part_of_speech": "verb",
+          "gender": "",
+          "plural_arabic": "",
+          "root": "",
+          "register": "both",
+          "example_arabic": "",
+          "example_bn": "",
+          "topic": "social",
+          "level": "beginner",
+          "order": 4,
+          "translations": [
+           {
+            "language": "en",
+            "meaning": "come in",
+            "pronunciation": "",
+            "example": ""
+           }
+          ]
+         }
+        ],
+        "expressions": [],
+        "dialogues": [
+         {
+          "slug": "bayna-yadayk-companion-social-visits",
+          "title_bn": "বেড়ানো ও আতিথেয়তা",
+          "title_ar": "الزِّيَارَة وَالضِّيَافَة",
+          "situation": "",
+          "register": "fusha",
+          "region": "general",
+          "level": "beginner",
+          "order": 1,
+          "status": "published",
+          "lines": [
+           {
+            "order": 0,
+            "speaker_bn": "প্রতিবেশী",
+            "arabic": "تَفَضَّلْ، اُدْخُلْ",
+            "pronunciation_bn": "তাফাদ্দাল, উদখুল",
+            "meaning_bn": "আসুন, ভিতরে আসুন",
+            "meaning_en": ""
+           },
+           {
+            "order": 1,
+            "speaker_bn": "করিম",
+            "arabic": "شُكْرًا، بَيْتُكَ جَمِيلٌ",
+            "pronunciation_bn": "শুকরান, বাইতুকা জামীলুন",
+            "meaning_bn": "ধন্যবাদ, আপনার ঘরটি সুন্দর",
+            "meaning_en": ""
+           },
+           {
+            "order": 2,
+            "speaker_bn": "প্রতিবেশী",
+            "arabic": "تَشْرَبُ قَهْوَةً؟",
+            "pronunciation_bn": "তাশরাবু ক্বাহওয়াতান?",
+            "meaning_bn": "কফি খাবেন?",
+            "meaning_en": ""
+           },
+           {
+            "order": 3,
+            "speaker_bn": "করিম",
+            "arabic": "نَعَمْ، شُكْرًا",
+            "pronunciation_bn": "নাআম, শুকরান",
+            "meaning_bn": "হ্যাঁ, ধন্যবাদ",
+            "meaning_en": ""
+           }
+          ]
+         }
+        ],
+        "exercises": [
+         {
+          "order": 0,
+          "title_bn": "অনুশীলন: বেড়ানো ও আতিথেয়তা",
+          "instructions_bn": "প্রতিটি প্রশ্নের উত্তর দিন। ভুল হলে ব্যাখ্যা পড়ে আবার চেষ্টা করুন।",
+          "kind": "practice",
+          "questions": [
+           {
+            "order": 0,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: খেজুর",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "খেজুর = تَمْر (তামর)।",
+            "topic": "social",
+            "skill": "culture",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "تمر",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 1,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "زِيَارَة",
+            "audio_text": "زِيَارَة",
+            "explanation_bn": "زِيَارَة (যিয়ারা) মানে “সাক্ষাৎ / বেড়ানো”।",
+            "topic": "social",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "সাক্ষাৎ / বেড়ানো",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "কফি",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "খেজুর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "প্রতিবেশী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 2,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "قَهْوَة",
+            "audio_text": "قَهْوَة",
+            "explanation_bn": "قَهْوَة (ক্বাহওয়া) মানে “কফি”।",
+            "topic": "social",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "কফি",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "সাক্ষাৎ / বেড়ানো",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "খেজুর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "প্রতিবেশী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 3,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "تَمْر",
+            "audio_text": "تَمْر",
+            "explanation_bn": "تَمْر (তামর) মানে “খেজুর”।",
+            "topic": "social",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "খেজুর",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "সাক্ষাৎ / বেড়ানো",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "কফি",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "প্রতিবেশী",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 4,
+            "kind": "ar_to_bn",
+            "prompt_bn": "এই শব্দের অর্থ কী?",
+            "arabic_text": "جَار",
+            "audio_text": "جَار",
+            "explanation_bn": "جَار (জার) মানে “প্রতিবেশী”।",
+            "topic": "social",
+            "skill": "vocabulary",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "প্রতিবেশী",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "সাক্ষাৎ / বেড়ানো",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "কফি",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             },
+             {
+              "text": "খেজুর",
+              "is_correct": false,
+              "feedback_bn": "এটা অন্য শব্দের অর্থ।"
+             }
+            ]
+           },
+           {
+            "order": 5,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "زِيَارَة",
+            "explanation_bn": "বলা হয়েছে: زِيَارَة (যিয়ারা) — সাক্ষাৎ / বেড়ানো।",
+            "topic": "social",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "زِيَارَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "قَهْوَة",
+              "is_correct": false,
+              "feedback_bn": "এটা ক্বাহওয়া — কফি।"
+             },
+             {
+              "text": "تَمْر",
+              "is_correct": false,
+              "feedback_bn": "এটা তামর — খেজুর।"
+             },
+             {
+              "text": "جَار",
+              "is_correct": false,
+              "feedback_bn": "এটা জার — প্রতিবেশী।"
+             }
+            ]
+           },
+           {
+            "order": 6,
+            "kind": "listening",
+            "prompt_bn": "🔊 শুনুন: কোন শব্দটি বলা হলো?",
+            "arabic_text": "",
+            "audio_text": "قَهْوَة",
+            "explanation_bn": "বলা হয়েছে: قَهْوَة (ক্বাহওয়া) — কফি।",
+            "topic": "social",
+            "skill": "listening",
+            "difficulty": 1,
+            "points": 1,
+            "answers": [
+             {
+              "text": "قَهْوَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             },
+             {
+              "text": "زِيَارَة",
+              "is_correct": false,
+              "feedback_bn": "এটা যিয়ারা — সাক্ষাৎ / বেড়ানো।"
+             },
+             {
+              "text": "تَمْر",
+              "is_correct": false,
+              "feedback_bn": "এটা তামর — খেজুর।"
+             },
+             {
+              "text": "جَار",
+              "is_correct": false,
+              "feedback_bn": "এটা জার — প্রতিবেশী।"
+             }
+            ]
+           },
+           {
+            "order": 7,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “সাক্ষাৎ / বেড়ানো”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“সাক্ষাৎ / বেড়ানো” = زِيَارَة (যিয়ারা)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "social",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "زِيَارَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           },
+           {
+            "order": 8,
+            "kind": "bn_to_ar",
+            "prompt_bn": "আরবিতে লিখুন: “কফি”",
+            "arabic_text": "",
+            "audio_text": "",
+            "explanation_bn": "“কফি” = قَهْوَة (ক্বাহওয়া)। হরকত ছাড়া লিখলেও চলবে।",
+            "topic": "social",
+            "skill": "writing",
+            "difficulty": 2,
+            "points": 1,
+            "answers": [
+             {
+              "text": "قَهْوَة",
+              "is_correct": true,
+              "feedback_bn": ""
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "blocks": [
+         {
+          "kind": "text",
+          "title_bn": "কথোপকথন: প্রতিবেশীর বাসায়",
+          "title_en": "",
+          "body_bn": "**প্রতিবেশী:**\n\nتَفَضَّلْ، اُدْخُلْ\n\nউচ্চারণ: তাফাদ্দাল, উদখুল\n\nঅর্থ: আসুন, ভিতরে আসুন\n\n**করিম:**\n\nشُكْرًا، بَيْتُكَ جَمِيلٌ\n\nউচ্চারণ: শুকরান, বাইতুকা জামীলুন\n\nঅর্থ: ধন্যবাদ, আপনার ঘরটি সুন্দর\n\n**প্রতিবেশী:**\n\nتَشْرَبُ قَهْوَةً؟\n\nউচ্চারণ: তাশরাবু ক্বাহওয়াতান?\n\nঅর্থ: কফি খাবেন?\n\n**করিম:**\n\nنَعَمْ، شُكْرًا\n\nউচ্চারণ: নাআম, শুকরান\n\nঅর্থ: হ্যাঁ, ধন্যবাদ\n\n**সংস্কৃতি:** সৌদি আতিথেয়তায় আরবি কফি (ক্বাহওয়া) আর খেজুর দেওয়া হয়। কাপ ডান হাতে নিন।",
+          "body_en": ""
+         },
+         {
+          "kind": "dialogue",
+          "title_bn": "কথোপকথন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "dialogue": "bayna-yadayk-companion-social-visits"
+         },
+         {
+          "kind": "vocabulary",
+          "title_bn": "নতুন শব্দ",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "vocabulary": [
+           "زِيَارَة",
+           "قَهْوَة",
+           "تَمْر",
+           "جَار",
+           "اُدْخُلْ"
+          ]
+         },
+         {
+          "kind": "revision",
+          "title_bn": "রিভিশন: এই অধ্যায়ের শব্দ",
+          "title_en": "",
+          "body_bn": "এই অধ্যায়ের আগের পাঠগুলোর শব্দ আবার দেখে নিন। প্রতিটি শব্দ শুনুন, জোরে বলুন, তারপর অর্থ মিলিয়ে নিন।",
+          "body_en": "",
+          "review_lessons": [
+           "bayna-yadayk-companion/daily-life-2/daily-life-2/work",
+           "bayna-yadayk-companion/daily-life-2/daily-life-2/shopping",
+           "bayna-yadayk-companion/daily-life-2/daily-life-2/transport",
+           "bayna-yadayk-companion/daily-life-2/daily-life-2/food",
+           "bayna-yadayk-companion/daily-life-2/daily-life-2/travel"
+          ]
+         },
+         {
+          "kind": "exercise",
+          "title_bn": "অনুশীলন",
+          "title_en": "",
+          "body_bn": "",
+          "body_en": "",
+          "exercise": 0
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "slug": "my-textbook-lessons",
+    "title_bn": "আমার বইয়ের পাঠ",
+    "title_ar": "دُرُوسِي مِنَ الكِتَاب",
+    "title_en": "",
+    "description_bn": "আপনার বইয়ের পাঠের রেফারেন্স যোগ করুন এবং পাতার ছবি আপলোড করুন। এগুলো শুধু আপনি দেখতে পাবেন।",
+    "order": 99,
+    "chapters": [
+     {
+      "slug": "my-textbook-lessons",
+      "title_bn": "আমার বইয়ের পাঠ",
+      "title_ar": "دُرُوسِي مِنَ الكِتَاب",
+      "title_en": "",
+      "description_bn": "আপনার বইয়ের পাঠের রেফারেন্স যোগ করুন এবং পাতার ছবি আপলোড করুন। এগুলো শুধু আপনি দেখতে পাবেন।",
+      "order": 1,
+      "source_page_range": "",
+      "textbook_verified": false,
+      "book_volume": null,
+      "lessons": []
+     }
+    ]
+   }
+  ]
+ }
+}

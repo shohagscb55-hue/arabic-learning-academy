@@ -79,7 +79,8 @@ class TranslationTests(ApiTestCase):
         self.assertEqual(self.client.get(url, HTTP_ACCEPT_LANGUAGE="ar").data["title"], "هَذَا")
         self.assertEqual(self.client.get(url + "?lang=en").data["title"], "This")
         self.assertEqual(self.client.get(url + "?lang=en").data["explanation"], "ব্যাখ্যা")  # no English text → bn
-        self.assertEqual(sorted(self.client.get(url).data["available_languages"]), ["ar", "bn", "en"])
+        # Only languages the lesson *text* exists in: English has a title but no explanation.
+        self.assertEqual(sorted(self.client.get(url).data["available_languages"]), ["ar", "bn"])
 
     def test_languages_seeded_with_direction(self):
         self.assertEqual(Language.objects.get(code="ar").direction, "rtl")

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { ExpressionCard, VocabCard } from "@/components/cards";
 import { DialoguePractice } from "@/components/dialogue-practice";
+import { LessonBlocks } from "@/components/lesson-blocks";
 import { LessonMarkdown } from "@/components/lesson-markdown";
 import { NotesPanel } from "@/components/notes-panel";
 import { PageUploads } from "@/components/page-uploads";
@@ -97,12 +98,45 @@ export function LessonView({ id }: { id: string }) {
         )}
       </div>
 
-      <Card>
-        <CardContent>
-          <LessonMarkdown>{lesson.explanation || lesson.explanation_bn}</LessonMarkdown>
-        </CardContent>
-      </Card>
+      {(lesson.explanation || lesson.explanation_bn) && (
+        <Card>
+          <CardContent>
+            <LessonMarkdown>{lesson.explanation || lesson.explanation_bn}</LessonMarkdown>
+          </CardContent>
+        </Card>
+      )}
 
+      {lesson.blocks.length > 0 ? (
+        <LessonBlocks blocks={lesson.blocks} lessonId={lesson.id} />
+      ) : (
+        <LegacySections lesson={lesson} />
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <NotesPanel lesson={lesson.id} />
+        {(textbook || lesson.is_own) && <PageUploads lesson={lesson.id} />}
+      </div>
+
+      <div className="flex justify-between gap-2 border-t pt-4">
+        {lesson.neighbours.previous ? (
+          <Link href={`/lessons/${lesson.neighbours.previous}`} className={buttonVariants({ variant: "outline" })}>
+            <ArrowRight className="rotate-180" /> আগের পাঠ
+          </Link>
+        ) : <span />}
+        {lesson.neighbours.next && (
+          <Link href={`/lessons/${lesson.neighbours.next}`} className={buttonVariants({ variant: "outline" })}>
+            পরের পাঠ <ArrowLeft className="rotate-180" />
+          </Link>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** Lessons without blocks (learners' own textbook references): words, phrases and dialogues as lists. */
+function LegacySections({ lesson }: { lesson: LessonDetail }) {
+  return (
+    <>
       {lesson.dialogues.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-xl font-bold">কথোপকথন অনুশীলন</h2>
@@ -127,24 +161,6 @@ export function LessonView({ id }: { id: string }) {
           </div>
         </section>
       )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <NotesPanel lesson={lesson.id} />
-        {(textbook || lesson.is_own) && <PageUploads lesson={lesson.id} />}
-      </div>
-
-      <div className="flex justify-between gap-2 border-t pt-4">
-        {lesson.neighbours.previous ? (
-          <Link href={`/lessons/${lesson.neighbours.previous}`} className={buttonVariants({ variant: "outline" })}>
-            <ArrowRight className="rotate-180" /> আগের পাঠ
-          </Link>
-        ) : <span />}
-        {lesson.neighbours.next && (
-          <Link href={`/lessons/${lesson.neighbours.next}`} className={buttonVariants({ variant: "outline" })}>
-            পরের পাঠ <ArrowLeft className="rotate-180" />
-          </Link>
-        )}
-      </div>
-    </article>
+    </>
   );
 }

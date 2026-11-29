@@ -2,11 +2,12 @@ from drf_spectacular.utils import extend_schema_field, inline_serializer
 from rest_framework import serializers
 
 from audio.serializers import AudioResourceSerializer
-from core.translation import pick, requested_language
+from core.translation import CONTENT_LANGUAGES, pick, requested_language
 from progress.models import LearningProgress
 from saudi_arabic.serializers import ArabicExpressionSerializer, DialogueSerializer
 from vocabulary.serializers import VocabularySerializer
 
+from .blocks import LessonBlockSerializer, lesson_languages
 from .models import Chapter, Course, Lesson, Unit
 
 
@@ -54,19 +55,22 @@ class LessonDetailSerializer(LessonListSerializer):
     course = serializers.SerializerMethodField()
     neighbours = serializers.SerializerMethodField()
     available_languages = serializers.SerializerMethodField()
+    blocks = LessonBlockSerializer(many=True, read_only=True)
 
     class Meta(LessonListSerializer.Meta):
         fields = LessonListSerializer.Meta.fields + [
-            "explanation", "explanation_bn", "explanation_en", "available_languages", "vocabulary", "expressions",
-            "dialogues", "audio", "exercises", "course", "neighbours",
+            "explanation", "explanation_bn", "explanation_en", "available_languages", "blocks", "vocabulary",
+            "expressions", "dialogues", "audio", "exercises", "course", "neighbours", "toc_entry",
         ]
 
     def get_explanation(self, obj) -> str:
         t = self._translation(obj)
         return t.explanation if t and t.explanation else obj.explanation_bn
 
+    @extend_schema_field(serializers.ListField(child=serializers.ChoiceField(choices=CONTENT_LANGUAGES)))
     def get_available_languages(self, obj) -> list[str]:
-        return sorted(t.language for t in obj.translations.all())
+        """Languages the lesson text (intro + text blocks) fully exists in."""
+        return lesson_languages(obj)
 
     @extend_schema_field(inline_serializer("LessonExerciseSummary", {
         "id": serializers.IntegerField(), "title_bn": serializers.CharField(), "kind": serializers.CharField(),
@@ -107,12 +111,28 @@ class LessonWriteSerializer(serializers.ModelSerializer):
         model = Lesson
         fields = [
             "id", "chapter", "title_bn", "title_ar", "title_en", "skill", "topic", "order", "estimated_minutes",
-            "explanation_bn", "book_volume", "source_reference",
+            "explanation_bn", "book_volume", "source_reference", "toc_entry",
         ]
+        extra_kwargs = {"title_bn": {"required": False}}  # filled from the TOC entry when one is chosen
 
     def validate(self, attrs):
         user = self.context["request"].user
         chapter = attrs.get("chapter") or getattr(self.instance, "chapter", None)
+        entry = attrs.get("toc_entry")
+        if entry is not None:
+            if not entry.verified and not user.can_manage_content:
+                raise serializers.ValidationError({"toc_entry": "এই সূচিপত্র এখনো যাচাই করা হয়নি।"})
+            if chapter and chapter.unit.course.book_id and entry.volume.book_id != chapter.unit.course.book_id:
+                raise serializers.ValidationError({"toc_entry": "এই পাঠ অন্য বইয়ের।"})
+            attrs["book_volume"] = entry.volume
+            if not attrs.get("source_reference"):
+                attrs["source_reference"] = entry.reference()
+            if not attrs.get("title_bn") and not getattr(self.instance, "title_bn", ""):
+                attrs["title_bn"] = entry.title_bn or entry.title_ar
+            if not attrs.get("title_ar") and not getattr(self.instance, "title_ar", ""):
+                attrs["title_ar"] = entry.title_ar
+        if not (attrs.get("title_bn") or getattr(self.instance, "title_bn", "")):
+            raise serializers.ValidationError({"title_bn": "পাঠের নাম লিখুন অথবা সূচিপত্র থেকে পাঠ বেছে নিন।"})
         if not user.can_manage_content:
             if chapter and chapter.unit.course.track not in ("madinah", "bayna_yadayk"):
                 raise serializers.ValidationError("শুধু মদিনা ও বাইনা ইয়াদাইক কোর্সে নিজের পাঠ যোগ করা যায়।")

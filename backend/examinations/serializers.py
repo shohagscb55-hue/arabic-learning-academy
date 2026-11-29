@@ -101,3 +101,25 @@ class ExamAttemptSerializer(serializers.ModelSerializer):
         model = ExamAttempt
         fields = ["id", "exam", "exam_title_bn", "created_at", "submitted_at", "score", "max_score", "percent",
                   "passed"]
+
+
+class RevisionItemSerializer(serializers.Serializer):
+    box = serializers.IntegerField(help_text="Leitner box 1-5 (1 = just missed)")
+    lapses = serializers.IntegerField(help_text="How often this question was answered wrong")
+    question = QuestionPublicSerializer()
+
+
+class WeakTopicSerializer(serializers.Serializer):
+    topic = serializers.CharField()
+    answered = serializers.IntegerField()
+    accuracy = serializers.IntegerField()
+
+
+class RevisionSerializer(serializers.Serializer):
+    due_questions = serializers.IntegerField()
+    due_words = serializers.IntegerField(help_text="Saved words due for review (vocabulary/saved/due/)")
+    in_revision = serializers.IntegerField()
+    mastered = serializers.IntegerField()
+    next_due_date = serializers.DateField(allow_null=True)
+    questions = RevisionItemSerializer(many=True)
+    weak_topics = WeakTopicSerializer(many=True)

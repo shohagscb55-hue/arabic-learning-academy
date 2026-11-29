@@ -65,6 +65,7 @@ const en: typeof bn = {
     backToCourse: "Back to course",
     listen: "Listen",
     example: "Example",
+    revision: "Revision: words from earlier lessons",
   },
   saudi: {
     title: "Spoken Saudi Arabic",

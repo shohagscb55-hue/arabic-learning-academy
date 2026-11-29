@@ -21,7 +21,9 @@ is blacklisted, so a client must store the new refresh token from every refresh 
   Small fixed collections (courses, units, chapters, books, culture topics, exams) are returned as plain arrays.
 - **Filtering / search**: `?field=value` as listed per endpoint in the schema; `?search=` where supported.
 - **Language**: `Accept-Language: bn|en|ar` or `?lang=`; localized fields (`title`, `description`,
-  `explanation`) fall back to Bengali. `*_bn` fields are always present.
+  `explanation`, block `title`/`body`) fall back to Bengali. `*_bn` fields are always present.
+  `available_languages` lists the languages a lesson's *text* fully exists in (a translated title alone
+  does not count); blocks report their own `body_language`.
 - **Caching**: GET responses carry an `ETag`; send `If-None-Match` to get `304 Not Modified` (useful for the
   mobile offline lesson cache).
 - **Rate limits** (per IP or user, shared through Redis): auth 10/min, verification codes 5/min, AI 20/min and
@@ -62,13 +64,15 @@ Every error has the same shape:
 | `auth/` | register, login, refresh, logout, google, otp, verify (email/phone), password forgot/reset/change |
 | `users/me/` | account (`GET/PATCH`), `export/` (JSON download), `delete/` |
 | `profiles/me/` | learning profile, `photo/` (private image) |
-| `courses/`, `units/`, `chapters/`, `lessons/` | curriculum tree; learners can add private textbook-reference lessons |
-| `books/`, `books/editions/`, `books/volumes/`, `books/page-uploads/` | textbook metadata, private page images |
+| `courses/`, `units/`, `chapters/`, `lessons/` | curriculum tree; lesson detail has `blocks` (typed lesson body: text, grammar, tip, vocabulary, expressions, dialogue, audio, exercise, revision); learners can add private textbook-reference lessons (optionally from a verified `toc_entry`) |
+| `lesson-blocks/` | compose lessons from blocks (content roles write) |
+| `books/`, `books/editions/` (+ `{id}/verify-toc/`), `books/volumes/`, `books/toc/`, `books/page-uploads/` | textbook metadata, tables of contents typed from the printed editions (`?verified=true`), private page images |
 | `vocabulary/`, `vocabulary/saved/` | words with translations and audio; spaced-repetition review (`due/`, `{id}/review/`) |
 | `saudi/expressions/`, `saudi/dialogues/` | Saudi phrases (register, region) and dialogues |
 | `culture/topics/` | customs and legal topics (legal ones show source + verification) |
 | `exercises/`, `exercises/questions/{id}/check/` | practice with instant Bengali feedback; answer keys never leave the server |
 | `exams/`, `exams/weekly/`, `exams/{id}/start/`, `exams/attempts/{id}/submit/` | examinations |
+| `revision/` | today's revision: wrongly answered questions due again (spaced 1/2/4/8/16 days), due saved words, weak topics |
 | `progress/` | dashboard, goals, activity, lesson progress, notes, monthly report, weak topics |
 | `videos/` | library, YouTube search (official API), progress, transcript word lists |
 | `ai/` | AI teacher conversations (`{id}/send/`) and provider status |

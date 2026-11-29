@@ -1,0 +1,13 @@
+{
+ "format": "arabic-academy-content/1",
+ "note": "Original learning content written for this app. It contains no text or audio from the Madinah Arabic Course or Al-Arabiyyah Bayna Yadayk; textbook tables of contents are entered by admins from the printed books and are not part of these files.",
+ "files": [
+  "books.json",
+  "course-foundations.json",
+  "course-saudi-spoken.json",
+  "course-madinah-companion.json",
+  "course-bayna-yadayk-companion.json",
+  "extras.json",
+  "culture.json"
+ ]
+}

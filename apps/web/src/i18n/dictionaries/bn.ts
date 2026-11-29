@@ -64,6 +64,7 @@ const bn = {
     backToCourse: "কোর্সে ফিরুন",
     listen: "শুনুন",
     example: "উদাহরণ",
+    revision: "রিভিশন: আগের পাঠের শব্দ",
   },
   saudi: {
     title: "সৌদি কথ্য আরবি",

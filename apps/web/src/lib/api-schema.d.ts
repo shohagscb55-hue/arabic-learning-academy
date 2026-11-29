@@ -379,6 +379,23 @@ export interface paths {
         patch: operations["books_editions_partial_update"];
         trace?: never;
     };
+    "/api/v1/books/editions/{id}/verify-toc/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Content roles confirm that this edition's TOC was checked against the printed book. */
+        post: operations["books_editions_verify_toc_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/books/page-uploads/": {
         parameters: {
             query?: never;
@@ -426,6 +443,44 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/books/toc/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Textbook tables of contents. Learners read; content roles edit (any edit withdraws verification). */
+        get: operations["books_toc_list"];
+        put?: never;
+        /** @description Textbook tables of contents. Learners read; content roles edit (any edit withdraws verification). */
+        post: operations["books_toc_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/books/toc/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Textbook tables of contents. Learners read; content roles edit (any edit withdraws verification). */
+        get: operations["books_toc_retrieve"];
+        /** @description Textbook tables of contents. Learners read; content roles edit (any edit withdraws verification). */
+        put: operations["books_toc_update"];
+        post?: never;
+        /** @description Textbook tables of contents. Learners read; content roles edit (any edit withdraws verification). */
+        delete: operations["books_toc_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Textbook tables of contents. Learners read; content roles edit (any edit withdraws verification). */
+        patch: operations["books_toc_partial_update"];
         trace?: never;
     };
     "/api/v1/books/volumes/": {
@@ -739,6 +794,44 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lesson-blocks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Compose shared lessons from blocks (content roles write; learners only read blocks of visible lessons). */
+        get: operations["lesson_blocks_list"];
+        put?: never;
+        /** @description Compose shared lessons from blocks (content roles write; learners only read blocks of visible lessons). */
+        post: operations["lesson_blocks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lesson-blocks/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Compose shared lessons from blocks (content roles write; learners only read blocks of visible lessons). */
+        get: operations["lesson_blocks_retrieve"];
+        /** @description Compose shared lessons from blocks (content roles write; learners only read blocks of visible lessons). */
+        put: operations["lesson_blocks_update"];
+        post?: never;
+        /** @description Compose shared lessons from blocks (content roles write; learners only read blocks of visible lessons). */
+        delete: operations["lesson_blocks_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Compose shared lessons from blocks (content roles write; learners only read blocks of visible lessons). */
+        patch: operations["lesson_blocks_partial_update"];
         trace?: never;
     };
     "/api/v1/lessons/": {
@@ -1081,6 +1174,23 @@ export interface paths {
         };
         /** @description All published Saudi expressions, ordered by situation (no login). Small fixed set, not paginated. */
         get: operations["public_saudi_expressions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/revision/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Today's revision: questions answered wrong earlier that are due again, plus due saved words. */
+        get: operations["revision_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1680,6 +1790,17 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        BlockExercise: {
+            id: number;
+            title_bn: string;
+            kind: string;
+            question_count: number;
+        };
+        BlockReviewLesson: {
+            id: number;
+            title: string;
+            words: components["schemas"]["Vocabulary"][];
+        };
         Book: {
             readonly id: number;
             series: components["schemas"]["SeriesEnum"];
@@ -1746,6 +1867,9 @@ export interface components {
             level: components["schemas"]["LevelEnum"];
             /** @default 0 */
             readonly lesson_count: number;
+            /** @default 0 */
+            readonly toc_count: number;
+            readonly toc_verified: boolean;
         };
         BookVolumeRequest: {
             book: number;
@@ -2236,6 +2360,72 @@ export interface components {
             /** Format: date-time */
             last_reviewed_at?: string | null;
         };
+        /** @description A block localized to the requested language (falls back to Bengali; `body_language` says which). */
+        LessonBlock: {
+            readonly id: number;
+            kind: components["schemas"]["LessonBlockKindEnum"];
+            /** Format: int64 */
+            order: number;
+            readonly title: string;
+            readonly body: string;
+            readonly body_language: components["schemas"]["ContentLanguageEnum"];
+            readonly vocabulary: components["schemas"]["Vocabulary"][];
+            readonly expressions: components["schemas"]["ArabicExpression"][];
+            readonly dialogue: components["schemas"]["Dialogue"] | null;
+            readonly exercise: components["schemas"]["BlockExercise"] | null;
+            readonly audio: components["schemas"]["AudioResource"] | null;
+            readonly review: components["schemas"]["BlockReviewLesson"][];
+        };
+        /**
+         * @description * `text` - Explanation
+         *     * `grammar` - Grammar rule
+         *     * `tip` - Tip / Saudi usage note
+         *     * `vocabulary` - Vocabulary
+         *     * `expressions` - Phrases
+         *     * `dialogue` - Dialogue
+         *     * `audio` - Audio
+         *     * `exercise` - Exercise
+         *     * `revision` - Revision of earlier lessons
+         * @enum {string}
+         */
+        LessonBlockKindEnum: "text" | "grammar" | "tip" | "vocabulary" | "expressions" | "dialogue" | "audio" | "exercise" | "revision";
+        /** @description Content roles compose lessons from blocks (shared lessons only). */
+        LessonBlockWrite: {
+            readonly id: number;
+            lesson: number;
+            kind: components["schemas"]["LessonBlockKindEnum"];
+            /** Format: int64 */
+            order: number;
+            title_bn: string;
+            title_en: string;
+            /** @description Markdown */
+            body_bn: string;
+            body_en: string;
+            vocabulary: number[];
+            expressions: number[];
+            dialogue: number | null;
+            exercise: number | null;
+            audio: number | null;
+            review_lessons: number[];
+        };
+        /** @description Content roles compose lessons from blocks (shared lessons only). */
+        LessonBlockWriteRequest: {
+            lesson: number;
+            kind: components["schemas"]["LessonBlockKindEnum"];
+            /** Format: int64 */
+            order?: number;
+            title_bn?: string;
+            title_en?: string;
+            /** @description Markdown */
+            body_bn?: string;
+            body_en?: string;
+            vocabulary?: number[];
+            expressions?: number[];
+            dialogue?: number | null;
+            exercise?: number | null;
+            audio?: number | null;
+            review_lessons?: number[];
+        };
         LessonCourseInfo: {
             id: number;
             slug: string;
@@ -2266,10 +2456,11 @@ export interface components {
             readonly status: components["schemas"]["LessonProgressStatusEnum"];
             readonly is_own: boolean;
             readonly explanation: string;
-            /** @description Main lesson explanation in Bengali (Markdown). */
+            /** @description Optional introduction (Markdown). The lesson body is its blocks; for learner-created textbook references this holds the learner's own notes. */
             explanation_bn: string;
             explanation_en: string;
-            readonly available_languages: string[];
+            readonly available_languages: components["schemas"]["ContentLanguageEnum"][];
+            readonly blocks: components["schemas"]["LessonBlock"][];
             readonly vocabulary: components["schemas"]["Vocabulary"][];
             readonly expressions: components["schemas"]["ArabicExpression"][];
             readonly dialogues: components["schemas"]["Dialogue"][];
@@ -2277,6 +2468,8 @@ export interface components {
             readonly exercises: components["schemas"]["LessonExerciseSummary"][];
             readonly course: components["schemas"]["LessonCourseInfo"];
             readonly neighbours: components["schemas"]["LessonNeighbours"];
+            /** @description The textbook lesson this lesson refers to (from a verified table of contents). */
+            toc_entry: number | null;
         };
         LessonExerciseSummary: {
             id: number;
@@ -2351,16 +2544,18 @@ export interface components {
             order: number;
             /** Format: int64 */
             estimated_minutes: number;
-            /** @description Main lesson explanation in Bengali (Markdown). */
+            /** @description Optional introduction (Markdown). The lesson body is its blocks; for learner-created textbook references this holds the learner's own notes. */
             explanation_bn: string;
             book_volume: number | null;
             /** @description Learner-entered textbook reference, e.g. 'Book 1, Lesson 3, p. 12'. */
             source_reference: string;
+            /** @description The textbook lesson this lesson refers to (from a verified table of contents). */
+            toc_entry: number | null;
         };
         /** @description Learners use this to add their own textbook lesson references (private to them). */
         LessonWriteRequest: {
             chapter: number;
-            title_bn: string;
+            title_bn?: string;
             title_ar?: string;
             title_en?: string;
             skill?: components["schemas"]["SkillEnum"];
@@ -2370,11 +2565,13 @@ export interface components {
             order?: number;
             /** Format: int64 */
             estimated_minutes?: number;
-            /** @description Main lesson explanation in Bengali (Markdown). */
-            explanation_bn: string;
+            /** @description Optional introduction (Markdown). The lesson body is its blocks; for learner-created textbook references this holds the learner's own notes. */
+            explanation_bn?: string;
             book_volume?: number | null;
             /** @description Learner-entered textbook reference, e.g. 'Book 1, Lesson 3, p. 12'. */
             source_reference?: string;
+            /** @description The textbook lesson this lesson refers to (from a verified table of contents). */
+            toc_entry?: number | null;
         };
         /**
          * @description * `beginner` - Beginner
@@ -2742,6 +2939,24 @@ export interface components {
             video?: number | null;
             pinned?: boolean;
         };
+        /** @description Content roles compose lessons from blocks (shared lessons only). */
+        PatchedLessonBlockWriteRequest: {
+            lesson?: number;
+            kind?: components["schemas"]["LessonBlockKindEnum"];
+            /** Format: int64 */
+            order?: number;
+            title_bn?: string;
+            title_en?: string;
+            /** @description Markdown */
+            body_bn?: string;
+            body_en?: string;
+            vocabulary?: number[];
+            expressions?: number[];
+            dialogue?: number | null;
+            exercise?: number | null;
+            audio?: number | null;
+            review_lessons?: number[];
+        };
         /** @description Learners use this to add their own textbook lesson references (private to them). */
         PatchedLessonWriteRequest: {
             chapter?: number;
@@ -2755,15 +2970,32 @@ export interface components {
             order?: number;
             /** Format: int64 */
             estimated_minutes?: number;
-            /** @description Main lesson explanation in Bengali (Markdown). */
+            /** @description Optional introduction (Markdown). The lesson body is its blocks; for learner-created textbook references this holds the learner's own notes. */
             explanation_bn?: string;
             book_volume?: number | null;
             /** @description Learner-entered textbook reference, e.g. 'Book 1, Lesson 3, p. 12'. */
             source_reference?: string;
+            /** @description The textbook lesson this lesson refers to (from a verified table of contents). */
+            toc_entry?: number | null;
         };
         PatchedSavedWordRequest: {
             vocabulary?: number;
             personal_note_bn?: string;
+        };
+        PatchedTocEntryRequest: {
+            volume?: number;
+            /**
+             * Format: int64
+             * @description Lesson number as printed in the book.
+             */
+            number?: number;
+            /** @description Title exactly as printed (Arabic). */
+            title_ar?: string;
+            title_bn?: string;
+            /** Format: int64 */
+            page_start?: number | null;
+            /** Format: int64 */
+            page_end?: number | null;
         };
         PatchedUnitRequest: {
             course?: number;
@@ -2932,13 +3164,14 @@ export interface components {
             topic: string;
             /** Format: int64 */
             estimated_minutes: number;
-            /** @description True when the lesson's explanation exists in the requested language (not a Bengali fallback). */
+            /** @description True when the lesson text exists in the requested language (not a Bengali fallback). */
             readonly has_translation: boolean;
             /** Format: date-time */
             readonly updated_at: string;
             readonly explanation: string;
             readonly explanation_language: components["schemas"]["ContentLanguageEnum"];
             readonly available_languages: components["schemas"]["ContentLanguageEnum"][];
+            readonly blocks: components["schemas"]["LessonBlock"][];
             readonly vocabulary: components["schemas"]["Vocabulary"][];
             readonly expressions: components["schemas"]["ArabicExpression"][];
             readonly dialogues: components["schemas"]["Dialogue"][];
@@ -2971,7 +3204,7 @@ export interface components {
             topic: string;
             /** Format: int64 */
             estimated_minutes: number;
-            /** @description True when the lesson's explanation exists in the requested language (not a Bengali fallback). */
+            /** @description True when the lesson text exists in the requested language (not a Bengali fallback). */
             readonly has_translation: boolean;
             /** Format: date-time */
             readonly updated_at: string;
@@ -3070,6 +3303,24 @@ export interface components {
             login: string;
             code: string;
             new_password: string;
+        };
+        Revision: {
+            due_questions: number;
+            /** @description Saved words due for review (vocabulary/saved/due/) */
+            due_words: number;
+            in_revision: number;
+            mastered: number;
+            /** Format: date */
+            next_due_date: string | null;
+            questions: components["schemas"]["RevisionItem"][];
+            weak_topics: components["schemas"]["WeakTopic"][];
+        };
+        RevisionItem: {
+            /** @description Leitner box 1-5 (1 = just missed) */
+            box: number;
+            /** @description How often this question was answered wrong */
+            lapses: number;
+            question: components["schemas"]["QuestionPublic"];
         };
         RoleChangeRequest: {
             role: components["schemas"]["RoleChangeRoleEnum"];
@@ -3181,6 +3432,39 @@ export interface components {
         SourceEnum: "recorded" | "tts";
         SubmitExamRequest: {
             answers: components["schemas"]["ExamAnswerRequest"][];
+        };
+        TocEntry: {
+            readonly id: number;
+            volume: number;
+            /**
+             * Format: int64
+             * @description Lesson number as printed in the book.
+             */
+            number: number;
+            /** @description Title exactly as printed (Arabic). */
+            title_ar: string;
+            title_bn: string;
+            /** Format: int64 */
+            page_start: number | null;
+            /** Format: int64 */
+            page_end: number | null;
+            readonly verified: boolean;
+            readonly reference: string;
+        };
+        TocEntryRequest: {
+            volume: number;
+            /**
+             * Format: int64
+             * @description Lesson number as printed in the book.
+             */
+            number: number;
+            /** @description Title exactly as printed (Arabic). */
+            title_ar?: string;
+            title_bn?: string;
+            /** Format: int64 */
+            page_start?: number | null;
+            /** Format: int64 */
+            page_end?: number | null;
         };
         TokenRefresh: {
             readonly access: string;
@@ -3301,6 +3585,10 @@ export interface components {
         VerifyResult: {
             message_bn: string;
             user: components["schemas"]["User"];
+        };
+        VerifyTocRequest: {
+            /** @description true = checked against the printed book; false = withdraw */
+            verified: boolean;
         };
         /**
          * @description * `madinah` - Madinah Arabic lessons
@@ -3427,6 +3715,11 @@ export interface components {
             pronunciation?: string;
             /** @description Translation of the example sentence. */
             example?: string;
+        };
+        WeakTopic: {
+            topic: string;
+            answered: number;
+            accuracy: number;
         };
     };
     responses: never;
@@ -4553,6 +4846,52 @@ export interface operations {
             };
         };
     };
+    books_editions_verify_toc_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this book edition. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyTocRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VerifyTocRequest"];
+                "multipart/form-data": components["schemas"]["VerifyTocRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookEdition"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     books_page_uploads_list: {
         parameters: {
             query?: {
@@ -4667,6 +5006,163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LessonPageUpload"];
+                };
+            };
+        };
+    };
+    books_toc_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+                volume?: number;
+                volume__book?: number;
+                /**
+                 * @description * `madinah` - Madinah Arabic Course
+                 *     * `bayna_yadayk` - Al-Arabiyyah Bayna Yadayk
+                 *     * `other` - Other
+                 */
+                volume__book__series?: "bayna_yadayk" | "madinah" | "other";
+                volume__edition?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TocEntry"][];
+                };
+            };
+        };
+    };
+    books_toc_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TocEntryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TocEntryRequest"];
+                "multipart/form-data": components["schemas"]["TocEntryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TocEntry"];
+                };
+            };
+        };
+    };
+    books_toc_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this toc entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TocEntry"];
+                };
+            };
+        };
+    };
+    books_toc_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this toc entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TocEntryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TocEntryRequest"];
+                "multipart/form-data": components["schemas"]["TocEntryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TocEntry"];
+                };
+            };
+        };
+    };
+    books_toc_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this toc entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    books_toc_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this toc entry. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTocEntryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTocEntryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTocEntryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TocEntry"];
                 };
             };
         };
@@ -5621,6 +6117,167 @@ export interface operations {
             };
         };
     };
+    lesson_blocks_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `text` - Explanation
+                 *     * `grammar` - Grammar rule
+                 *     * `tip` - Tip / Saudi usage note
+                 *     * `vocabulary` - Vocabulary
+                 *     * `expressions` - Phrases
+                 *     * `dialogue` - Dialogue
+                 *     * `audio` - Audio
+                 *     * `exercise` - Exercise
+                 *     * `revision` - Revision of earlier lessons
+                 */
+                kind?: "audio" | "dialogue" | "exercise" | "expressions" | "grammar" | "revision" | "text" | "tip" | "vocabulary";
+                lesson?: number;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonBlockWrite"][];
+                };
+            };
+        };
+    };
+    lesson_blocks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonBlockWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LessonBlockWriteRequest"];
+                "multipart/form-data": components["schemas"]["LessonBlockWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonBlockWrite"];
+                };
+            };
+        };
+    };
+    lesson_blocks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lesson block. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonBlockWrite"];
+                };
+            };
+        };
+    };
+    lesson_blocks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lesson block. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonBlockWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LessonBlockWriteRequest"];
+                "multipart/form-data": components["schemas"]["LessonBlockWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonBlockWrite"];
+                };
+            };
+        };
+    };
+    lesson_blocks_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lesson block. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    lesson_blocks_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lesson block. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLessonBlockWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLessonBlockWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedLessonBlockWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonBlockWrite"];
+                };
+            };
+        };
+    };
     lessons_list: {
         parameters: {
             query?: {
@@ -6554,6 +7211,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArabicExpression"][];
+                };
+            };
+        };
+    };
+    revision_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Questions to return (1-30, default 10) */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
                 };
             };
         };

@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  BookOpen, BookText, Bot, ClipboardCheck, GraduationCap, Headphones, Landmark, LayoutDashboard, LogOut, Menu,
-  MessagesSquare, Mic, PlayCircle, Rocket, Settings, TrendingUp,
-} from "lucide-react";
+import { BookOpen, BookText, Bot, ClipboardCheck, GraduationCap, Headphones, Landmark, LayoutDashboard, LogOut, Menu, MessagesSquare, Mic, PlayCircle, Rocket, RotateCcw, Settings, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -20,6 +17,7 @@ export const NAV = [
   { href: "/bayna-yadayk", label: "বাইনা ইয়াদাইক", icon: BookText },
   { href: "/saudi", label: "সৌদি আরবি", icon: MessagesSquare },
   { href: "/vocabulary", label: "শব্দভান্ডার", icon: GraduationCap },
+  { href: "/revision", label: "রিভিশন", icon: RotateCcw },
   { href: "/listening", label: "শোনার অনুশীলন", icon: Headphones },
   { href: "/speaking", label: "বলার অনুশীলন", icon: Mic },
   { href: "/youtube", label: "ইউটিউব শিক্ষা", icon: PlayCircle },

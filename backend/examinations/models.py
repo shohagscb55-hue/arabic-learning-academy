@@ -129,6 +129,34 @@ class ExamAttempt(TimeStampedModel):
         return self.submitted_at is not None and self.percent >= self.exam.pass_percent
 
 
+def _today():
+    from django.utils import timezone
+    return timezone.localdate()
+
+
+class QuestionReview(models.Model):
+    """Revision schedule for a question the learner once got wrong (Leitner boxes 1-5).
+
+    Wrong answer -> box 1, due tomorrow. Correct answer when due -> next box (1, 2, 4, 8, 16 days).
+    Correct in box 5 -> mastered (row kept with mastered_at, no longer due).
+    """
+
+    INTERVALS = {1: 1, 2: 2, 3: 4, 4: 8, 5: 16}
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="question_reviews")
+    question = models.ForeignKey("Question", on_delete=models.CASCADE, related_name="reviews")
+    box = models.PositiveSmallIntegerField(default=1)
+    due_date = models.DateField(default=_today, db_index=True)
+    lapses = models.PositiveSmallIntegerField(default=0, help_text="Times answered wrong.")
+    last_answered_at = models.DateTimeField(null=True, blank=True)
+    mastered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["due_date", "box", "id"]
+        constraints = [models.UniqueConstraint(fields=["user", "question"], name="uniq_question_review")]
+        indexes = [models.Index(fields=["user", "mastered_at", "due_date"])]
+
+
 class QuestionResponse(models.Model):
     """Every graded answer, inside an exam or during practice. Feeds weak-topic detection."""
 
