@@ -31,8 +31,13 @@ export interface User {
 export interface Audio {
   id: number;
   file: string;
+  purpose: "main" | "example";
+  source: "recorded" | "tts";
+  provider: string;
   speaker: string;
   dialect: Register;
+  attribution: string;
+  commercial_use_allowed: boolean;
   license_note: string;
 }
 

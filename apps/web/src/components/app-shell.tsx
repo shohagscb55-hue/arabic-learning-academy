@@ -119,6 +119,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </SheetContent>
         </Sheet>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+        <footer className="mx-auto w-full max-w-6xl px-4 pb-6 text-xs text-muted-foreground sm:px-6">
+          {/* Required attribution for audio generated on the ElevenLabs free plan. */}
+          কিছু উচ্চারণ অডিও{" "}
+          <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer" className="underline">
+            ElevenLabs (elevenlabs.io)
+          </a>{" "}
+          দিয়ে তৈরি।
+        </footer>
       </div>
     </div>
   );

@@ -182,6 +182,12 @@ AI_HISTORY_MESSAGES = int(os.getenv("AI_HISTORY_MESSAGES", "40"))
 AI_SERVER_FALLBACKS = env_bool("AI_SERVER_FALLBACKS", True)
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
 
+# Text-to-speech (generated once by `manage.py generate_audio`, stored as AudioResource files).
+ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
+ELEVENLABS_PLAN = os.getenv("ELEVENLABS_PLAN", "free").strip().lower()
+ELEVENLABS_VOICE_ID = os.getenv("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")
+ELEVENLABS_MODEL_ID = os.getenv("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2")
+
 # ---------------------------------------------------------------- Security (production)
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

@@ -52,6 +52,22 @@ Production build check: `npm run lint && npm run build`.
 > If port 3000 or 8000 is already used by another project, pick other ports
 > (`runserver 127.0.0.1:8100`, `npm run dev -- -p 3100`) and set `BACKEND_URL` to match.
 
+## Pronunciation audio (ElevenLabs)
+
+Put `ELEVENLABS_API_KEY` (a key with only the Text-to-Speech permission is enough) and
+`ELEVENLABS_PLAN=free` in the root `.env`, then:
+
+```bash
+cd backend
+python manage.py generate_audio --dry-run              # shows what would be generated and the cost
+python manage.py generate_audio --budget 3000          # generates missing audio, never above the budget
+```
+
+Each text is synthesised once and stored under `media/audio/`; re-running only fills gaps. Free-plan
+files are stored with `commercial_use_allowed=False` and an attribution line — they must not be used
+on the public commercial site. Saudi-dialect phrases should be checked by ear (TTS tends toward Fusha
+pronunciation); a human recording uploaded in the admin always plays before TTS audio.
+
 ## Speech features
 
 Text-to-speech and speech recognition use the browser's Web Speech API. Chrome / Edge on desktop and

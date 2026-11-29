@@ -12,4 +12,5 @@ class AudioResourceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AudioResource
-        fields = ["id", "file", "speaker", "dialect", "license_note"]
+        fields = ["id", "file", "purpose", "source", "provider", "speaker", "dialect", "attribution",
+                  "commercial_use_allowed", "license_note"]
