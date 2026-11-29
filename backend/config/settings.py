@@ -150,6 +150,8 @@ REST_FRAMEWORK = {
         "auth": os.getenv("THROTTLE_AUTH", "10/minute"),
         "ai": os.getenv("THROTTLE_AI", "20/minute"),
         "youtube": os.getenv("THROTTLE_YOUTUBE", "30/minute"),
+        "otp": os.getenv("THROTTLE_OTP", "5/minute"),
+        "export": os.getenv("THROTTLE_EXPORT", "5/hour"),
     },
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
     # Behind Nginx -> Next.js, REMOTE_ADDR is 127.0.0.1. Nginx appends the real client IP to
@@ -181,6 +183,25 @@ AI_MAX_TOKENS = int(os.getenv("AI_MAX_TOKENS", "16000"))
 AI_HISTORY_MESSAGES = int(os.getenv("AI_HISTORY_MESSAGES", "40"))
 AI_SERVER_FALLBACKS = env_bool("AI_SERVER_FALLBACKS", True)
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
+
+# Email (verification codes, password reset). Console backend in development.
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend" if DEBUG
+                          else "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Arabic Academy <no-reply@localhost>")
+
+# SMS for phone verification / OTP: "console" (development only) until a real provider is configured.
+SMS_PROVIDER = os.getenv("SMS_PROVIDER", "console" if DEBUG else "disabled")
+
+# Google Sign-In: comma-separated OAuth client IDs (web + Android). Empty = Google login disabled.
+GOOGLE_CLIENT_IDS = env_list("GOOGLE_CLIENT_IDS", "")
+
+# Accounts scheduled for deletion are purged after this many days (manage.py purge_deleted_accounts).
+ACCOUNT_DELETION_GRACE_DAYS = int(os.getenv("ACCOUNT_DELETION_GRACE_DAYS", "30"))
 
 # Text-to-speech (generated once by `manage.py generate_audio`, stored as AudioResource files).
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")

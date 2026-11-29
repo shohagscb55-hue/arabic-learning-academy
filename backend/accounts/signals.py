@@ -2,10 +2,13 @@ from django.conf import settings
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from .models import LearningGoal, LearningProfile
+from .models import LearningGoal, Role, UserProfile, UserRole
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_profile(sender, instance, created, **kwargs):
     if created:
-        LearningProfile.objects.get_or_create(user=instance, defaults={"goals": list(LearningGoal.values)})
+        UserProfile.objects.get_or_create(user=instance, defaults={"goals": list(LearningGoal.values)})
+        UserRole.objects.get_or_create(user=instance, role=Role.STUDENT)
+        if instance.is_superuser:  # e.g. `createsuperuser`
+            UserRole.objects.get_or_create(user=instance, role=Role.SUPER_ADMIN)

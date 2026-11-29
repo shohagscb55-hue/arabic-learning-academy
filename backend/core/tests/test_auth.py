@@ -14,7 +14,7 @@ class AuthTests(ApiTestCase):
         self.assertEqual(len(profile["goals"]), 6)
 
     def test_register_rejects_weak_password_and_duplicate_email(self):
-        r = self.client.post("/api/auth/register/", {"username": "x1", "email": "x1@example.com", "password": "123"},
+        r = self.client.post("/api/auth/register/", {"username": "xone", "email": "x1@example.com", "password": "123"},
                              format="json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("password", r.data)

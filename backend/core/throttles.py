@@ -12,3 +12,12 @@ class AIRateThrottle(UserRateThrottle):
 
 class YouTubeRateThrottle(UserRateThrottle):
     scope = "youtube"
+
+
+class OTPRateThrottle(AnonRateThrottle):
+    """Sending / checking verification codes (per IP)."""
+    scope = "otp"
+
+
+class ExportRateThrottle(UserRateThrottle):
+    scope = "export"
