@@ -20,7 +20,10 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/auth/[actio
     return res;
   }
 
-  if (action !== "login" && action !== "register") {
+  // Actions that return a session (tokens) and therefore set the httpOnly cookies here.
+  const BACKEND_PATHS: Record<string, string> = { login: "login", register: "register", google: "google", otp: "otp/login" };
+  const backendPath = BACKEND_PATHS[action];
+  if (!backendPath) {
     return NextResponse.json({ detail: "Not found" }, { status: 404 });
   }
 
@@ -33,7 +36,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/auth/[actio
 
   let upstream: Response;
   try {
-    upstream = await fetch(`${BACKEND_URL}/api/auth/${action}/`, {
+    upstream = await fetch(`${BACKEND_URL}/api/auth/${backendPath}/`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Forwarded-For": req.headers.get("x-forwarded-for") ?? "" },
       body: JSON.stringify(payload),
@@ -44,9 +47,6 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/auth/[actio
   }
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
-    if (action === "login" && upstream.status === 401) {
-      data.message_bn = "ইউজারনেম বা পাসওয়ার্ড সঠিক নয়।";
-    }
     return NextResponse.json(data, { status: upstream.status });
   }
   const res = NextResponse.json({ ok: true, user: data.user ?? null });

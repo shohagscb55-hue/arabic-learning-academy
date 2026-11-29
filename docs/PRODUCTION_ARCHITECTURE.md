@@ -366,7 +366,7 @@ Each milestone ends with executed tests and a short report; nothing is reported 
 |---|---|---|---|
 | 0 | Repository & tooling: `git init`, owner's folder layout, backend app split, Docker services for PostgreSQL + Redis, root `.env.example`; later: CI skeleton, settings split | — | **Partly done (2026-11-29):** layout + app split done, 61 tests pass on SQLite, E2E unchanged. **Open:** tests on PostgreSQL (waiting for Docker Desktop), CI, settings split |
 | 1 | Architecture docs (this file) + OpenAPI skeleton | — | Review approval |
-| 2 | Accounts v2: roles, profile, email/phone, verification, reset, OTP, Google, deletion/export | `accounts` | auth + RBAC test suite |
+| 2 | Accounts v2: roles, profile, email/phone, verification, reset, OTP, Google, deletion/export | `accounts` | **Done (2026-11-29):** 26 new tests, 100 backend tests pass, 15-step account E2E. **Pending owner input:** email provider (SMTP), SMS provider (+966/+880), Google OAuth client IDs; Google button and OTP-login UI follow once configured |
 | 3 | Data model v2: Language, translations, Unit/Chapter, BookEdition, Dialogue, soft delete, publishing, AuditLog + data migrations | `curriculum`, `core` | migration tests on PostgreSQL copy |
 | 4 | API v1 + OpenAPI, error format, caching, generated TS client | all apps | contract tests, schema lint |
 | 5 | Website: i18n, public SSR pages, SEO (sitemap, hreflang, OG, JSON-LD), student area migrated | `frontend` | Playwright E2E (bn/en/ar, RTL), Lighthouse budget |

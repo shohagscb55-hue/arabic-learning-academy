@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Redirect signed-out visitors to /login. Real authorisation happens in Django on every API call. */
-const PUBLIC = ["/login", "/register"];
+const PUBLIC = ["/login", "/register", "/forgot-password"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

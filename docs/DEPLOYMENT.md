@@ -82,6 +82,7 @@ Important: Nginx must pass `X-Forwarded-For $proxy_add_x_forwarded_for` and the 
 chmod +x /home/arabic/app/infrastructure/deployment/backup.sh
 crontab -e     # as user arabic
 15 3 * * * /home/arabic/app/infrastructure/deployment/backup.sh >> /home/arabic/logs/backup.log 2>&1
+30 3 * * * cd /home/arabic/app/backend && .venv/bin/python manage.py purge_deleted_accounts >> /home/arabic/logs/purge.log 2>&1
 ```
 Copy `/home/arabic/backups` off the server regularly (rclone, object storage). Test a restore once.
 

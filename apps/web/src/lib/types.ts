@@ -3,6 +3,8 @@ export type LessonStatus = "not_started" | "in_progress" | "completed";
 export type Register = "fusha" | "saudi" | "both";
 
 export interface Profile {
+  photo_url: string | null;
+  interface_language: "bn" | "en" | "ar";
   address_form: "m" | "f";
   native_language: string;
   nationality: string;
@@ -21,8 +23,13 @@ export interface Profile {
 export interface User {
   id: number;
   username: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
   display_name: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  roles: string[];
+  has_password: boolean;
   is_staff: boolean;
   date_joined: string;
   profile: Profile;

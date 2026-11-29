@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage, patch, post } from "@/lib/api";
 import { useMounted } from "@/lib/use-mounted";
+
+import { AccountCard, PrivacyCard } from "./account-sections";
 import type { Profile } from "@/lib/types";
 
 const GOALS: [string, string][] = [
@@ -47,6 +49,11 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
       <Card>
         <CardHeader><CardTitle className="text-lg">ব্যক্তিগত তথ্য</CardTitle></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5"><Label htmlFor="interface_language">অ্যাপের ভাষা</Label>
+            <select id="interface_language" className={select} value={p.interface_language} onChange={(e) => set("interface_language", e.target.value as Profile["interface_language"])}>
+              <option value="bn">বাংলা</option><option value="en">English</option><option value="ar">العربية</option>
+            </select>
+            <p className="text-xs text-muted-foreground">ইংরেজি ও আরবি ইন্টারফেস শীঘ্রই আসছে।</p></div>
           <div className="space-y-1.5"><Label>মাতৃভাষা</Label><Input value={p.native_language} onChange={(e) => set("native_language", e.target.value)} /></div>
           <div className="space-y-1.5"><Label>জাতীয়তা</Label><Input value={p.nationality} onChange={(e) => set("nationality", e.target.value)} /></div>
           <div className="space-y-1.5"><Label>বর্তমান দেশ</Label><Input value={p.current_country} onChange={(e) => set("current_country", e.target.value)} /></div>
@@ -103,7 +110,7 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
   );
 }
 
-function PasswordForm() {
+function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -124,7 +131,7 @@ function PasswordForm() {
       <CardHeader><CardTitle className="text-lg">পাসওয়ার্ড পরিবর্তন</CardTitle></CardHeader>
       <CardContent>
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-3">
-          <Input name="old_password" type="password" placeholder="পুরোনো পাসওয়ার্ড" autoComplete="current-password" required />
+          {hasPassword && <Input name="old_password" type="password" placeholder="পুরোনো পাসওয়ার্ড" autoComplete="current-password" required />}
           <Input name="new_password" type="password" placeholder="নতুন পাসওয়ার্ড" autoComplete="new-password" required />
           <Button type="submit" disabled={busy}>পরিবর্তন করুন</Button>
         </form>
@@ -145,8 +152,10 @@ export default function SettingsPage() {
             {resolvedTheme === "dark" ? <Sun /> : <Moon />} {resolvedTheme === "dark" ? "লাইট মোড" : "ডার্ক মোড"}
           </Button>
         )} />
+      <AccountCard />
       {!user ? <LoadingState rows={3} /> : <ProfileForm key={user.profile.updated_at ?? "p"} profile={user.profile} onSaved={mutate} />}
-      <PasswordForm />
+      <PasswordForm hasPassword={user?.has_password ?? true} />
+      <PrivacyCard />
     </div>
   );
 }
