@@ -1,0 +1,24 @@
+# /etc/systemd/system/arabic-frontend.service
+# Runs the Next.js standalone build (frontend/.next/standalone) — see docs/DEPLOYMENT.md.
+[Unit]
+Description=Arabic Learning Academy - Next.js frontend
+After=network.target arabic-backend.service
+
+[Service]
+User=arabic
+Group=arabic
+WorkingDirectory=/home/arabic/app/frontend/.next/standalone
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+Environment=BACKEND_URL=http://127.0.0.1:8000
+Environment=JWT_ACCESS_MINUTES=30
+Environment=JWT_REFRESH_DAYS=7
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

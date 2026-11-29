@@ -1,0 +1,52 @@
+# Local installation
+
+Requirements: Python 3.12+, Node.js 20.9+ (tested on 26), npm. PostgreSQL is optional locally — without
+`DATABASE_URL` the backend uses SQLite.
+
+## 1. Backend (Django API)
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+cp .env.example .env        # then edit: for local dev set DJANGO_DEBUG=1, DRF_NUM_PROXIES=0,
+                            # remove DATABASE_URL to use SQLite, add ANTHROPIC_API_KEY if you have one
+python manage.py migrate
+python manage.py seed_content          # original starter curriculum (safe to re-run)
+python manage.py createsuperuser       # for /admin content management
+python manage.py runserver 127.0.0.1:8000
+```
+
+Without `ANTHROPIC_API_KEY` the AI teacher runs in a clearly labelled offline mock mode.
+Without `YOUTUBE_API_KEY` in-app YouTube search is disabled; adding videos by link still works.
+
+Run the tests:
+
+```bash
+python manage.py test        # 61 tests: auth, permissions, grading, progress, AI provider, videos
+```
+
+## 2. Frontend (Next.js)
+
+```bash
+cd frontend
+npm install
+# create .env.local with:
+#   BACKEND_URL=http://127.0.0.1:8000
+#   COOKIE_INSECURE=1          (local http only)
+npm run dev                  # http://localhost:3000
+```
+
+Production build check: `npm run lint && npm run build`.
+
+> If port 3000 or 8000 is already used by another project, pick other ports
+> (`runserver 127.0.0.1:8100`, `npm run dev -- -p 3100`) and set `BACKEND_URL` to match.
+
+## Speech features
+
+Text-to-speech and speech recognition use the browser's Web Speech API. Chrome / Edge on desktop and
+Chrome on Android work best. Install an Arabic voice in the operating system for better TTS
+(Windows: Settings → Time & language → Speech → add Arabic (Saudi Arabia)). The microphone requires
+HTTPS (or localhost).

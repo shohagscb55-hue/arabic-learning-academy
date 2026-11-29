@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+backend/db.sqlite3
+backend/staticfiles/
+backend/media/
+backend/logs/
+
+# node
+frontend/node_modules/
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
+frontend/next-env.d.ts
+
+# local dev logs
+.dev-*.log
