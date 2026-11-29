@@ -8,18 +8,26 @@ from core.permissions import IsAdminOrReadOnly
 from courses.models import Lesson
 from courses.selectors import visible_lessons_q
 
-from .models import Book, BookVolume, LessonPageUpload
-from .serializers import BookSerializer, BookVolumeSerializer, LessonPageUploadSerializer
+from .models import Book, BookEdition, BookVolume, LessonPageUpload
+from .serializers import BookEditionSerializer, BookSerializer, BookVolumeSerializer, LessonPageUploadSerializer
 
 
 class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.prefetch_related(
-        Prefetch("volumes", queryset=BookVolume.objects.annotate(lesson_count=Count("lessons")))
+        Prefetch("volumes", queryset=BookVolume.objects.annotate(lesson_count=Count("lessons"))), "editions"
     )
     serializer_class = BookSerializer
     permission_classes = [IsAdminOrReadOnly]
     filterset_fields = ["series"]
     lookup_field = "slug"
+    pagination_class = None
+
+
+class BookEditionViewSet(viewsets.ModelViewSet):
+    queryset = BookEdition.objects.all()
+    serializer_class = BookEditionSerializer
+    permission_classes = [IsAdminOrReadOnly]
+    filterset_fields = ["book", "book__series"]
     pagination_class = None
 
 

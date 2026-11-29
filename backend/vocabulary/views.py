@@ -24,7 +24,7 @@ class VocabularyViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return Vocabulary.objects.filter(
             Q(lesson__isnull=True) | Q(lesson__in=Lesson.objects.filter(visible_lessons_q(self.request.user)))
-        ).prefetch_related("audio")
+        ).prefetch_related("audio", "translations")
 
     def get_serializer_context(self):
         ctx = super().get_serializer_context()
@@ -39,7 +39,7 @@ class SavedWordViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return SavedWord.objects.filter(user=self.request.user).select_related("vocabulary").prefetch_related(
-            "vocabulary__audio")
+            "vocabulary__audio", "vocabulary__translations")
 
     def perform_create(self, serializer):
         try:

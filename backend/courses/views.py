@@ -2,14 +2,23 @@ from django.db.models import Count, Prefetch, Q
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import PermissionDenied
 
+from core.models import PublishStatus
 from core.permissions import IsAdminOrReadOnly
 
-from .models import Course, Lesson, Module
+from .models import Chapter, Course, Lesson, Unit
 from .selectors import progress_map, visible_lessons_q
 from .serializers import (
-    CourseDetailSerializer, CourseListSerializer, LessonDetailSerializer, LessonListSerializer, LessonWriteSerializer,
-    ModuleSerializer,
+    ChapterSerializer, CourseDetailSerializer, CourseListSerializer, LessonDetailSerializer, LessonListSerializer,
+    LessonWriteSerializer, UnitSerializer,
 )
+
+LESSONS = "units__chapters__lessons"
+
+
+def _visible_lesson_fn(user):
+    def visible(lsn):
+        return (lsn.created_by_id is None and lsn.status == PublishStatus.PUBLISHED) or lsn.created_by_id == user.id
+    return visible
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -20,20 +29,23 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        shared = Q(modules__lessons__created_by__isnull=True, modules__lessons__is_published=True)
-        qs = Course.objects.filter(is_published=True).annotate(
-            lesson_count=Count("modules__lessons", filter=shared, distinct=True),
+        shared = Q(**{f"{LESSONS}__created_by__isnull": True, f"{LESSONS}__status": PublishStatus.PUBLISHED,
+                      f"{LESSONS}__deleted_at__isnull": True})
+        qs = Course.objects.filter(status=PublishStatus.PUBLISHED).prefetch_related("translations").annotate(
+            lesson_count=Count(LESSONS, filter=shared, distinct=True),
             completed_count=Count(
-                "modules__lessons__progress_records",
-                filter=shared & Q(modules__lessons__progress_records__user=user,
-                                  modules__lessons__progress_records__status="completed"),
+                f"{LESSONS}__progress_records",
+                filter=shared & Q(**{f"{LESSONS}__progress_records__user": user,
+                                     f"{LESSONS}__progress_records__status": "completed"}),
                 distinct=True,
             ),
         )
         if self.action == "retrieve":
-            qs = qs.prefetch_related(Prefetch(
-                "modules__lessons", queryset=Lesson.objects.filter(visible_lessons_q(user)).order_by("order", "id")
-            ))
+            qs = qs.prefetch_related(
+                "units__chapters",
+                Prefetch(LESSONS, queryset=Lesson.objects.filter(visible_lessons_q(user))
+                         .prefetch_related("translations").order_by("order", "id")),
+            )
         return qs
 
     def get_serializer_class(self):
@@ -46,31 +58,49 @@ class CourseViewSet(viewsets.ModelViewSet):
         return ctx
 
 
-class ModuleViewSet(viewsets.ModelViewSet):
-    queryset = Module.objects.select_related("course").prefetch_related("lessons")
-    serializer_class = ModuleSerializer
+class UnitViewSet(viewsets.ModelViewSet):
+    queryset = Unit.objects.select_related("course").prefetch_related("chapters__lessons__translations")
+    serializer_class = UnitSerializer
     permission_classes = [IsAdminOrReadOnly]
     filterset_fields = ["course", "course__slug"]
     pagination_class = None
 
     def get_serializer_context(self):
         ctx = super().get_serializer_context()
-        user = self.request.user
-        ctx["progress"] = progress_map(user)
-        ctx["visible_lessons"] = lambda lsn: (lsn.created_by_id is None and lsn.is_published) or lsn.created_by_id == user.id
+        ctx["progress"] = progress_map(self.request.user)
+        ctx["visible_lessons"] = _visible_lesson_fn(self.request.user)
+        return ctx
+
+
+class ChapterViewSet(viewsets.ModelViewSet):
+    queryset = Chapter.objects.select_related("unit__course").prefetch_related("lessons__translations")
+    serializer_class = ChapterSerializer
+    permission_classes = [IsAdminOrReadOnly]
+    filterset_fields = ["unit", "unit__course__slug", "book_volume"]
+    pagination_class = None
+
+    def get_serializer_context(self):
+        ctx = super().get_serializer_context()
+        ctx["progress"] = progress_map(self.request.user)
+        ctx["visible_lessons"] = _visible_lesson_fn(self.request.user)
         return ctx
 
 
 class LessonViewSet(viewsets.ModelViewSet):
     """Shared lessons are read-only for learners; learners may create/edit/delete their own references."""
 
-    filterset_fields = ["module", "module__course__slug", "module__course__track", "skill", "topic", "book_volume"]
+    filterset_fields = {
+        "chapter": ["exact"], "chapter__unit": ["exact"], "chapter__unit__course__slug": ["exact"],
+        "chapter__unit__course__track": ["exact"], "skill": ["exact"], "topic": ["exact"], "book_volume": ["exact"],
+    }
     search_fields = ["title_bn", "title_en", "title_ar", "topic"]
 
     def get_queryset(self):
-        qs = Lesson.objects.filter(visible_lessons_q(self.request.user)).select_related("module__course")
+        qs = (Lesson.objects.filter(visible_lessons_q(self.request.user))
+              .select_related("chapter__unit__course").prefetch_related("translations"))
         if self.action == "retrieve":
-            qs = qs.prefetch_related("vocabulary__audio", "expressions__audio", "audio", "exercises__questions")
+            qs = qs.prefetch_related("vocabulary__audio", "expressions__audio", "dialogues__lines", "audio",
+                                     "exercises__questions")
         return qs
 
     def get_serializer_class(self):
@@ -85,11 +115,17 @@ class LessonViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = self.request.user
-        serializer.save(created_by=None if user.is_staff and self.request.data.get("shared") else user)
+        if user.can_manage_content and self.request.data.get("shared"):
+            serializer.save(created_by=None, status=PublishStatus.DRAFT)  # shared content goes through review
+        else:
+            serializer.save(created_by=user, status=PublishStatus.PUBLISHED)  # private reference, visible only to owner
+
+    def perform_destroy(self, instance):
+        instance.soft_delete()
 
     def check_object_permissions(self, request, obj):
         """Runs in get_object(), i.e. before the serializer validates, so learners get 403 not 400."""
         super().check_object_permissions(request, obj)
         if request.method not in permissions.SAFE_METHODS and not (
-                request.user.is_staff or obj.created_by_id == request.user.id):
+                request.user.can_manage_content or obj.created_by_id == request.user.id):
             raise PermissionDenied("শুধু নিজের তৈরি পাঠ পরিবর্তন করা যায়।")

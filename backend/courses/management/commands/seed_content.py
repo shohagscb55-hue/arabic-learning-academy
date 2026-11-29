@@ -8,10 +8,10 @@ from django.db import transaction
 from audio.models import AudioResource  # noqa: F401  (kept for admin uploads)
 from culture.models import CulturalTopic
 from examinations.models import Answer, Exercise, Question
-from saudi_arabic.models import ArabicExpression
-from textbooks.models import Book, BookVolume
+from saudi_arabic.models import ArabicExpression, Dialogue, DialogueLine
+from textbooks.models import Book, BookEdition, BookVolume
 from vocabulary.models import Vocabulary
-from courses.models import Course, Lesson, Module
+from courses.models import Chapter, Course, Lesson, Unit
 from courses.seed import bayna_yadayk, culture, foundations, madinah, saudi
 
 SAUDI_GROUPS = [
@@ -43,13 +43,20 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Seeded: {self.counts}"))
 
     # ------------------------------------------------------------------ helpers
-    def lesson(self, module, order, spec, **extra):
-        lesson, _ = Lesson.objects.update_or_create(
-            module=module, slug=spec["slug"],
+    def unit_chapter(self, course, slug, defaults):
+        """Each seeded section is one Unit with a single Chapter of the same name (textbook-verified
+        chapter structures are entered by admins from the physical editions, never invented here)."""
+        unit, _ = Unit.objects.update_or_create(course=course, slug=slug, defaults=defaults)
+        chapter_defaults = {k: v for k, v in defaults.items() if k in ("title_bn", "title_ar", "title_en", "description_bn")}
+        return Chapter.objects.update_or_create(unit=unit, slug=slug, defaults={**chapter_defaults, "order": 1})
+
+    def lesson(self, chapter, order, spec, **extra):
+        lesson, _ = Lesson.all_objects.update_or_create(
+            chapter=chapter, slug=spec["slug"],
             defaults=dict(title_bn=spec["title_bn"], title_ar=spec.get("title_ar", ""), title_en=spec.get("title_en", ""),
                           skill=spec.get("skill", "vocabulary"), topic=spec.get("topic", ""), order=order,
                           estimated_minutes=spec.get("minutes", 10), explanation_bn=spec["explanation_bn"],
-                          created_by=None, is_published=True, **extra))
+                          created_by=None, status="published", **extra))
         self.counts["lessons"] += 1
         return lesson
 
@@ -134,9 +141,13 @@ class Command(BaseCommand):
                 slug=b["slug"], defaults=dict(series=b["series"], title_en=b["title_en"], title_ar=b["title_ar"],
                                               title_bn=b["title_bn"], authors=b["authors"], publisher=b["publisher"],
                                               description_bn=b["description_bn"], copyright_note_bn=culture.COPYRIGHT_NOTE_BN))
+            edition, _ = BookEdition.objects.get_or_create(
+                book=book, name="Unspecified edition",
+                defaults={"notes": "Placeholder until an admin records the actual edition and verifies its "
+                                   "table of contents against the printed book."})
             for number, en, bn, level in b["volumes"]:
                 BookVolume.objects.update_or_create(book=book, number=number, part=None,
-                                                    defaults=dict(title_en=en, title_bn=bn, level=level))
+                                                    defaults=dict(title_en=en, title_bn=bn, level=level, edition=edition))
             out[b["series"]] = book
         return out
 
@@ -145,8 +156,8 @@ class Command(BaseCommand):
             slug="foundations", defaults=dict(track="foundations", title_bn="ভিত্তি: বর্ণমালা ও উচ্চারণ",
                                               title_ar="الأَسَاس: الحُرُوف وَالنُّطْق", title_en="Foundations",
                                               description_bn="একদম শূন্য থেকে শুরু — আরবি অক্ষর, হরকত, সঠিক উচ্চারণ, সংখ্যা ও দিন।",
-                                              level="beginner", order=1))
-        m1, _ = Module.objects.update_or_create(course=course, slug="alphabet", defaults=dict(
+                                              level="beginner", order=1, status="published"))
+        m1, _ = self.unit_chapter(course=course, slug="alphabet", defaults=dict(
             title_bn="আরবি বর্ণমালা", title_ar="الحُرُوف الهِجَائِيَّة", order=1,
             description_bn="২৮টি অক্ষর — নাম, আওয়াজ ও উদাহরণ শব্দ।"))
         names = [l[2] for l in foundations.LETTERS]
@@ -180,7 +191,7 @@ class Command(BaseCommand):
                 i += 1
             self.vocab_questions(ex, words, [], i)
 
-        m2, _ = Module.objects.update_or_create(course=course, slug="pronunciation", defaults=dict(
+        m2, _ = self.unit_chapter(course=course, slug="pronunciation", defaults=dict(
             title_bn="হরকত ও উচ্চারণ", title_ar="الحَرَكَات وَالنُّطْق", order=2,
             description_bn="যবর, যের, পেশ, সুকূন, শাদ্দা, তানভীন, লম্বা স্বর এবং কঠিন আওয়াজ।"))
         pool = list(Vocabulary.objects.exclude(part_of_speech="letter")[:60])
@@ -191,7 +202,7 @@ class Command(BaseCommand):
             n = self.spec_questions(ex, spec["questions"])
             self.vocab_questions(ex, words, pool, n)
 
-        m3, _ = Module.objects.update_or_create(course=course, slug="numbers-days", defaults=dict(
+        m3, _ = self.unit_chapter(course=course, slug="numbers-days", defaults=dict(
             title_bn="সংখ্যা ও দিন", title_ar="الأَعْدَاد وَالأَيَّام", order=3,
             description_bn="১ থেকে ১০ এবং সপ্তাহের দিন — কাজ ও কেনাকাটায় সবসময় লাগে।"))
         for idx, (slug, title, title_ar, rows, topic) in enumerate([
@@ -217,14 +228,14 @@ class Command(BaseCommand):
                                                title_en="Saudi Spoken Arabic",
                                                description_bn="সৌদিতে প্রতিদিন যা শুনবেন ও বলবেন — দোকান, ট্যাক্সি, কাজ, জরুরি অবস্থা। "
                                                               "প্রতিটি বাক্যে ফুসহা ও সৌদি রূপ পাশাপাশি।",
-                                               level="beginner", order=2))
+                                               level="beginner", order=2, status="published"))
         titles = {s: (bn, ar) for s, bn, ar in saudi.SITUATIONS}
         by_situation = {}
         for row in saudi.EXPRESSIONS:
             by_situation.setdefault(row[0], []).append(row)
         lessons = {}
         for m_idx, (mslug, mtitle, mtitle_ar, situations) in enumerate(SAUDI_GROUPS):
-            module, _ = Module.objects.update_or_create(course=course, slug=mslug, defaults=dict(
+            module, _ = self.unit_chapter(course=course, slug=mslug, defaults=dict(
                 title_bn=mtitle, title_ar=mtitle_ar, order=m_idx + 1))
             for l_idx, sit in enumerate(situations):
                 bn, ar = titles[sit]
@@ -236,9 +247,9 @@ class Command(BaseCommand):
                 exprs = []
                 for order, r in enumerate(by_situation.get(sit, [])):
                     (s, reg, arabic, pron, mbn, men, ex_ar, ex_pron, ex_bn, fusha, saudi_eq, note) = r
-                    e, _ = ArabicExpression.objects.update_or_create(
+                    e, _ = ArabicExpression.all_objects.update_or_create(
                         situation=s, arabic=arabic,
-                        defaults=dict(lesson=lesson, register=reg, pronunciation_bn=pron, meaning_bn=mbn, meaning_en=men,
+                        defaults=dict(status="published", lesson=lesson, register=reg, pronunciation_bn=pron, meaning_bn=mbn, meaning_en=men,
                                       example_arabic=ex_ar, example_pronunciation_bn=ex_pron, example_bn=ex_bn,
                                       fusha_equivalent=fusha, saudi_equivalent=saudi_eq, usage_note_bn=note, order=order))
                     exprs.append(e)
@@ -280,26 +291,43 @@ class Command(BaseCommand):
     def seed_textbook_track(self, track, slug, title_bn, title_ar, data, book, *, order, description):
         course, _ = Course.objects.update_or_create(
             slug=slug, defaults=dict(track=track, book=book, title_bn=title_bn, title_ar=title_ar,
-                                     title_en=book.title_en, description_bn=description, level="beginner", order=order))
+                                     title_en=book.title_en, description_bn=description, level="beginner", order=order, status="published"))
         pool = list(Vocabulary.objects.exclude(part_of_speech="letter")[:80])
+        lesson_specs = []
         for m_idx, m in enumerate(data.MODULES):
-            module, _ = Module.objects.update_or_create(course=course, slug=m["slug"], defaults=dict(
+            module, _ = self.unit_chapter(course=course, slug=m["slug"], defaults=dict(
                 title_bn=m["title_bn"], title_ar=m.get("title_ar", ""), description_bn=m.get("description_bn", ""),
                 order=m_idx + 1))
             for l_idx, spec in enumerate(m["lessons"]):
                 lesson = self.lesson(module, l_idx + 1, spec)
+                lesson_specs.append((lesson, spec))
                 words = [self.vocab(lesson, j, row) for j, row in enumerate(spec.get("vocab", []))]
                 ex = self.exercise(lesson)
                 n = self.spec_questions(ex, spec.get("questions", []))
                 self.vocab_questions(ex, words, pool, n)
-        Module.objects.update_or_create(course=course, slug=data.MY_BOOK_MODULE["slug"], defaults=dict(
+        self.unit_chapter(course=course, slug=data.MY_BOOK_MODULE["slug"], defaults=dict(
             title_bn=data.MY_BOOK_MODULE["title_bn"], title_ar=data.MY_BOOK_MODULE["title_ar"],
             description_bn=data.MY_BOOK_MODULE["description_bn"], order=99))
+        dialogues = getattr(data, "DIALOGUES", None)
+        if dialogues:
+            if len(dialogues) != len(lesson_specs):
+                raise RuntimeError(f"{len(dialogues)} dialogues for {len(lesson_specs)} lessons — seed data out of sync")
+            for (lesson, spec), lines in zip(lesson_specs, dialogues):
+                dlg, _ = Dialogue.all_objects.update_or_create(
+                    slug=f"{slug}-{spec['slug']}", defaults=dict(
+                        lesson=lesson, title_bn=spec["title_bn"], title_ar=spec.get("title_ar", ""),
+                        situation="", register="fusha", status="published", order=1))
+                DialogueLine.objects.filter(dialogue=dlg).delete()
+                DialogueLine.objects.bulk_create([
+                    DialogueLine(dialogue=dlg, order=i, speaker_bn=sp, arabic=ar, pronunciation_bn=pr, meaning_bn=bn)
+                    for i, (sp, ar, pr, bn) in enumerate(lines)])
+                self.counts["dialogues"] = self.counts.get("dialogues", 0) + 1
 
     def seed_culture(self):
         for idx, (slug, kind, cat, title_bn, title_ar, body, phrases, src_name, src_url) in enumerate(culture.TOPICS):
-            topic, _ = CulturalTopic.objects.update_or_create(
+            topic, _ = CulturalTopic.all_objects.update_or_create(
                 slug=slug, defaults=dict(kind=kind, category=cat, title_bn=title_bn, title_ar=title_ar, body_bn=body,
-                                         source_name=src_name, source_url=src_url, order=idx))
+                                         source_name=src_name, source_url=src_url, order=idx,
+                                         status="published"))
             if phrases:
                 topic.key_phrases.set(ArabicExpression.objects.filter(arabic__in=phrases))

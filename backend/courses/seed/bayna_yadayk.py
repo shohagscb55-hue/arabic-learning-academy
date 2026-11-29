@@ -6,8 +6,13 @@ reproduce the textbook or its audio.
 """
 
 
+# Structured copy of every dialogue, in the order dialogue() is called (one per lesson, in file order).
+DIALOGUES: list[list[tuple[str, str, str, str]]] = []
+
+
 def dialogue(*lines):
     """lines: (speaker_bn, arabic, pron_bn, meaning_bn) -> Bengali Markdown with Arabic on its own lines."""
+    DIALOGUES.append(list(lines))
     out = []
     for speaker, ar, pron, bn in lines:
         out.append(f"**{speaker}:**\n\n{ar}\n\nউচ্চারণ: {pron}\n\nঅর্থ: {bn}\n")

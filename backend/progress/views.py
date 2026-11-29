@@ -26,10 +26,12 @@ from .serializers import (
 def next_lesson_for(user):
     """First unfinished shared lesson, following course order (foundations first)."""
     done = LearningProgress.objects.filter(user=user, status="completed").values("lesson_id")
-    return (Lesson.objects.filter(created_by__isnull=True, is_published=True, module__course__is_published=True)
+    return (Lesson.objects.filter(created_by__isnull=True, status="published", chapter__unit__course__status="published",
+                                  chapter__unit__course__deleted_at__isnull=True)
             .exclude(id__in=done)
-            .select_related("module__course")
-            .order_by("module__course__order", "module__order", "order", "id").first())
+            .select_related("chapter__unit__course")
+            .order_by("chapter__unit__course__order", "chapter__unit__order", "chapter__order", "order", "id")
+            .first())
 
 
 def daily_vocabulary(user, n=5):
@@ -54,8 +56,8 @@ class DashboardView(APIView):
         return Response({
             "today": DailyGoalSerializer(goal).data,
             "streak": StreakSerializer(streak).data,
-            "next_lesson": {"id": nxt.id, "title_bn": nxt.title_bn, "course_title_bn": nxt.module.course.title_bn,
-                            "course_slug": nxt.module.course.slug, "estimated_minutes": nxt.estimated_minutes}
+            "next_lesson": {"id": nxt.id, "title_bn": nxt.title_bn, "course_title_bn": nxt.chapter.unit.course.title_bn,
+                            "course_slug": nxt.chapter.unit.course.slug, "estimated_minutes": nxt.estimated_minutes}
             if nxt else None,
             "daily_vocabulary": VocabularySerializer(daily_vocabulary(user), many=True,
                                                      context={"saved_ids": set()}).data,
@@ -95,10 +97,10 @@ class GoalHistoryView(generics.ListAPIView):
 
 class LessonProgressViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = LearningProgressSerializer
-    filterset_fields = ["status", "lesson__module__course__slug"]
+    filterset_fields = ["status", "lesson__chapter__unit__course__slug"]
 
     def get_queryset(self):
-        return LearningProgress.objects.filter(user=self.request.user).select_related("lesson__module__course")
+        return LearningProgress.objects.filter(user=self.request.user).select_related("lesson__chapter__unit__course")
 
     @action(detail=False, methods=["post"])
     def mark(self, request):

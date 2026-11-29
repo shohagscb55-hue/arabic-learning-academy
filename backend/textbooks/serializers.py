@@ -1,7 +1,7 @@
 from django.core.validators import FileExtensionValidator
 from rest_framework import serializers
 
-from .models import Book, BookVolume, LessonPageUpload
+from .models import Book, BookEdition, BookVolume, LessonPageUpload
 
 
 class BookVolumeSerializer(serializers.ModelSerializer):
@@ -9,17 +9,29 @@ class BookVolumeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = BookVolume
-        fields = ["id", "book", "number", "part", "title_en", "title_bn", "edition", "level", "lesson_count"]
+        fields = ["id", "book", "edition", "number", "part", "title_en", "title_bn", "edition_label", "level",
+                  "lesson_count"]
+
+
+class BookEditionSerializer(serializers.ModelSerializer):
+    toc_verified = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = BookEdition
+        fields = ["id", "book", "name", "publisher", "year", "isbn", "language", "notes", "toc_verified",
+                  "toc_verified_at"]
+        read_only_fields = ["toc_verified_at"]
 
 
 class BookSerializer(serializers.ModelSerializer):
     volumes = BookVolumeSerializer(many=True, read_only=True)
+    editions = BookEditionSerializer(many=True, read_only=True)
 
     class Meta:
         model = Book
         fields = [
             "id", "series", "slug", "title_en", "title_ar", "title_bn", "authors", "publisher",
-            "description_bn", "copyright_note_bn", "volumes",
+            "description_bn", "copyright_note_bn", "editions", "volumes",
         ]
 
 

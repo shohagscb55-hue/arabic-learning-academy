@@ -39,7 +39,7 @@ class StreakSerializer(serializers.ModelSerializer):
 
 class LearningProgressSerializer(serializers.ModelSerializer):
     lesson_title_bn = serializers.CharField(source="lesson.title_bn", read_only=True)
-    course_slug = serializers.CharField(source="lesson.module.course.slug", read_only=True)
+    course_slug = serializers.CharField(source="lesson.chapter.unit.course.slug", read_only=True)
 
     class Meta:
         model = LearningProgress

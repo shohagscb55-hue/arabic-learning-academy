@@ -1,10 +1,11 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from core.models import TimeStampedModel
+from core.models import PublishableModel
+from core.translation import TranslationBase, mirror_legacy
 
 
-class CulturalTopic(TimeStampedModel):
+class CulturalTopic(PublishableModel):
     class Kind(models.TextChoices):
         CUSTOM = "custom", "Cultural custom"
         LEGAL = "legal", "Legal requirement"
@@ -42,9 +43,24 @@ class CulturalTopic(TimeStampedModel):
         if self.kind == self.Kind.LEGAL and not self.source_url:
             raise ValidationError({"source_url": "Legal topics must cite an official source."})
 
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        mirror_legacy(self, CulturalTopicTranslation, "topic", {
+            "bn": {"title": "title_bn", "body": "body_bn"}, "en": {"title": "title_en"},
+        })
+
     @property
     def is_verified(self) -> bool:
         return self.kind != self.Kind.LEGAL or bool(self.source_url and self.source_checked_on)
 
     def __str__(self):
         return self.title_bn
+
+
+class CulturalTopicTranslation(TranslationBase):
+    topic = models.ForeignKey(CulturalTopic, on_delete=models.CASCADE, related_name="translations")
+    title = models.CharField(max_length=200)
+    body = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["topic", "language"], name="uniq_culture_translation")]

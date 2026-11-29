@@ -5,7 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 
 from core.tests.base import ApiTestCase
-from courses.models import Lesson, Module
+from courses.models import Chapter, Lesson, Unit
 from culture.models import CulturalTopic
 from saudi_arabic.models import ArabicExpression
 
@@ -25,7 +25,7 @@ class CurriculumTests(ApiTestCase):
         r = self.client.get(f"/api/curriculum/courses/{self.course.slug}/")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data["lesson_count"], 1)
-        self.assertEqual(r.data["modules"][0]["lessons"][0]["status"], "not_started")
+        self.assertEqual(r.data["units"][0]["chapters"][0]["lessons"][0]["status"], "not_started")
 
     def test_lesson_detail_includes_vocab_exercises_and_navigation(self):
         self.login()
@@ -37,7 +37,7 @@ class CurriculumTests(ApiTestCase):
     def test_learner_textbook_reference_lessons_are_private(self):
         self.login()
         r = self.client.post("/api/curriculum/lessons/", {
-            "module": self.module.id, "title_bn": "বই ১ পাঠ ১", "explanation_bn": "আমার নোট",
+            "chapter": self.chapter.id, "title_bn": "বই ১ পাঠ ১", "explanation_bn": "আমার নোট",
             "source_reference": "Book 1, Lesson 1, p. 1"}, format="json")
         self.assertEqual(r.status_code, 201, r.data)
         lesson_id = r.data["id"]
@@ -48,16 +48,17 @@ class CurriculumTests(ApiTestCase):
         self.assertEqual(self.client.get(f"/api/curriculum/lessons/{lesson_id}/").status_code, 404)
         course = self.client.get(f"/api/curriculum/courses/{self.course.slug}/").data
         self.assertEqual(course["lesson_count"], 1)
-        self.assertNotIn(lesson_id, [l["id"] for m in course["modules"] for l in m["lessons"]])
+        self.assertNotIn(lesson_id, [l["id"] for u in course["units"] for c in u["chapters"] for l in c["lessons"]])
 
     def test_reference_requires_source_and_textbook_track(self):
         self.login()
-        r = self.client.post("/api/curriculum/lessons/", {"module": self.module.id, "title_bn": "x",
+        r = self.client.post("/api/curriculum/lessons/", {"chapter": self.chapter.id, "title_bn": "x",
                                                           "explanation_bn": "y"}, format="json")
         self.assertEqual(r.status_code, 400)
-        saudi = Module.objects.create(course=self.course.__class__.objects.create(track="saudi", slug="s", title_bn="s"),
-                                      slug="s", title_bn="s")
-        r = self.client.post("/api/curriculum/lessons/", {"module": saudi.id, "title_bn": "x", "explanation_bn": "y",
+        saudi_course = self.course.__class__.objects.create(track="saudi", slug="s", title_bn="s", status="published")
+        saudi = Chapter.objects.create(unit=Unit.objects.create(course=saudi_course, slug="s", title_bn="s"),
+                                       slug="s", title_bn="s")
+        r = self.client.post("/api/curriculum/lessons/", {"chapter": saudi.id, "title_bn": "x", "explanation_bn": "y",
                                                           "source_reference": "z"}, format="json")
         self.assertEqual(r.status_code, 400)
 
@@ -73,14 +74,14 @@ class CurriculumTests(ApiTestCase):
         self.assertEqual(r.data["count"], 1)
 
     def test_legal_topic_verification_flag(self):
-        CulturalTopic.objects.create(slug="law", kind="legal", category="laws", title_bn="আইন", body_bn="x",
+        CulturalTopic.objects.create(slug="law", kind="legal", category="laws", title_bn="আইন", body_bn="x", status="published",
                                      source_url="https://www.my.gov.sa")
         self.login()
         r = self.client.get("/api/curriculum/culture/law/")
         self.assertFalse(r.data["is_verified"])
 
     def test_saudi_expression_lists_filter_by_situation(self):
-        ArabicExpression.objects.create(situation="shopping", arabic="بكم هذا", pronunciation_bn="বিকাম হাদা",
+        ArabicExpression.objects.create(situation="shopping", arabic="بكم هذا", pronunciation_bn="বিকাম হাদা", status="published",
                                         meaning_bn="দাম কত", saudi_equivalent="بكم هذا")
         self.login()
         r = self.client.get("/api/curriculum/expressions/?situation=shopping")

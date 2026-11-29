@@ -5,6 +5,7 @@ from django.db import models
 from django.utils import timezone
 
 from core.models import Level, Register, TimeStampedModel
+from core.translation import TranslationBase, mirror_legacy
 
 
 def _today():
@@ -52,9 +53,25 @@ class Vocabulary(TimeStampedModel):
         from core.arabic import normalize_arabic
         self.arabic_plain = normalize_arabic(self.arabic)
         super().save(*args, **kwargs)
+        mirror_legacy(self, VocabularyTranslation, "vocabulary", {
+            "bn": {"meaning": "meaning_bn", "pronunciation": "pronunciation_bn", "example": "example_bn"},
+            "en": {"meaning": "meaning_en"},
+        })
 
     def __str__(self):
         return f"{self.arabic} – {self.meaning_bn}"
+
+
+class VocabularyTranslation(TranslationBase):
+    """Meaning and pronunciation in a learner language (pronunciation written in that language's script)."""
+
+    vocabulary = models.ForeignKey(Vocabulary, on_delete=models.CASCADE, related_name="translations")
+    meaning = models.CharField(max_length=240)
+    pronunciation = models.CharField(max_length=160, blank=True)
+    example = models.CharField(max_length=300, blank=True, help_text="Translation of the example sentence.")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["vocabulary", "language"], name="uniq_vocabulary_translation")]
 
 
 class SavedWord(TimeStampedModel):

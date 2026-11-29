@@ -35,13 +35,41 @@ class Book(TimeStampedModel):
         return self.title_en
 
 
+class BookEdition(TimeStampedModel):
+    """A specific printed edition. Its table of contents is only trusted after an admin verified it
+    against the physical book (toc_verified_at); nothing here is filled in from memory."""
+
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="editions")
+    name = models.CharField(max_length=120, help_text="e.g. '2nd edition' or 'Unspecified edition'")
+    publisher = models.CharField(max_length=200, blank=True)
+    year = models.PositiveSmallIntegerField(null=True, blank=True)
+    isbn = models.CharField(max_length=20, blank=True)
+    language = models.CharField(max_length=8, default="ar")
+    notes = models.TextField(blank=True)
+    toc_verified_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                        related_name="+")
+    toc_verified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["book", "-year", "name"]
+        constraints = [models.UniqueConstraint(fields=["book", "name"], name="uniq_edition_name_per_book")]
+
+    @property
+    def toc_verified(self) -> bool:
+        return self.toc_verified_at is not None
+
+    def __str__(self):
+        return f"{self.book.title_en} – {self.name}"
+
+
 class BookVolume(TimeStampedModel):
     book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="volumes")
+    edition = models.ForeignKey(BookEdition, null=True, blank=True, on_delete=models.SET_NULL, related_name="volumes")
     number = models.PositiveSmallIntegerField()
     part = models.PositiveSmallIntegerField(null=True, blank=True)
     title_en = models.CharField(max_length=200)
     title_bn = models.CharField(max_length=200)
-    edition = models.CharField(max_length=120, blank=True, help_text="Edition the learner uses, e.g. printed year.")
+    edition_label = models.CharField(max_length=120, blank=True, help_text="Free-text edition note, e.g. printed year.")
     level = models.CharField(max_length=16, choices=Level.choices, default=Level.BEGINNER)
 
     class Meta:

@@ -75,7 +75,7 @@ class PracticeFlowTests(ApiTestCase):
         self.assertEqual(DailyGoal.objects.get(user=self.user).lessons_completed, 1)
 
     def test_cannot_see_questions_of_other_learners_private_lesson(self):
-        private = self.lesson.__class__.objects.create(module=self.module, slug="mine", title_bn="আমার",
+        private = self.lesson.__class__.objects.create(chapter=self.chapter, slug="mine", title_bn="আমার",
                                                        explanation_bn="x", created_by=self.other,
                                                        source_reference="Book 1")
         ex = private.exercises.create(title_bn="p")

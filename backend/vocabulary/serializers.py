@@ -2,11 +2,18 @@ from rest_framework import serializers
 
 from audio.serializers import AudioResourceSerializer
 
-from .models import SavedWord, Vocabulary
+from .models import SavedWord, Vocabulary, VocabularyTranslation
+
+
+class VocabularyTranslationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VocabularyTranslation
+        fields = ["language", "meaning", "pronunciation", "example"]
 
 
 class VocabularySerializer(serializers.ModelSerializer):
     audio = AudioResourceSerializer(many=True, read_only=True)
+    translations = VocabularyTranslationSerializer(many=True, read_only=True)
     is_saved = serializers.SerializerMethodField()
 
     class Meta:
@@ -14,7 +21,7 @@ class VocabularySerializer(serializers.ModelSerializer):
         fields = [
             "id", "lesson", "arabic", "arabic_plain", "pronunciation_bn", "meaning_bn", "meaning_en",
             "part_of_speech", "gender", "plural_arabic", "root", "register", "example_arabic", "example_bn",
-            "topic", "level", "order", "audio", "is_saved",
+            "topic", "level", "order", "audio", "translations", "is_saved",
         ]
         read_only_fields = ["arabic_plain"]
 

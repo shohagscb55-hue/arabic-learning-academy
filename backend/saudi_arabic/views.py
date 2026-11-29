@@ -1,14 +1,43 @@
 from rest_framework import viewsets
 
+from core.models import PublishStatus
 from core.permissions import IsAdminOrReadOnly
 
-from .models import ArabicExpression
-from .serializers import ArabicExpressionSerializer
+from .models import ArabicExpression, Dialogue
+from .serializers import ArabicExpressionSerializer, DialogueSerializer
 
 
-class ArabicExpressionViewSet(viewsets.ModelViewSet):
-    queryset = ArabicExpression.objects.prefetch_related("audio")
+class PublishedForLearnersMixin:
+    """Learners only see published rows; content roles also see drafts and items in review."""
+
+    def scope(self, qs):
+        if self.request.user.can_manage_content:
+            return qs
+        return qs.filter(status=PublishStatus.PUBLISHED)
+
+
+class ArabicExpressionViewSet(PublishedForLearnersMixin, viewsets.ModelViewSet):
     serializer_class = ArabicExpressionSerializer
     permission_classes = [IsAdminOrReadOnly]
-    filterset_fields = ["situation", "register", "level", "lesson"]
+    filterset_fields = ["situation", "register", "region", "level", "lesson"]
     search_fields = ["arabic", "meaning_bn", "meaning_en", "pronunciation_bn", "fusha_equivalent", "saudi_equivalent"]
+
+    def get_queryset(self):
+        return self.scope(ArabicExpression.objects.prefetch_related("audio", "translations"))
+
+    def perform_destroy(self, instance):
+        instance.soft_delete()
+
+
+class DialogueViewSet(PublishedForLearnersMixin, viewsets.ModelViewSet):
+    serializer_class = DialogueSerializer
+    permission_classes = [IsAdminOrReadOnly]
+    filterset_fields = ["lesson", "situation", "register", "region", "level"]
+    lookup_field = "slug"
+    pagination_class = None
+
+    def get_queryset(self):
+        return self.scope(Dialogue.objects.prefetch_related("lines"))
+
+    def perform_destroy(self, instance):
+        instance.soft_delete()

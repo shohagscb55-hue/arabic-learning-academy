@@ -1,44 +1,69 @@
 from rest_framework import serializers
 
 from audio.serializers import AudioResourceSerializer
-from saudi_arabic.serializers import ArabicExpressionSerializer
+from core.translation import pick, requested_language
+from saudi_arabic.serializers import ArabicExpressionSerializer, DialogueSerializer
 from vocabulary.serializers import VocabularySerializer
 
-from .models import Course, Lesson, Module
+from .models import Chapter, Course, Lesson, Unit
 
 
-class LessonListSerializer(serializers.ModelSerializer):
+class LocalizedMixin:
+    """Adds the translation for the requested language (falls back to Bengali)."""
+
+    def _translation(self, obj):
+        lang = self.context.get("lang") or requested_language(self.context.get("request"))
+        return pick(obj.translations.all(), lang)
+
+
+class LessonListSerializer(LocalizedMixin, serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     is_own = serializers.SerializerMethodField()
+    title = serializers.SerializerMethodField()
 
     class Meta:
         model = Lesson
         fields = [
-            "id", "module", "slug", "title_bn", "title_ar", "title_en", "skill", "topic", "order",
+            "id", "chapter", "slug", "title", "title_bn", "title_ar", "title_en", "skill", "topic", "order",
             "estimated_minutes", "book_volume", "source_reference", "status", "is_own",
         ]
 
     def get_status(self, obj):
+        # Learner progress status (not the editorial status).
         return self.context.get("progress", {}).get(obj.id, "not_started")
 
     def get_is_own(self, obj):
         request = self.context.get("request")
         return bool(request and obj.created_by_id == request.user.id)
 
+    def get_title(self, obj):
+        t = self._translation(obj)
+        return t.title if t else obj.title_bn
+
 
 class LessonDetailSerializer(LessonListSerializer):
+    explanation = serializers.SerializerMethodField()
     vocabulary = VocabularySerializer(many=True, read_only=True)
     expressions = ArabicExpressionSerializer(many=True, read_only=True)
+    dialogues = DialogueSerializer(many=True, read_only=True)
     audio = AudioResourceSerializer(many=True, read_only=True)
     exercises = serializers.SerializerMethodField()
     course = serializers.SerializerMethodField()
     neighbours = serializers.SerializerMethodField()
+    available_languages = serializers.SerializerMethodField()
 
     class Meta(LessonListSerializer.Meta):
         fields = LessonListSerializer.Meta.fields + [
-            "explanation_bn", "explanation_en", "vocabulary", "expressions", "audio", "exercises", "course",
-            "neighbours",
+            "explanation", "explanation_bn", "explanation_en", "available_languages", "vocabulary", "expressions",
+            "dialogues", "audio", "exercises", "course", "neighbours",
         ]
+
+    def get_explanation(self, obj):
+        t = self._translation(obj)
+        return t.explanation if t and t.explanation else obj.explanation_bn
+
+    def get_available_languages(self, obj):
+        return sorted(t.language for t in obj.translations.all())
 
     def get_exercises(self, obj):
         return [
@@ -47,13 +72,15 @@ class LessonDetailSerializer(LessonListSerializer):
         ]
 
     def get_course(self, obj):
-        c = obj.module.course
+        chapter = obj.chapter
+        c = chapter.unit.course
         return {"id": c.id, "slug": c.slug, "title_bn": c.title_bn, "track": c.track,
-                "module_title_bn": obj.module.title_bn}
+                "unit_title_bn": chapter.unit.title_bn, "chapter_title_bn": chapter.title_bn}
 
     def get_neighbours(self, obj):
-        siblings = list(Lesson.objects.filter(module=obj.module, created_by__isnull=True, is_published=True)
-                        .order_by("order", "id").values_list("id", flat=True))
+        siblings = list(Lesson.objects.filter(chapter__unit__course=obj.chapter.unit.course, created_by__isnull=True,
+                                              status="published")
+                        .order_by("chapter__unit__order", "chapter__order", "order", "id").values_list("id", flat=True))
         if obj.id not in siblings:
             return {"previous": None, "next": None}
         i = siblings.index(obj.id)
@@ -62,31 +89,33 @@ class LessonDetailSerializer(LessonListSerializer):
 
 
 class LessonWriteSerializer(serializers.ModelSerializer):
-    """Learners use this to add their own textbook lesson references."""
+    """Learners use this to add their own textbook lesson references (private to them)."""
 
     class Meta:
         model = Lesson
         fields = [
-            "id", "module", "title_bn", "title_ar", "title_en", "skill", "topic", "order", "estimated_minutes",
+            "id", "chapter", "title_bn", "title_ar", "title_en", "skill", "topic", "order", "estimated_minutes",
             "explanation_bn", "book_volume", "source_reference",
         ]
 
     def validate(self, attrs):
-        request = self.context["request"]
-        module = attrs.get("module") or getattr(self.instance, "module", None)
-        if not request.user.is_staff and module and module.course.track not in ("madinah", "bayna_yadayk"):
-            raise serializers.ValidationError("শুধু মদিনা ও বাইনা ইয়াদাইক কোর্সে নিজের পাঠ যোগ করা যায়।")
-        if not request.user.is_staff and not attrs.get("source_reference", getattr(self.instance, "source_reference", "")):
-            raise serializers.ValidationError({"source_reference": "বইয়ের রেফারেন্স লিখুন (যেমন: বই ১, পাঠ ৩)।"})
+        user = self.context["request"].user
+        chapter = attrs.get("chapter") or getattr(self.instance, "chapter", None)
+        if not user.can_manage_content:
+            if chapter and chapter.unit.course.track not in ("madinah", "bayna_yadayk"):
+                raise serializers.ValidationError("শুধু মদিনা ও বাইনা ইয়াদাইক কোর্সে নিজের পাঠ যোগ করা যায়।")
+            if not attrs.get("source_reference", getattr(self.instance, "source_reference", "")):
+                raise serializers.ValidationError({"source_reference": "বইয়ের রেফারেন্স লিখুন (যেমন: বই ১, পাঠ ৩)।"})
         return attrs
 
 
-class ModuleSerializer(serializers.ModelSerializer):
+class ChapterSerializer(serializers.ModelSerializer):
     lessons = serializers.SerializerMethodField()
 
     class Meta:
-        model = Module
-        fields = ["id", "course", "slug", "title_bn", "title_ar", "title_en", "description_bn", "order", "lessons"]
+        model = Chapter
+        fields = ["id", "unit", "slug", "title_bn", "title_ar", "title_en", "description_bn", "order", "book_volume",
+                  "source_page_range", "textbook_verified", "lessons"]
 
     def get_lessons(self, obj):
         visible = self.context.get("visible_lessons")
@@ -94,20 +123,38 @@ class ModuleSerializer(serializers.ModelSerializer):
         return LessonListSerializer(lessons, many=True, context=self.context).data
 
 
-class CourseListSerializer(serializers.ModelSerializer):
+class UnitSerializer(serializers.ModelSerializer):
+    chapters = ChapterSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Unit
+        fields = ["id", "course", "slug", "title_bn", "title_ar", "title_en", "description_bn", "order", "chapters"]
+
+
+class CourseListSerializer(LocalizedMixin, serializers.ModelSerializer):
     lesson_count = serializers.IntegerField(read_only=True, default=0)
     completed_count = serializers.IntegerField(read_only=True, default=0)
+    title = serializers.SerializerMethodField()
+    description = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
         fields = [
-            "id", "track", "slug", "book", "title_bn", "title_ar", "title_en", "description_bn", "level", "order",
-            "lesson_count", "completed_count",
+            "id", "track", "slug", "book", "title", "description", "title_bn", "title_ar", "title_en",
+            "description_bn", "level", "order", "is_free", "lesson_count", "completed_count",
         ]
+
+    def get_title(self, obj):
+        t = self._translation(obj)
+        return t.title if t else obj.title_bn
+
+    def get_description(self, obj):
+        t = self._translation(obj)
+        return t.description if t and t.description else obj.description_bn
 
 
 class CourseDetailSerializer(CourseListSerializer):
-    modules = ModuleSerializer(many=True, read_only=True)
+    units = UnitSerializer(many=True, read_only=True)
 
     class Meta(CourseListSerializer.Meta):
-        fields = CourseListSerializer.Meta.fields + ["modules"]
+        fields = CourseListSerializer.Meta.fields + ["units"]
