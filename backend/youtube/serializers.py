@@ -23,15 +23,15 @@ class VideoResourceSerializer(serializers.ModelSerializer):
     def _progress(self, obj):
         return self.context.get("progress", {}).get(obj.id)
 
-    def get_watched(self, obj):
+    def get_watched(self, obj) -> bool:
         p = self._progress(obj)
         return bool(p and p.watched)
 
-    def get_favorite(self, obj):
+    def get_favorite(self, obj) -> bool:
         p = self._progress(obj)
         return bool(p and p.favorite)
 
-    def get_is_own(self, obj):
+    def get_is_own(self, obj) -> bool:
         request = self.context.get("request")
         return bool(request and obj.added_by_id == request.user.id)
 

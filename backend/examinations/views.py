@@ -9,15 +9,20 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from core.exceptions import error_response
 from courses.models import Lesson
 from courses.selectors import visible_lessons_q
 from progress.models import LearningProgress
 from progress.services import mark_lesson, record_activity, weak_topics
 
+from drf_spectacular.utils import extend_schema, extend_schema_view
+
+from core.schema import GRADE_RESULT, errors
+
 from .grading import grade
 from .models import Answer, Exam, ExamAttempt, Exercise, Question, QuestionResponse
 from .serializers import (
-    CheckAnswerSerializer, ExamAttemptSerializer, ExamDetailSerializer, ExamListSerializer, ExerciseSerializer,
+    CheckAnswerSerializer, ExamAttemptSerializer, QuestionPublicSerializer, ExamDetailSerializer, ExamListSerializer, ExerciseSerializer,
     SubmitExamSerializer,
 )
 
@@ -74,7 +79,12 @@ class ExerciseViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(result)
 
 
+@extend_schema_view(
+    check=extend_schema(tags=["exercises"], request=CheckAnswerSerializer, responses={200: GRADE_RESULT, **errors(400, 404)}),
+)
 class QuestionViewSet(viewsets.GenericViewSet):
+    queryset = Question.objects.none()  # for schema generation; get_queryset() scopes per user
+    serializer_class = QuestionPublicSerializer
     def get_queryset(self):
         return _questions_qs().filter(_visible_question_q(self.request.user))
 
@@ -95,6 +105,7 @@ class QuestionViewSet(viewsets.GenericViewSet):
 
 
 class ExamViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Exam.objects.none()  # for schema generation; get_queryset() scopes per user
     pagination_class = None
     filterset_fields = ["kind"]
 
@@ -124,9 +135,8 @@ class ExamViewSet(viewsets.ReadOnlyModelViewSet):
         if exam is None:
             exam = self._generate_weekly(user, week_start)
             if exam is None:
-                return Response({"detail": "Not enough questions.",
-                                 "message_bn": "সাপ্তাহিক পরীক্ষার জন্য যথেষ্ট প্রশ্ন নেই। আগে কয়েকটি পাঠ শেষ করুন।"},
-                                status=status.HTTP_409_CONFLICT)
+                return error_response("not_enough_questions", status.HTTP_409_CONFLICT,
+                                      message_bn="সাপ্তাহিক পরীক্ষার জন্য যথেষ্ট প্রশ্ন নেই। আগে কয়েকটি পাঠ শেষ করুন।")
         exam = self.get_queryset().prefetch_related(Prefetch("questions", queryset=_questions_qs())).get(pk=exam.pk)
         return Response(ExamDetailSerializer(exam, context=self.get_serializer_context()).data)
 
@@ -166,7 +176,12 @@ class ExamViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(ExamAttemptSerializer(attempt).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    submit=extend_schema(tags=["exams"], request=SubmitExamSerializer, responses={200: ExamAttemptSerializer, **errors(400)}),
+)
+@extend_schema(tags=["exams"])
 class ExamAttemptViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+    queryset = ExamAttempt.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = ExamAttemptSerializer
     filterset_fields = ["exam"]
 

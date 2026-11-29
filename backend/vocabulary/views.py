@@ -33,6 +33,7 @@ class VocabularyViewSet(viewsets.ModelViewSet):
 
 
 class SavedWordViewSet(viewsets.ModelViewSet):
+    queryset = SavedWord.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = SavedWordSerializer
     filterset_fields = ["box"]
     search_fields = ["vocabulary__arabic", "vocabulary__meaning_bn"]

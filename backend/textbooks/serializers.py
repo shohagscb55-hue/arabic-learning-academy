@@ -45,8 +45,8 @@ class LessonPageUploadSerializer(serializers.ModelSerializer):
         fields = ["id", "lesson", "image", "file_url", "page_number", "note_bn", "ownership_confirmed", "created_at"]
         read_only_fields = ["created_at"]
 
-    def get_file_url(self, obj):
-        return f"/api/curriculum/page-uploads/{obj.id}/file/"
+    def get_file_url(self, obj) -> str:
+        return f"/api/v1/books/page-uploads/{obj.id}/file/"
 
     def validate_ownership_confirmed(self, value):
         if not value:

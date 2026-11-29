@@ -18,19 +18,19 @@ class QuestionPublicSerializer(serializers.ModelSerializer):
         fields = ["id", "kind", "kind_label", "prompt_bn", "arabic_text", "audio_text", "topic", "skill",
                   "difficulty", "points", "answer_mode", "options", "tokens"]
 
-    def get_answer_mode(self, obj):
+    def get_answer_mode(self, obj) -> str:
         if obj.is_choice:
             return "choice"
         return "tokens" if obj.kind == Question.Kind.SENTENCE_BUILD else "text"
 
-    def get_options(self, obj):
+    def get_options(self, obj) -> list[dict]:
         if not obj.is_choice:
             return []
         opts = [{"id": a.id, "text": a.text} for a in obj.answers.all()]
         random.Random(obj.id).shuffle(opts)  # stable per question, so the order doesn't jump on reload
         return opts
 
-    def get_tokens(self, obj):
+    def get_tokens(self, obj) -> list[str]:
         if obj.kind != Question.Kind.SENTENCE_BUILD:
             return []
         correct = next((a for a in obj.answers.all() if a.is_correct), None)
@@ -77,7 +77,7 @@ class ExamListSerializer(serializers.ModelSerializer):
         fields = ["id", "title_bn", "description_bn", "kind", "kind_label", "time_limit_minutes", "pass_percent",
                   "week_start", "question_count", "best_percent", "created_at"]
 
-    def get_best_percent(self, obj):
+    def get_best_percent(self, obj) -> int | None:
         return self.context.get("best", {}).get(obj.id)
 
 

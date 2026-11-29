@@ -25,7 +25,7 @@ class VocabularySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["arabic_plain"]
 
-    def get_is_saved(self, obj):
+    def get_is_saved(self, obj) -> bool:
         saved = self.context.get("saved_ids")
         return obj.id in saved if saved is not None else False
 

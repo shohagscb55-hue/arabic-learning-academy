@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from audio.serializers import AudioResourceSerializer
@@ -28,15 +29,15 @@ class LessonListSerializer(LocalizedMixin, serializers.ModelSerializer):
             "estimated_minutes", "book_volume", "source_reference", "status", "is_own",
         ]
 
-    def get_status(self, obj):
+    def get_status(self, obj) -> str:
         # Learner progress status (not the editorial status).
         return self.context.get("progress", {}).get(obj.id, "not_started")
 
-    def get_is_own(self, obj):
+    def get_is_own(self, obj) -> bool:
         request = self.context.get("request")
         return bool(request and obj.created_by_id == request.user.id)
 
-    def get_title(self, obj):
+    def get_title(self, obj) -> str:
         t = self._translation(obj)
         return t.title if t else obj.title_bn
 
@@ -58,26 +59,26 @@ class LessonDetailSerializer(LessonListSerializer):
             "dialogues", "audio", "exercises", "course", "neighbours",
         ]
 
-    def get_explanation(self, obj):
+    def get_explanation(self, obj) -> str:
         t = self._translation(obj)
         return t.explanation if t and t.explanation else obj.explanation_bn
 
-    def get_available_languages(self, obj):
+    def get_available_languages(self, obj) -> list[str]:
         return sorted(t.language for t in obj.translations.all())
 
-    def get_exercises(self, obj):
+    def get_exercises(self, obj) -> list[dict]:
         return [
             {"id": e.id, "title_bn": e.title_bn, "kind": e.kind, "question_count": e.questions.count()}
             for e in obj.exercises.all()
         ]
 
-    def get_course(self, obj):
+    def get_course(self, obj) -> dict:
         chapter = obj.chapter
         c = chapter.unit.course
         return {"id": c.id, "slug": c.slug, "title_bn": c.title_bn, "track": c.track,
                 "unit_title_bn": chapter.unit.title_bn, "chapter_title_bn": chapter.title_bn}
 
-    def get_neighbours(self, obj):
+    def get_neighbours(self, obj) -> dict:
         siblings = list(Lesson.objects.filter(chapter__unit__course=obj.chapter.unit.course, created_by__isnull=True,
                                               status="published")
                         .order_by("chapter__unit__order", "chapter__order", "order", "id").values_list("id", flat=True))
@@ -117,6 +118,7 @@ class ChapterSerializer(serializers.ModelSerializer):
         fields = ["id", "unit", "slug", "title_bn", "title_ar", "title_en", "description_bn", "order", "book_volume",
                   "source_page_range", "textbook_verified", "lessons"]
 
+    @extend_schema_field(LessonListSerializer(many=True))
     def get_lessons(self, obj):
         visible = self.context.get("visible_lessons")
         lessons = [lsn for lsn in obj.lessons.all() if visible is None or visible(lsn)]
@@ -144,11 +146,11 @@ class CourseListSerializer(LocalizedMixin, serializers.ModelSerializer):
             "description_bn", "level", "order", "is_free", "lesson_count", "completed_count",
         ]
 
-    def get_title(self, obj):
+    def get_title(self, obj) -> str:
         t = self._translation(obj)
         return t.title if t else obj.title_bn
 
-    def get_description(self, obj):
+    def get_description(self, obj) -> str:
         t = self._translation(obj)
         return t.description if t and t.description else obj.description_bn
 

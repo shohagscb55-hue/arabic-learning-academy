@@ -15,28 +15,28 @@ from vocabulary.models import SavedWord
 class AITeacherTests(ApiTestCase):
     def test_conversation_flow_with_mock_provider(self):
         self.login()
-        conv = self.client.post("/api/ai/conversations/", {"mode": "free"}, format="json")
+        conv = self.client.post("/api/v1/ai/conversations/", {"mode": "free"}, format="json")
         self.assertEqual(conv.status_code, 201)
-        r = self.client.post(f"/api/ai/conversations/{conv.data['id']}/send/", {"content": "সালাম কীভাবে দেব?"},
+        r = self.client.post(f"/api/v1/ai/conversations/{conv.data['id']}/send/", {"content": "সালাম কীভাবে দেব?"},
                              format="json")
         self.assertEqual(r.status_code, 200, r.data)
         self.assertEqual(r.data["role"], "assistant")
-        detail = self.client.get(f"/api/ai/conversations/{conv.data['id']}/").data
+        detail = self.client.get(f"/api/v1/ai/conversations/{conv.data['id']}/").data
         self.assertEqual([m["role"] for m in detail["messages"]], ["user", "assistant"])
         self.assertEqual(detail["title"], "সালাম কীভাবে দেব?")
 
     def test_conversations_are_private(self):
         conv = AIConversation.objects.create(user=self.other)
         self.login()
-        self.assertEqual(self.client.get(f"/api/ai/conversations/{conv.id}/").status_code, 404)
-        self.assertEqual(self.client.post(f"/api/ai/conversations/{conv.id}/send/", {"content": "x"},
+        self.assertEqual(self.client.get(f"/api/v1/ai/conversations/{conv.id}/").status_code, 404)
+        self.assertEqual(self.client.post(f"/api/v1/ai/conversations/{conv.id}/send/", {"content": "x"},
                                           format="json").status_code, 404)
 
     def test_mode_validation(self):
         self.login()
-        self.assertEqual(self.client.post("/api/ai/conversations/", {"mode": "roleplay"}, format="json").status_code, 400)
-        self.assertEqual(self.client.post("/api/ai/conversations/", {"mode": "lesson"}, format="json").status_code, 400)
-        r = self.client.post("/api/ai/conversations/", {"mode": "roleplay", "scenario": "taxi"}, format="json")
+        self.assertEqual(self.client.post("/api/v1/ai/conversations/", {"mode": "roleplay"}, format="json").status_code, 400)
+        self.assertEqual(self.client.post("/api/v1/ai/conversations/", {"mode": "lesson"}, format="json").status_code, 400)
+        r = self.client.post("/api/v1/ai/conversations/", {"mode": "roleplay", "scenario": "taxi"}, format="json")
         self.assertEqual(r.status_code, 201)
 
     def test_provider_error_returns_bengali_message_and_keeps_history_clean(self):
@@ -44,9 +44,11 @@ class AITeacherTests(ApiTestCase):
         conv = AIConversation.objects.create(user=self.user)
         with mock.patch("ai_teacher.services.get_provider") as gp:
             gp.return_value.generate.side_effect = AIProviderError("AI শিক্ষক ব্যস্ত", status=429, retryable=True)
-            r = self.client.post(f"/api/ai/conversations/{conv.id}/send/", {"content": "হ্যালো"}, format="json")
+            r = self.client.post(f"/api/v1/ai/conversations/{conv.id}/send/", {"content": "হ্যালো"}, format="json")
         self.assertEqual(r.status_code, 429)
-        self.assertEqual(r.data["message_bn"], "AI শিক্ষক ব্যস্ত")
+        self.assertEqual(r.data["error"]["message_bn"], "AI শিক্ষক ব্যস্ত")
+        self.assertEqual(r.data["error"]["code"], "ai_provider_error")
+        self.assertTrue(r.data["error"]["retryable"])
         self.assertEqual(conv.messages.count(), 0)
 
     def test_system_prompt_has_cached_rules_and_learner_memory(self):
@@ -74,15 +76,15 @@ class AITeacherTests(ApiTestCase):
         self.login()
         conv = AIConversation.objects.create(user=self.user)
         with mock.patch("ai_teacher.services.DAILY_LIMIT", 1):
-            self.assertEqual(self.client.post(f"/api/ai/conversations/{conv.id}/send/", {"content": "1"},
+            self.assertEqual(self.client.post(f"/api/v1/ai/conversations/{conv.id}/send/", {"content": "1"},
                                               format="json").status_code, 200)
-            self.assertEqual(self.client.post(f"/api/ai/conversations/{conv.id}/send/", {"content": "2"},
+            self.assertEqual(self.client.post(f"/api/v1/ai/conversations/{conv.id}/send/", {"content": "2"},
                                               format="json").status_code, 429)
 
     def test_status_endpoint_never_exposes_key(self):
         self.login()
         with override_settings(AI_PROVIDER="mock"):
-            r = self.client.get("/api/ai/status/")
+            r = self.client.get("/api/v1/ai/status/")
         self.assertEqual(r.data["is_live"], False)
         self.assertNotIn("key", str(r.data).lower())
 

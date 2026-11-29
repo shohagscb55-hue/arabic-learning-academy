@@ -10,10 +10,14 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.exceptions import error_response
 from courses.models import Lesson
 from courses.selectors import visible_lessons_q
 from vocabulary.models import SavedWord, Vocabulary
 from vocabulary.serializers import VocabularySerializer
+
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 
 from . import services
 from .models import DailyGoal, LearningNote, LearningProgress, today
@@ -45,6 +49,7 @@ def daily_vocabulary(user, n=5):
     return Vocabulary.objects.filter(id__in=picked).prefetch_related("audio")
 
 
+@extend_schema(tags=["progress"], responses={200: OpenApiTypes.OBJECT})
 class DashboardView(APIView):
     def get(self, request):
         user = request.user
@@ -78,6 +83,7 @@ class TodayGoalView(generics.RetrieveUpdateAPIView):
         return services.get_today_goal(self.request.user)
 
 
+@extend_schema(tags=["progress"], request=ActivitySerializer, responses={200: DailyGoalSerializer})
 class ActivityView(APIView):
     """Log study minutes (e.g. listening or speaking practice done in the browser)."""
 
@@ -90,12 +96,14 @@ class ActivityView(APIView):
 
 class GoalHistoryView(generics.ListAPIView):
     serializer_class = DailyGoalSerializer
+    queryset = DailyGoal.objects.none()  # for schema generation; get_queryset() scopes per user
 
     def get_queryset(self):
         return DailyGoal.objects.filter(user=self.request.user)
 
 
 class LessonProgressViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = LearningProgress.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = LearningProgressSerializer
     filterset_fields = ["status", "lesson__chapter__unit__course__slug"]
 
@@ -114,6 +122,7 @@ class LessonProgressViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class LearningNoteViewSet(viewsets.ModelViewSet):
+    queryset = LearningNote.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = LearningNoteSerializer
     filterset_fields = ["lesson", "video", "pinned"]
     search_fields = ["title", "body"]
@@ -125,6 +134,8 @@ class LearningNoteViewSet(viewsets.ModelViewSet):
         serializer.save(user=self.request.user)
 
 
+@extend_schema(tags=["progress"], responses={200: OpenApiTypes.OBJECT}, parameters=[
+    OpenApiParameter("year", int), OpenApiParameter("month", int)])
 class MonthlyReportView(APIView):
     def get(self, request):
         now = timezone.localdate()
@@ -134,10 +145,11 @@ class MonthlyReportView(APIView):
             if not 1 <= month <= 12 or not 2000 <= year <= 2100:
                 raise ValueError
         except ValueError:
-            return Response({"detail": "Invalid year/month."}, status=status.HTTP_400_BAD_REQUEST)
+            return error_response("invalid_month", status.HTTP_400_BAD_REQUEST, message_bn="সঠিক বছর ও মাস দিন।")
         return Response(services.monthly_report(request.user, year, month))
 
 
+@extend_schema(tags=["progress"], responses={200: OpenApiTypes.OBJECT})
 class WeakTopicsView(APIView):
     def get(self, request):
         return Response(services.weak_topics(request.user, limit=10))

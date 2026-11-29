@@ -39,7 +39,7 @@ class GradingTests(ApiTestCase):
 class PracticeFlowTests(ApiTestCase):
     def test_public_question_never_leaks_correct_answers(self):
         self.login()
-        r = self.client.get(f"/api/assessment/exercises/{self.exercise.id}/")
+        r = self.client.get(f"/api/v1/exercises/{self.exercise.id}/")
         self.assertEqual(r.status_code, 200)
         qs = {q["id"]: q for q in r.data["questions"]}
         self.assertEqual(qs[self.mcq.id]["answer_mode"], "choice")
@@ -50,7 +50,7 @@ class PracticeFlowTests(ApiTestCase):
 
     def test_check_records_response_and_daily_goal(self):
         self.login()
-        r = self.client.post(f"/api/assessment/questions/{self.mcq.id}/check/", {"answer_id": self.mcq_wrong.id},
+        r = self.client.post(f"/api/v1/exercises/questions/{self.mcq.id}/check/", {"answer_id": self.mcq_wrong.id},
                              format="json")
         self.assertEqual(r.status_code, 200)
         self.assertFalse(r.data["is_correct"])
@@ -63,12 +63,12 @@ class PracticeFlowTests(ApiTestCase):
 
     def test_finish_marks_lesson_complete_only_at_70_percent(self):
         self.login()
-        self.client.post(f"/api/assessment/questions/{self.mcq.id}/check/", {"answer_id": self.mcq_right.id}, format="json")
-        r = self.client.post(f"/api/assessment/exercises/{self.exercise.id}/finish/")
+        self.client.post(f"/api/v1/exercises/questions/{self.mcq.id}/check/", {"answer_id": self.mcq_right.id}, format="json")
+        r = self.client.post(f"/api/v1/exercises/{self.exercise.id}/finish/")
         self.assertEqual(r.data["percent"], 50)
         self.assertEqual(LearningProgress.objects.get(user=self.user, lesson=self.lesson).status, "in_progress")
-        self.client.post(f"/api/assessment/questions/{self.typed.id}/check/", {"response_text": "كتاب"}, format="json")
-        r = self.client.post(f"/api/assessment/exercises/{self.exercise.id}/finish/")
+        self.client.post(f"/api/v1/exercises/questions/{self.typed.id}/check/", {"response_text": "كتاب"}, format="json")
+        r = self.client.post(f"/api/v1/exercises/{self.exercise.id}/finish/")
         self.assertEqual(r.data["percent"], 100)
         self.assertTrue(r.data["passed"])
         self.assertEqual(LearningProgress.objects.get(user=self.user, lesson=self.lesson).status, "completed")
@@ -81,8 +81,8 @@ class PracticeFlowTests(ApiTestCase):
         ex = private.exercises.create(title_bn="p")
         q = Question.objects.create(exercise=ex, kind="mcq", prompt_bn="p", explanation_bn="p")
         self.login()
-        self.assertEqual(self.client.post(f"/api/assessment/questions/{q.id}/check/", {}, format="json").status_code, 404)
-        self.assertEqual(self.client.get(f"/api/assessment/exercises/{ex.id}/").status_code, 404)
+        self.assertEqual(self.client.post(f"/api/v1/exercises/questions/{q.id}/check/", {}, format="json").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/v1/exercises/{ex.id}/").status_code, 404)
 
 
 class ExamTests(ApiTestCase):
@@ -93,8 +93,8 @@ class ExamTests(ApiTestCase):
 
     def test_start_and_submit_exam_grades_server_side(self):
         self.login()
-        attempt = self.client.post(f"/api/assessment/exams/{self.exam.id}/start/").data
-        r = self.client.post(f"/api/assessment/attempts/{attempt['id']}/submit/", {"answers": [
+        attempt = self.client.post(f"/api/v1/exams/{self.exam.id}/start/").data
+        r = self.client.post(f"/api/v1/exams/attempts/{attempt['id']}/submit/", {"answers": [
             {"question": self.mcq.id, "answer_id": self.mcq_right.id},
             {"question": self.typed.id, "response_text": "قلم"},
         ]}, format="json")
@@ -105,30 +105,30 @@ class ExamTests(ApiTestCase):
         self.assertFalse(results[self.typed.id]["is_correct"])
         self.assertEqual(results[self.typed.id]["correct_answers"], ["كِتَاب"])
         # second submit refused
-        again = self.client.post(f"/api/assessment/attempts/{attempt['id']}/submit/", {"answers": []}, format="json")
+        again = self.client.post(f"/api/v1/exams/attempts/{attempt['id']}/submit/", {"answers": []}, format="json")
         self.assertEqual(again.status_code, 400)
 
     def test_cannot_submit_someone_elses_attempt(self):
         attempt = ExamAttempt.objects.create(user=self.other, exam=self.exam, max_score=2)
         self.login()
-        r = self.client.post(f"/api/assessment/attempts/{attempt.id}/submit/", {"answers": []}, format="json")
+        r = self.client.post(f"/api/v1/exams/attempts/{attempt.id}/submit/", {"answers": []}, format="json")
         self.assertEqual(r.status_code, 404)
 
     def test_weekly_exam_needs_enough_questions_then_is_stable(self):
         self.login()
-        self.assertEqual(self.client.post("/api/assessment/exams/weekly/").status_code, 409)
+        self.assertEqual(self.client.post("/api/v1/exams/weekly/").status_code, 409)
         for i in range(6):
             q = Question.objects.create(exercise=self.exercise, kind="bn_to_ar", prompt_bn=f"q{i}", explanation_bn="e",
                                         order=10 + i)
             Answer.objects.create(question=q, text="نعم", is_correct=True)
-        r1 = self.client.post("/api/assessment/exams/weekly/")
+        r1 = self.client.post("/api/v1/exams/weekly/")
         self.assertEqual(r1.status_code, 200)
-        r2 = self.client.post("/api/assessment/exams/weekly/")
+        r2 = self.client.post("/api/v1/exams/weekly/")
         self.assertEqual(r1.data["id"], r2.data["id"])
         self.assertGreaterEqual(len(r1.data["questions"]), 5)
         # other learners don't see it
         self.client.force_authenticate(self.other)
-        self.assertEqual(self.client.get(f"/api/assessment/exams/{r1.data['id']}/").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/v1/exams/{r1.data['id']}/").status_code, 404)
 
     def test_weak_topics_detected(self):
         self.login()
@@ -136,9 +136,9 @@ class ExamTests(ApiTestCase):
             QuestionResponse.objects.create(user=self.user, question=self.mcq, is_correct=False)
         QuestionResponse.objects.create(user=self.user, question=self.typed, is_correct=True,
                                         )
-        r = self.client.get("/api/progress/weak-topics/")
+        r = self.client.get("/api/v1/progress/weak-topics/")
         self.assertEqual(r.data[0]["topic"], "demonstratives")
         self.assertEqual(r.data[0]["accuracy"], 0)
         old = timezone.now() - timedelta(days=60)
         QuestionResponse.objects.filter(user=self.user).update(created_at=old)
-        self.assertEqual(self.client.get("/api/progress/weak-topics/").data, [])
+        self.assertEqual(self.client.get("/api/v1/progress/weak-topics/").data, [])

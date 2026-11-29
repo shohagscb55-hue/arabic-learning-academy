@@ -9,7 +9,7 @@ from django.db import transaction
 from django.http import FileResponse, HttpResponse
 from django.utils import timezone
 from rest_framework import generics, parsers, permissions, status
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
@@ -17,12 +17,14 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from core.audit import audit
+from core.exceptions import error_response
 from core.throttles import AuthRateThrottle, ExportRateThrottle, OTPRateThrottle
 
 from . import google
 from .export import export_user_data
 from .identity import find_user, unique_username
 from .messaging import DeliveryUnavailable
+from .passwords import bengali_messages
 from .models import UserProfile, VerificationCode
 from .serializers import (
     ChangePasswordSerializer, CodeConfirmSerializer, CodeRequestSerializer, DeleteAccountSerializer,
@@ -30,6 +32,15 @@ from .serializers import (
     RegisterSerializer, ResetPasswordSerializer, UserProfileSerializer, UserSerializer,
 )
 from .services import CodeRateLimited, latest_code, logout_everywhere, send_code, tokens_for
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view, inline_serializer
+from rest_framework import serializers as drf_serializers
+
+from core.schema import MessageSerializer, errors
+
+SESSION = inline_serializer("Session", {"access": drf_serializers.CharField(), "refresh": drf_serializers.CharField(),
+                                        "user": UserSerializer()})
+VERIFY_RESULT = inline_serializer("VerifyResult", {"message_bn": drf_serializers.CharField(), "user": UserSerializer()})
 
 User = get_user_model()
 Purpose, Channel = VerificationCode.Purpose, VerificationCode.Channel
@@ -50,13 +61,14 @@ def _send(user, channel, purpose, target):
     try:
         send_code(user, channel=channel, purpose=purpose, target=target)
     except CodeRateLimited:
-        return Response({"detail": "rate_limited", "message_bn": RATE_BN}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        return error_response("rate_limited", status.HTTP_429_TOO_MANY_REQUESTS, message_bn=RATE_BN)
     except DeliveryUnavailable:
-        return Response({"detail": "sms_unavailable", "message_bn": SMS_OFF_BN}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return error_response("sms_unavailable", status.HTTP_503_SERVICE_UNAVAILABLE, message_bn=SMS_OFF_BN)
     return None
 
 
 # ---------------------------------------------------------------- registration / login
+@extend_schema(tags=["auth"], request=RegisterSerializer, responses={201: SESSION, **errors(400, 429)})
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [AuthRateThrottle]
@@ -83,6 +95,7 @@ class RegisterView(APIView):
         return Response(session_payload(user), status=status.HTTP_201_CREATED)
 
 
+@extend_schema(tags=["auth"], request=LoginSerializer, responses={200: SESSION, **errors(400, 401, 429)})
 class LoginView(APIView):
     """Accepts an email, phone number (+country code) or username together with the password."""
 
@@ -98,8 +111,7 @@ class LoginView(APIView):
             check_password(password, DUMMY_HASH)  # same hashing cost whether or not the account exists
         if user is None or not user.check_password(password) or not user.is_active:
             audit(request, "auth.login_failed", login=ser.validated_data["login"][:60])
-            return Response({"detail": "invalid_credentials", "message_bn": BAD_LOGIN_BN},
-                            status=status.HTTP_401_UNAUTHORIZED)
+            return error_response("invalid_credentials", status.HTTP_401_UNAUTHORIZED, message_bn=BAD_LOGIN_BN)
         update_last_login(None, user)
         audit(request, "auth.login", actor=user, method="password")
         return Response(session_payload(user))
@@ -109,6 +121,7 @@ class RefreshView(TokenRefreshView):
     throttle_classes = [AuthRateThrottle]
 
 
+@extend_schema(tags=["auth"], request=inline_serializer("LogoutRequest", {"refresh": drf_serializers.CharField()}), responses={205: None})
 class LogoutView(APIView):
     """Blacklists the refresh token so it can no longer mint access tokens."""
 
@@ -123,6 +136,7 @@ class LogoutView(APIView):
 
 
 # ---------------------------------------------------------------- verification of email / phone
+@extend_schema(tags=["auth"], request=CodeRequestSerializer, responses={200: MessageSerializer, **errors(400, 429, 503)})
 class VerifyRequestView(APIView):
     throttle_classes = [OTPRateThrottle]
 
@@ -139,6 +153,7 @@ class VerifyRequestView(APIView):
         return _send(user, channel, purpose, target) or Response({"message_bn": CODE_SENT_BN})
 
 
+@extend_schema(tags=["auth"], request=CodeConfirmSerializer, responses={200: VERIFY_RESULT, **errors(400)})
 class VerifyConfirmView(APIView):
     throttle_classes = [OTPRateThrottle]
 
@@ -150,7 +165,7 @@ class VerifyConfirmView(APIView):
         target = user.email if email else user.phone
         code = latest_code(user, purpose=Purpose.VERIFY_EMAIL if email else Purpose.VERIFY_PHONE, target=target or "")
         if not code or not code.check_code(ser.validated_data["code"]):
-            return Response({"detail": "invalid_code", "message_bn": BAD_CODE_BN}, status=status.HTTP_400_BAD_REQUEST)
+            return error_response("invalid_code", status.HTTP_400_BAD_REQUEST, message_bn=BAD_CODE_BN)
         field = "email_verified_at" if email else "phone_verified_at"
         setattr(user, field, timezone.now())
         user.save(update_fields=[field])
@@ -159,6 +174,7 @@ class VerifyConfirmView(APIView):
 
 
 # ---------------------------------------------------------------- password reset
+@extend_schema(tags=["auth"], request=ForgotPasswordSerializer, responses={200: MessageSerializer})
 class ForgotPasswordView(APIView):
     """Always answers the same way so it cannot be used to discover which accounts exist."""
 
@@ -180,6 +196,7 @@ class ForgotPasswordView(APIView):
         return Response(self.GENERIC)
 
 
+@extend_schema(tags=["auth"], request=ResetPasswordSerializer, responses={200: MessageSerializer, **errors(400)})
 class ResetPasswordView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [OTPRateThrottle]
@@ -191,13 +208,13 @@ class ResetPasswordView(APIView):
         target = (user.email or user.phone) if user else ""
         code = latest_code(user, purpose=Purpose.RESET_PASSWORD, target=target) if user else None
         if not code or not code.check_code(ser.validated_data["code"]):
-            return Response({"detail": "invalid_code", "message_bn": BAD_CODE_BN}, status=status.HTTP_400_BAD_REQUEST)
+            return error_response("invalid_code", status.HTTP_400_BAD_REQUEST, message_bn=BAD_CODE_BN)
         from django.contrib.auth.password_validation import validate_password
         from django.core.exceptions import ValidationError as DjangoValidationError
         try:
             validate_password(ser.validated_data["new_password"], user)
         except DjangoValidationError as exc:
-            raise ValidationError({"new_password": list(exc.messages)})
+            raise ValidationError({"new_password": bengali_messages(exc)})
         user.set_password(ser.validated_data["new_password"])
         # Receiving the code proves control of that email / phone.
         if code.channel == Channel.EMAIL and not user.email_verified:
@@ -211,6 +228,7 @@ class ResetPasswordView(APIView):
 
 
 # ---------------------------------------------------------------- one-time code login (phone)
+@extend_schema(tags=["auth"], request=OTPRequestSerializer, responses={200: MessageSerializer, **errors(400, 503)})
 class OTPRequestView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [OTPRateThrottle]
@@ -221,8 +239,7 @@ class OTPRequestView(APIView):
         ser.is_valid(raise_exception=True)
         from .messaging import sms_available
         if not sms_available():
-            return Response({"detail": "sms_unavailable", "message_bn": SMS_OFF_BN},
-                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            return error_response("sms_unavailable", status.HTTP_503_SERVICE_UNAVAILABLE, message_bn=SMS_OFF_BN)
         user = User.objects.filter(phone=ser.validated_data["phone"], is_active=True).first()
         if user:
             try:
@@ -232,6 +249,7 @@ class OTPRequestView(APIView):
         return Response(self.GENERIC)
 
 
+@extend_schema(tags=["auth"], request=OTPLoginSerializer, responses={200: SESSION, **errors(400)})
 class OTPLoginView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [OTPRateThrottle]
@@ -242,7 +260,7 @@ class OTPLoginView(APIView):
         user = User.objects.filter(phone=ser.validated_data["phone"], is_active=True).first()
         code = latest_code(user, purpose=Purpose.LOGIN, target=user.phone) if user else None
         if not code or not code.check_code(ser.validated_data["code"]):
-            return Response({"detail": "invalid_code", "message_bn": BAD_CODE_BN}, status=status.HTTP_400_BAD_REQUEST)
+            return error_response("invalid_code", status.HTTP_400_BAD_REQUEST, message_bn=BAD_CODE_BN)
         if not user.phone_verified:
             user.phone_verified_at = timezone.now()
             user.save(update_fields=["phone_verified_at"])
@@ -252,6 +270,7 @@ class OTPLoginView(APIView):
 
 
 # ---------------------------------------------------------------- Google
+@extend_schema(tags=["auth"], request=GoogleLoginSerializer, responses={200: SESSION, 201: SESSION, **errors(401, 503)})
 class GoogleLoginView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [AuthRateThrottle]
@@ -262,11 +281,9 @@ class GoogleLoginView(APIView):
         try:
             claims = google.verify_id_token(ser.validated_data["id_token"])
         except google.GoogleNotConfigured:
-            return Response({"detail": "google_disabled", "message_bn": "Google দিয়ে লগইন এখনো চালু হয়নি।"},
-                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            return error_response("google_disabled", status.HTTP_503_SERVICE_UNAVAILABLE, message_bn="Google দিয়ে লগইন এখনো চালু হয়নি।")
         except google.GoogleAuthError:
-            return Response({"detail": "invalid_google_token", "message_bn": "Google লগইন যাচাই করা যায়নি।"},
-                            status=status.HTTP_401_UNAUTHORIZED)
+            return error_response("invalid_google_token", status.HTTP_401_UNAUTHORIZED, message_bn="Google লগইন যাচাই করা যায়নি।")
         email = claims["email"].lower()
         user = User.objects.filter(email__iexact=email).first()
         created = False
@@ -276,7 +293,7 @@ class GoogleLoginView(APIView):
             user.set_unusable_password()
             created = True
         if not user.is_active:
-            return Response({"detail": "inactive", "message_bn": BAD_LOGIN_BN}, status=status.HTTP_401_UNAUTHORIZED)
+            return error_response("inactive", status.HTTP_401_UNAUTHORIZED, message_bn=BAD_LOGIN_BN)
         if not user.email_verified:
             user.email_verified_at = timezone.now()  # Google has verified this address
         user.save()
@@ -286,6 +303,7 @@ class GoogleLoginView(APIView):
 
 
 # ---------------------------------------------------------------- account & profile
+@extend_schema(tags=["users"])
 class MeView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
 
@@ -293,6 +311,7 @@ class MeView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
 
+@extend_schema(tags=["profiles"])
 class ProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = UserProfileSerializer
 
@@ -300,6 +319,12 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         return self.request.user.profile
 
 
+@extend_schema_view(
+    get=extend_schema(tags=["profiles"], responses={(200, "image/jpeg"): OpenApiTypes.BINARY, **errors(404)}),
+    post=extend_schema(tags=["profiles"], request={"multipart/form-data": inline_serializer(
+        "PhotoUpload", {"photo": drf_serializers.ImageField()})}, responses={201: UserProfileSerializer, **errors(400)}),
+    delete=extend_schema(tags=["profiles"], responses={204: None}),
+)
 class ProfilePhotoView(APIView):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser]
     MAX_BYTES = 5 * 1024 * 1024
@@ -307,7 +332,7 @@ class ProfilePhotoView(APIView):
     def get(self, request):
         profile = request.user.profile
         if not profile.photo:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            raise NotFound()
         return FileResponse(profile.photo.open("rb"), content_type="image/jpeg")
 
     def post(self, request):
@@ -341,6 +366,7 @@ class ProfilePhotoView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(tags=["auth"], request=ChangePasswordSerializer, responses={200: MessageSerializer, **errors(400)})
 class ChangePasswordView(APIView):
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
@@ -351,6 +377,7 @@ class ChangePasswordView(APIView):
         return Response({"message_bn": "পাসওয়ার্ড পরিবর্তন হয়েছে।"})
 
 
+@extend_schema(tags=["users"], responses={(200, "application/json"): OpenApiResponse(OpenApiTypes.OBJECT, description="All personal data as a JSON download")})
 class ExportDataView(APIView):
     throttle_classes = [ExportRateThrottle]
 
@@ -363,6 +390,7 @@ class ExportDataView(APIView):
         return resp
 
 
+@extend_schema(tags=["users"], request=DeleteAccountSerializer, responses={200: MessageSerializer, **errors(400)})
 class DeleteAccountView(APIView):
     """Deactivates the account now; personal data is erased after the grace period
     (manage.py purge_deleted_accounts)."""

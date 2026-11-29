@@ -98,7 +98,7 @@ class TTSTests(ApiTestCase):
         self.assertTrue(a.file.name.endswith(".mp3"))
         self.assertEqual(pending_items({"vocabulary", "expression"}, ElevenLabsProvider()), [])
         self.login()
-        v = self.client.get(f"/api/curriculum/vocabulary/?lesson={self.lesson.id}").data["results"][0]
+        v = self.client.get(f"/api/v1/vocabulary/?lesson={self.lesson.id}").data["results"][0]
         self.assertTrue(v["audio"][0]["file"].startswith("/media/audio/"))
         self.assertIn("elevenlabs.io", v["audio"][0]["attribution"])
 

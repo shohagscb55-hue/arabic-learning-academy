@@ -17,6 +17,7 @@ class PublishedForLearnersMixin:
 
 
 class ArabicExpressionViewSet(PublishedForLearnersMixin, viewsets.ModelViewSet):
+    queryset = ArabicExpression.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = ArabicExpressionSerializer
     permission_classes = [IsAdminOrReadOnly]
     filterset_fields = ["situation", "register", "region", "level", "lesson"]
@@ -30,6 +31,7 @@ class ArabicExpressionViewSet(PublishedForLearnersMixin, viewsets.ModelViewSet):
 
 
 class DialogueViewSet(PublishedForLearnersMixin, viewsets.ModelViewSet):
+    queryset = Dialogue.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = DialogueSerializer
     permission_classes = [IsAdminOrReadOnly]
     filterset_fields = ["lesson", "situation", "register", "region", "level"]

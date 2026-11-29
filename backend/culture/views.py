@@ -8,6 +8,7 @@ from .serializers import CulturalTopicSerializer
 
 
 class CulturalTopicViewSet(PublishedForLearnersMixin, viewsets.ModelViewSet):
+    queryset = CulturalTopic.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = CulturalTopicSerializer
     permission_classes = [IsAdminOrReadOnly]
     filterset_fields = ["kind", "category"]

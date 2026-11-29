@@ -11,7 +11,7 @@ from vocabulary.models import VocabularyTranslation
 class HierarchyAndWorkflowTests(ApiTestCase):
     def test_course_detail_nests_units_chapters_lessons(self):
         self.login()
-        r = self.client.get(f"/api/curriculum/courses/{self.course.slug}/")
+        r = self.client.get(f"/api/v1/courses/{self.course.slug}/")
         unit = r.data["units"][0]
         self.assertEqual(unit["chapters"][0]["lessons"][0]["id"], self.lesson.id)
         self.assertEqual(r.data["lesson_count"], 1)
@@ -20,27 +20,27 @@ class HierarchyAndWorkflowTests(ApiTestCase):
         draft = Lesson.objects.create(chapter=self.chapter, slug="draft", title_bn="খসড়া", explanation_bn="x",
                                       status=PublishStatus.DRAFT)
         self.login()
-        self.assertEqual(self.client.get(f"/api/curriculum/lessons/{draft.id}/").status_code, 404)
-        self.assertEqual(self.client.get(f"/api/curriculum/courses/{self.course.slug}/").data["lesson_count"], 1)
+        self.assertEqual(self.client.get(f"/api/v1/lessons/{draft.id}/").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/v1/courses/{self.course.slug}/").data["lesson_count"], 1)
         Course.objects.filter(pk=self.course.pk).update(status=PublishStatus.DRAFT)
-        self.assertEqual(self.client.get(f"/api/curriculum/lessons/{self.lesson.id}/").status_code, 404)
-        self.assertEqual(self.client.get("/api/curriculum/courses/").data, [])
+        self.assertEqual(self.client.get(f"/api/v1/lessons/{self.lesson.id}/").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/courses/").data, [])
 
     def test_soft_delete_hides_but_keeps_rows(self):
         self.lesson.soft_delete()
         self.assertFalse(Lesson.objects.filter(pk=self.lesson.pk).exists())
         self.assertTrue(Lesson.all_objects.filter(pk=self.lesson.pk).exists())
         self.login()
-        self.assertEqual(self.client.get(f"/api/curriculum/lessons/{self.lesson.id}/").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/v1/lessons/{self.lesson.id}/").status_code, 404)
         self.lesson.restore()
-        self.assertEqual(self.client.get(f"/api/curriculum/lessons/{self.lesson.id}/").status_code, 200)
+        self.assertEqual(self.client.get(f"/api/v1/lessons/{self.lesson.id}/").status_code, 200)
 
     def test_learner_delete_of_own_reference_is_soft(self):
         self.login()
-        r = self.client.post("/api/curriculum/lessons/", {"chapter": self.chapter.id, "title_bn": "বই ১",
+        r = self.client.post("/api/v1/lessons/", {"chapter": self.chapter.id, "title_bn": "বই ১",
                                                           "explanation_bn": "নোট", "source_reference": "Book 1"},
                              format="json")
-        self.assertEqual(self.client.delete(f"/api/curriculum/lessons/{r.data['id']}/").status_code, 204)
+        self.assertEqual(self.client.delete(f"/api/v1/lessons/{r.data['id']}/").status_code, 204)
         self.assertTrue(Lesson.all_objects.filter(pk=r.data["id"], deleted_at__isnull=False).exists())
 
     def test_publishing_sets_published_at_once(self):
@@ -55,9 +55,9 @@ class HierarchyAndWorkflowTests(ApiTestCase):
 
     def test_unit_and_chapter_endpoints(self):
         self.login()
-        r = self.client.get(f"/api/curriculum/chapters/?unit={self.unit.id}")
+        r = self.client.get(f"/api/v1/chapters/?unit={self.unit.id}")
         self.assertEqual(r.data[0]["lessons"][0]["id"], self.lesson.id)
-        self.assertEqual(self.client.get(f"/api/curriculum/units/?course={self.course.id}").data[0]["chapters"][0]["id"],
+        self.assertEqual(self.client.get(f"/api/v1/units/?course={self.course.id}").data[0]["chapters"][0]["id"],
                          self.chapter.id)
 
 
@@ -74,7 +74,7 @@ class TranslationTests(ApiTestCase):
     def test_requested_language_with_fallback_to_bengali(self):
         LessonTranslation.objects.create(lesson=self.lesson, language="ar", title="هَذَا", explanation="شرح")
         self.login()
-        url = f"/api/curriculum/lessons/{self.lesson.id}/"
+        url = f"/api/v1/lessons/{self.lesson.id}/"
         self.assertEqual(self.client.get(url).data["title"], "এটা")
         self.assertEqual(self.client.get(url, HTTP_ACCEPT_LANGUAGE="ar").data["title"], "هَذَا")
         self.assertEqual(self.client.get(url + "?lang=en").data["title"], "This")
@@ -93,32 +93,32 @@ class SaudiCultureTextbookTests(ApiTestCase):
         ArabicExpression.objects.create(situation="greetings", arabic="مسودة", pronunciation_bn="x", meaning_bn="x",
                                         saudi_equivalent="x")
         self.login()
-        r = self.client.get("/api/curriculum/expressions/?region=najdi")
+        r = self.client.get("/api/v1/saudi/expressions/?region=najdi")
         self.assertEqual(r.data["count"], 1)
         self.assertEqual(r.data["results"][0]["region_label"], "Najdi (Riyadh / central)")
-        self.assertEqual(self.client.get("/api/curriculum/expressions/").data["count"], 1)
+        self.assertEqual(self.client.get("/api/v1/saudi/expressions/").data["count"], 1)
         self.login(self.staff)
-        self.assertEqual(self.client.get("/api/curriculum/expressions/").data["count"], 2)
+        self.assertEqual(self.client.get("/api/v1/saudi/expressions/").data["count"], 2)
 
     def test_dialogues_in_lesson_detail(self):
         d = Dialogue.objects.create(lesson=self.lesson, slug="shop", title_bn="দোকানে", status=PublishStatus.PUBLISHED)
         DialogueLine.objects.create(dialogue=d, order=0, speaker_bn="করিম", arabic="بِكَمْ هَذَا؟", meaning_bn="দাম কত?")
         self.login()
-        r = self.client.get(f"/api/curriculum/lessons/{self.lesson.id}/")
+        r = self.client.get(f"/api/v1/lessons/{self.lesson.id}/")
         self.assertEqual(r.data["dialogues"][0]["lines"][0]["arabic"], "بِكَمْ هَذَا؟")
-        self.assertEqual(self.client.get("/api/curriculum/dialogues/shop/").status_code, 200)
+        self.assertEqual(self.client.get("/api/v1/saudi/dialogues/shop/").status_code, 200)
 
     def test_draft_culture_hidden(self):
         CulturalTopic.objects.create(slug="draft-topic", kind="custom", category="food", title_bn="খসড়া", body_bn="x")
         self.login()
-        self.assertEqual(self.client.get("/api/curriculum/culture/draft-topic/").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/culture/topics/draft-topic/").status_code, 404)
 
     def test_book_edition_verification_flag(self):
         book = Book.objects.create(series="madinah", slug="b", title_en="B", title_ar="ب", title_bn="ব")
         ed = BookEdition.objects.create(book=book, name="Unspecified edition")
         BookVolume.objects.create(book=book, edition=ed, number=1, title_en="Book 1", title_bn="বই ১")
         self.login()
-        r = self.client.get("/api/curriculum/books/b/")
+        r = self.client.get("/api/v1/books/b/")
         self.assertFalse(r.data["editions"][0]["toc_verified"])
         self.assertEqual(r.data["volumes"][0]["edition"], ed.id)
         self.assertFalse(Chapter.objects.get(pk=self.chapter.pk).textbook_verified)

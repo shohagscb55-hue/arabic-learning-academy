@@ -7,7 +7,7 @@ class AudioResourceSerializer(serializers.ModelSerializer):
     # Relative URL (/media/audio/...) so it works through the frontend domain, not the API host.
     file = serializers.SerializerMethodField()
 
-    def get_file(self, obj):
+    def get_file(self, obj) -> str:
         return obj.file.url if obj.file else ""
 
     class Meta:

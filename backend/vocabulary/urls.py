@@ -3,7 +3,8 @@ from rest_framework.routers import SimpleRouter
 from . import views
 
 router = SimpleRouter()
-router.register("curriculum/vocabulary", views.VocabularyViewSet, basename="vocabulary")
-router.register("progress/saved-words", views.SavedWordViewSet, basename="saved-word")
+# "vocabulary/saved" before "vocabulary/<pk>".
+router.register("vocabulary/saved", views.SavedWordViewSet, basename="saved-word")
+router.register("vocabulary", views.VocabularyViewSet, basename="vocabulary")
 
 urlpatterns = router.urls

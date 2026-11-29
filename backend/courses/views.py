@@ -22,6 +22,7 @@ def _visible_lesson_fn(user):
 
 
 class CourseViewSet(viewsets.ModelViewSet):
+    queryset = Course.objects.none()  # for schema generation; get_queryset() scopes per user
     permission_classes = [IsAdminOrReadOnly]
     filterset_fields = ["track", "level"]
     lookup_field = "slug"

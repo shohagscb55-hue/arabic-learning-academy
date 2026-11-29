@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "django_filters",
+    "drf_spectacular",
     "core",
     "accounts",
     "courses",
@@ -68,6 +69,7 @@ MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "django.middleware.http.ConditionalGetMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -154,6 +156,7 @@ REST_FRAMEWORK = {
         "export": os.getenv("THROTTLE_EXPORT", "5/hour"),
     },
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # Behind Nginx -> Next.js, REMOTE_ADDR is 127.0.0.1. Nginx appends the real client IP to
     # X-Forwarded-For; NUM_PROXIES=1 makes throttling use it. Keep 0 when Django is reached directly.
     "NUM_PROXIES": int(os.getenv("DRF_NUM_PROXIES", "0")),
@@ -170,6 +173,45 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
 CORS_ALLOW_CREDENTIALS = False
+
+# ---------------------------------------------------------------- Cache
+# Redis in production: throttling and caches must be shared by every gunicorn worker. Without REDIS_URL
+# each process keeps its own in-memory cache (fine for development and tests only).
+REDIS_URL = os.getenv("REDIS_URL", "")
+if REDIS_URL:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL,
+                          "KEY_PREFIX": "ala", "TIMEOUT": 300}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+if not DEBUG and not REDIS_URL:
+    import logging as _logging
+    _logging.getLogger(__name__).warning("REDIS_URL is not set: rate limits are per worker process.")
+
+# ---------------------------------------------------------------- OpenAPI
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Arabic Learning Academy API",
+    "DESCRIPTION": (
+        "Versioned REST API shared by the website and the Android app. Errors always look like "
+        '{"error": {"code", "message", "message_bn", "fields"}}. Send Accept-Language (bn/en/ar) or ?lang= '
+        "for localized titles and explanations; Bengali is the fallback."
+    ),
+    "VERSION": "1.0.0",
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Schema and Swagger UI are public in development, staff-only in production.
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"] if DEBUG else ["rest_framework.permissions.IsAdminUser"],
+    "ENUM_NAME_OVERRIDES": {
+        "LevelEnum": "core.models.Level",
+        "RegisterEnum": "core.models.Register",
+        "PublishStatusEnum": "core.models.PublishStatus",
+        "ExerciseKindEnum": "examinations.models.Exercise.Kind",
+        "QuestionKindEnum": "examinations.models.Question.Kind",
+        "ExamKindEnum": "examinations.models.Exam.Kind",
+        "CulturalTopicKindEnum": "culture.models.CulturalTopic.Kind",
+        "VocabularyGenderEnum": "vocabulary.models.Vocabulary.Gender",
+    },
+}
 
 # ---------------------------------------------------------------- AI / external services
 AI_PROVIDER = os.getenv("AI_PROVIDER", "anthropic" if os.getenv("ANTHROPIC_API_KEY") else "mock")

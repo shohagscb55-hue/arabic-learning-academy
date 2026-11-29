@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from .identity import normalize_phone
+from .passwords import bengali_messages
 from .models import InterfaceLanguage, LearningGoal, Role, UserProfile, VerificationCode
 
 User = get_user_model()
@@ -15,7 +16,7 @@ def _password_errors(password, user):
     try:
         validate_password(password, user)
     except DjangoValidationError as exc:
-        raise serializers.ValidationError(list(exc.messages))
+        raise serializers.ValidationError(bengali_messages(exc))
     return password
 
 
@@ -32,9 +33,9 @@ class UserProfileSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["updated_at"]
 
-    def get_photo_url(self, obj):
+    def get_photo_url(self, obj) -> str | None:
         # Served through an authenticated endpoint, never from a public media URL.
-        return f"/api/auth/profile/photo/?v={int(obj.updated_at.timestamp())}" if obj.photo else None
+        return f"/api/v1/profiles/me/photo/?v={int(obj.updated_at.timestamp())}" if obj.photo else None
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -50,10 +51,10 @@ class UserSerializer(serializers.ModelSerializer):
                   "is_staff", "has_password", "date_joined", "profile"]
         read_only_fields = ["id", "username", "is_staff", "date_joined"]
 
-    def get_roles(self, obj):
+    def get_roles(self, obj) -> list[str]:
         return sorted(obj.roles)
 
-    def get_has_password(self, obj):
+    def get_has_password(self, obj) -> bool:
         return obj.has_usable_password()
 
     def validate_email(self, value):
@@ -126,7 +127,7 @@ class RegisterSerializer(serializers.Serializer):
         try:
             validate_password(attrs["password"], probe)
         except DjangoValidationError as exc:
-            raise serializers.ValidationError({"password": list(exc.messages)})
+            raise serializers.ValidationError({"password": bengali_messages(exc)})
         return attrs
 
 
@@ -218,5 +219,5 @@ class AdminUserSerializer(serializers.ModelSerializer):
                   "email_verified_at", "phone_verified_at", "deletion_requested_at", "date_joined", "last_login"]
         read_only_fields = fields
 
-    def get_roles(self, obj):
+    def get_roles(self, obj) -> list[str]:
         return sorted(r.role for r in obj.role_assignments.all())

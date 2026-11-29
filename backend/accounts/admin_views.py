@@ -7,14 +7,22 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from core.audit import audit
+from core.exceptions import error_response
 from core.permissions import IsAdminRole
 
 from . import roles
 from .serializers import AdminUserSerializer, RoleChangeSerializer
+from drf_spectacular.utils import extend_schema, extend_schema_view
+
+from core.schema import errors
 
 User = get_user_model()
 
 
+@extend_schema_view(
+    roles=extend_schema(tags=["admin"], request=RoleChangeSerializer, responses={200: AdminUserSerializer, **errors(403)}),
+)
+@extend_schema(tags=["admin"])
 class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     serializer_class = AdminUserSerializer
     permission_classes = [IsAdminRole]
@@ -42,7 +50,7 @@ class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
             else:
                 changed = roles.revoke(user, role, actor=request.user)
         except roles.RoleError as exc:
-            return Response({"detail": "forbidden", "message_bn": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+            return error_response("role_change_forbidden", status.HTTP_403_FORBIDDEN, message_bn=str(exc))
         if changed:
             audit(request, "role.grant" if request.method == "POST" else "role.revoke", target=user, role=role)
         user = self.get_queryset().get(pk=user.pk)

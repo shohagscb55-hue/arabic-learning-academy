@@ -1,10 +1,10 @@
 from django.urls import path
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 
 from . import views
 
-router = DefaultRouter()
-router.register("library", views.VideoResourceViewSet, basename="video")
-router.register("words", views.VideoWordViewSet, basename="video-word")
+router = SimpleRouter()
+router.register("videos/library", views.VideoResourceViewSet, basename="video")
+router.register("videos/words", views.VideoWordViewSet, basename="video-word")
 
-urlpatterns = [path("youtube-search/", views.YouTubeSearchView.as_view(), name="youtube-search")] + router.urls
+urlpatterns = [path("videos/youtube-search/", views.YouTubeSearchView.as_view(), name="youtube-search")] + router.urls

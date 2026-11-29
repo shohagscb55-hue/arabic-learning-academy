@@ -41,6 +41,7 @@ class BookVolumeViewSet(viewsets.ModelViewSet):
 
 class LessonPageUploadViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
                               mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    queryset = LessonPageUpload.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = LessonPageUploadSerializer
     permission_classes = [permissions.IsAuthenticated]
     parser_classes = [parsers.MultiPartParser, parsers.FormParser]

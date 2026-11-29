@@ -10,12 +10,17 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.arabic import normalize_arabic
+from core.exceptions import error_response
 from core.throttles import YouTubeRateThrottle
 from vocabulary.models import Vocabulary
 
 from . import youtube
 from .models import VideoProgress, VideoResource, VideoWord
 from .serializers import VideoProgressSerializer, VideoResourceSerializer, VideoWordSerializer
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+
+from core.schema import errors
 
 _ARABIC_WORD = re.compile(r"[ء-يً-ْٰٱ]+")
 
@@ -23,6 +28,7 @@ _ARABIC_WORD = re.compile(r"[ء-يً-ْٰٱ]+")
 class VideoResourceViewSet(viewsets.ModelViewSet):
     """Shared library (staff-curated) + videos each learner adds privately."""
 
+    queryset = VideoResource.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = VideoResourceSerializer
     filterset_fields = ["level", "category", "topic"]
     search_fields = ["title", "channel", "topic", "notes_bn"]
@@ -97,6 +103,7 @@ class VideoResourceViewSet(viewsets.ModelViewSet):
 
 
 class VideoWordViewSet(viewsets.ModelViewSet):
+    queryset = VideoWord.objects.none()  # for schema generation; get_queryset() scopes per user
     serializer_class = VideoWordSerializer
     filterset_fields = ["video"]
     pagination_class = None
@@ -115,6 +122,8 @@ class VideoWordViewSet(viewsets.ModelViewSet):
             raise ValidationError({"arabic": "শব্দটি আগেই তালিকায় আছে।"})
 
 
+@extend_schema(tags=["videos"], responses={200: OpenApiTypes.OBJECT, **errors(400, 502, 503)}, parameters=[
+    OpenApiParameter("q", str, required=True), OpenApiParameter("page_token", str)])
 class YouTubeSearchView(APIView):
     throttle_classes = [YouTubeRateThrottle]
 
@@ -127,12 +136,10 @@ class YouTubeSearchView(APIView):
         try:
             data = youtube.search(q, page_token=request.query_params.get("page_token", ""))
         except youtube.YouTubeNotConfigured:
-            return Response(
-                {"detail": "YouTube API key not configured.",
-                 "message_bn": "YouTube সার্চ চালু নেই। অ্যাডমিনকে YOUTUBE_API_KEY সেট করতে হবে। "
-                               "আপাতত ভিডিওর লিংক দিয়ে যোগ করতে পারেন।"},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            return error_response("youtube_not_configured", status.HTTP_503_SERVICE_UNAVAILABLE,
+                                  message_bn=("YouTube সার্চ চালু নেই। অ্যাডমিনকে YOUTUBE_API_KEY সেট করতে হবে। "
+                               "আপাতত ভিডিওর লিংক দিয়ে যোগ করতে পারেন।"))
         except youtube.YouTubeError:
-            return Response({"detail": "YouTube unavailable.", "message_bn": "YouTube থেকে ফল আনা যায়নি। পরে চেষ্টা করুন।"},
-                            status=status.HTTP_502_BAD_GATEWAY)
+            return error_response("youtube_unavailable", status.HTTP_502_BAD_GATEWAY,
+                                  message_bn="YouTube থেকে ফল আনা যায়নি। পরে চেষ্টা করুন।")
         return Response(data)
