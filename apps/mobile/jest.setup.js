@@ -16,7 +16,11 @@ jest.mock("expo-audio", () => ({
   createAudioPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), remove: jest.fn(), setPlaybackRate: jest.fn() })),
 }));
 
-jest.mock("expo-speech", () => ({ speak: jest.fn(), stop: jest.fn(async () => undefined) }));
+jest.mock("expo-speech", () => ({
+  speak: jest.fn(),
+  stop: jest.fn(async () => undefined),
+  getAvailableVoicesAsync: jest.fn(async () => [{ identifier: "ar-sa-x-arb-local", name: "ar-sa-x-arb-local", language: "ar-SA", quality: "Default" }]),
+}));
 
 jest.mock("expo-notifications", () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),

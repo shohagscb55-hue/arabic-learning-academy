@@ -45,11 +45,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Offline at start-up: stay signed in with the tokens we have; screens show cached content.
       if (e instanceof ApiError && e.status !== 0) setUser(null);
     }
-  }, []);
+  }, [startAsGuest]);
 
   useEffect(() => {
     setSignedOutHandler(() => setUser(null));
-    void reload().finally(() => setLoading(false));
+    // Started from a resolved promise: every state update happens after the effect, not during it.
+    void Promise.resolve().then(reload).finally(() => setLoading(false));
   }, [reload]);
 
   const value = useMemo<AuthState>(() => ({

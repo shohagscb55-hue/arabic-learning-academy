@@ -24,6 +24,7 @@ export async function registerForPush(): Promise<string | null> {
   if (Platform.OS === "android") {
     // Android 13+: the channel must exist before a token can be obtained.
     await Notifications.setNotificationChannelAsync("reminders", {
+      // eslint-disable-next-line import/namespace -- re-exported enum; the plugin cannot follow `export *`
       name: "পড়ার রিমাইন্ডার", importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

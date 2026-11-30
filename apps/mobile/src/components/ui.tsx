@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, type StyleProp, type TextStyle,
+  ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, type StyleProp, type TextStyle,
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -70,10 +70,28 @@ export function Button({ title, onPress, variant = "primary", disabled, testID }
   );
 }
 
+/** Shown when the phone has no Arabic text-to-speech voice and the word has no recording yet. */
+export function explainMissingVoice() {
+  const openSettings = () => {
+    if (Platform.OS === "android") {
+      Linking.sendIntent("com.android.settings.TTS_SETTINGS").catch(() => void Linking.openSettings());
+    } else void Linking.openSettings();
+  };
+  Alert.alert(
+    "আরবি কণ্ঠ ইনস্টল করা নেই",
+    "এই শব্দের রেকর্ড করা অডিও এখনো নেই, আর আপনার ফোনে আরবি পড়ার কণ্ঠও নেই।\n\n" +
+      "ঠিক করতে: সেটিংস → \"Text-to-speech output\" → Google ইঞ্জিনের পাশে ⚙️ → \"Install voice data\" → " +
+      "\"Arabic\" ডাউনলোড করুন। তারপর আবার 🔊 চাপুন।",
+    [{ text: "পরে", style: "cancel" }, { text: "সেটিংস খুলুন", onPress: openSettings }],
+  );
+}
+
 export function ListenButton({ text, audio, purpose = "main", label = "🔊" }: { text: string; audio?: Audio[]; purpose?: "main" | "example"; label?: string }) {
   const t = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="শুনুন" onPress={() => playArabic(text, audio, { purpose })}
+    <Pressable accessibilityRole="button" accessibilityLabel="শুনুন" onPress={() => {
+                 void playArabic(text, audio, { purpose }).then((r) => { if (r === "no-voice") explainMissingVoice(); });
+               }}
                hitSlop={8} style={[styles.listen, { borderColor: t.accent, backgroundColor: t.accentSoft }]}>
       <Text style={{ fontSize: 16 }}>{label}</Text>
     </Pressable>

@@ -25,6 +25,8 @@
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "react-dom": "^19.3.0",
@@ -38,7 +40,8 @@
     "test": "jest",
     "test:watch": "jest --watchAll",
     "typecheck": "tsc --noEmit",
-    "api:types": "node ../web/node_modules/openapi-typescript/bin/cli.js ../../docs/api/openapi.yaml -o src/lib/api-schema.d.ts"
+    "api:types": "node ../web/node_modules/openapi-typescript/bin/cli.js ../../docs/api/openapi.yaml -o src/lib/api-schema.d.ts",
+    "lint": "expo lint"
   },
   "private": true,
   "jest": {
