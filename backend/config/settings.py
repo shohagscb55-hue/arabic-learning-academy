@@ -6,6 +6,7 @@ All secrets and environment-specific values come from environment variables
 from datetime import timedelta
 from pathlib import Path
 import os
+import sys
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
@@ -329,6 +330,9 @@ if not DEBUG:
     X_FRAME_OPTIONS = "DENY"
 
 LOG_DIR = Path(os.getenv("DJANGO_LOG_DIR", BASE_DIR / "logs"))
+if len(sys.argv) > 1 and sys.argv[1] == "test":  # test runs must not fill the real error log
+    import tempfile
+    LOG_DIR = Path(tempfile.gettempdir()) / "arabic-academy-test-logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOGGING = {
     "version": 1,
@@ -348,9 +352,17 @@ LOGGING = {
     },
     "root": {"handlers": ["console", "errors_file"], "level": "INFO"},
     "loggers": {
-        "django.request": {"handlers": ["console", "errors_file"], "level": "WARNING", "propagate": False},
+        "django.request": {"handlers": ["console", "errors_file", "mail_admins"], "level": "WARNING", "propagate": False},
     },
 }
+LOGGING["handlers"]["mail_admins"] = {"class": "django.utils.log.AdminEmailHandler", "level": "ERROR",
+                                      "filters": ["require_debug_false"]}
+LOGGING["filters"] = {"require_debug_false": {"()": "django.utils.log.RequireDebugFalse"},
+                      "skip_expected_503": {"()": "core.logging_filters.SkipExpected503"}}
+for _handler in ("errors_file", "mail_admins"):
+    LOGGING["handlers"][_handler]["filters"] = LOGGING["handlers"][_handler].get("filters", []) + ["skip_expected_503"]
+# Server errors and ops_check failures are e-mailed here (comma-separated), once e-mail is configured.
+ADMINS = [(e.strip(), e.strip()) for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()]
 
 # Public website (no-login pages)
 PUBLIC_API_MAX_AGE = int(os.getenv("PUBLIC_API_MAX_AGE", "300"))  # Cache-Control max-age for /api/v1/public/

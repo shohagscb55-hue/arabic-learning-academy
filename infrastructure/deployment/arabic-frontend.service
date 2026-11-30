@@ -7,13 +7,16 @@ After=network.target arabic-backend.service
 [Service]
 User=arabic
 Group=arabic
-WorkingDirectory=/home/arabic/app/apps/web/.next/standalone
+WorkingDirectory=/home/arabic/current/apps/web/.next/standalone
 Environment=NODE_ENV=production
 Environment=PORT=3000
 Environment=HOSTNAME=127.0.0.1
 Environment=BACKEND_URL=http://127.0.0.1:8000
-# Public origin (canonical URLs, hreflang, sitemap). The revalidation secret lives in the env file below.
+# Public origin (canonical URLs, hreflang, sitemap).
 Environment=SITE_URL=https://arabic.example.com
+# Website-only secrets (REVALIDATE_SECRET, ANDROID_SHA256_FINGERPRINTS, ANDROID_PACKAGE). Kept apart from the
+# backend .env so the Next.js process never holds database, AI or payment credentials. "-" = optional.
+EnvironmentFile=-/home/arabic/shared/web.env
 Environment=JWT_ACCESS_MINUTES=30
 Environment=JWT_REFRESH_DAYS=7
 ExecStart=/usr/bin/node server.js

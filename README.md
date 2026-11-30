@@ -29,6 +29,7 @@ explanation language everywhere; Arabic is always rendered RTL in its own block.
 - Admin, roles and content workflow: [docs/CMS.md](docs/CMS.md)
 - Subscriptions (off by default) and Google Play Billing: [docs/SUBSCRIPTIONS.md](docs/SUBSCRIPTIONS.md)
 - Security, integration and load test report: [docs/SECURITY_REPORT.md](docs/SECURITY_REPORT.md)
+- Operations runbook (deploy, rollback, backup/restore, incidents): [docs/RUNBOOK.md](docs/RUNBOOK.md)
 
 ## Copyright
 

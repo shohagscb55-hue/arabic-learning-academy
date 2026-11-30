@@ -6,9 +6,9 @@ After=network.target postgresql.service
 [Service]
 User=arabic
 Group=arabic
-WorkingDirectory=/home/arabic/app/backend
-EnvironmentFile=/home/arabic/app/.env
-ExecStart=/home/arabic/app/backend/.venv/bin/gunicorn config.wsgi:application \
+WorkingDirectory=/home/arabic/current/backend
+EnvironmentFile=/home/arabic/shared/.env
+ExecStart=/home/arabic/current/backend/.venv/bin/gunicorn config.wsgi:application \
     --bind 127.0.0.1:8000 --workers 3 --timeout 180 \
     --access-logfile - --error-logfile -
 Restart=on-failure

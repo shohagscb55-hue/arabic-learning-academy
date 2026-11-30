@@ -70,3 +70,57 @@ class ContractTests(ApiTestCase):
                      "/api/v1/exercises/questions/{id}/check/", "/api/v1/vocabulary/saved/"]:
             self.assertIn(path, schema["paths"])
         self.assertIn("Error", schema["components"]["schemas"])
+
+
+class OpsTests(ApiTestCase):
+    """Milestone 13: readiness endpoint and ops_check."""
+
+    def test_readiness_endpoint(self):
+        r = self.client.get("/api/v1/health/ready/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json(), {"status": "ok", "checks": {"database": True, "cache": True, "disk": True}})
+
+    def test_readiness_fails_when_a_check_fails(self):
+        from unittest import mock
+
+        from core import ops
+        with mock.patch.dict(ops.READINESS, {"database": lambda: (_ for _ in ()).throw(RuntimeError("db down"))}):
+            r = self.client.get("/api/v1/health/ready/")
+        self.assertEqual((r.status_code, r.json()["checks"]["database"]), (503, False))
+        self.assertNotIn("db down", r.content.decode())  # no internals leaked
+
+    def test_ops_check_reports_backup_age_and_errors(self):
+        import io
+        import os
+        import tempfile
+        import time
+        from pathlib import Path
+
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        from core.ops import recent_errors
+        with tempfile.TemporaryDirectory() as d:
+            old = Path(d) / "db-20200101-000000.dump"
+            old.write_text("x")
+            os.utime(old, (time.time() - 3 * 86400, time.time() - 3 * 86400))
+            out = io.StringIO()
+            with self.assertRaises(CommandError):
+                call_command("ops_check", "--backup-dir", d, stdout=out)
+            self.assertIn("FAIL backup", out.getvalue())
+            log = Path(d) / "errors.log"
+            now = time.strftime("%Y-%m-%d %H:%M:%S")
+            log.write_text(f"{now},1 WARNING django.request: Not Found: /x\n{now},2 ERROR django.request: Internal Server Error: /y\n",
+                           encoding="utf-8")
+            self.assertEqual(recent_errors(log), 1)  # warnings (404s) do not count
+
+    def test_expected_503_is_not_logged_as_error(self):
+        import logging
+
+        from core.logging_filters import SkipExpected503
+        f = SkipExpected503()
+        rec = logging.LogRecord("django.request", logging.ERROR, __file__, 1, "x", None, None)
+        rec.status_code = 503
+        self.assertFalse(f.filter(rec))
+        rec.status_code = 500
+        self.assertTrue(f.filter(rec))

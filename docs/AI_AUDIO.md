@@ -46,7 +46,7 @@ expire after 10 minutes and are still served through the authenticated API; audi
 `manage.py enqueue_audio` queues everything that has no audio yet. Nothing is spent until the worker runs:
 
 ```bash
-*/5 * * * * cd /home/arabic/app/backend && .venv/bin/python manage.py run_tts_jobs --limit 50 --budget 3000
+*/5 * * * * cd /home/arabic/current/backend && .venv/bin/python manage.py run_tts_jobs --limit 50 --budget 3000
 ```
 
 Temporary provider errors are retried after 5, then 10 minutes, and the job fails after 3 attempts;

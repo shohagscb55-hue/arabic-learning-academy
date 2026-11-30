@@ -14,7 +14,9 @@ def health(request):
 API_V1_APPS = ["accounts", "courses", "textbooks", "vocabulary", "saudi_arabic", "culture", "examinations",
                "progress", "youtube", "ai_teacher", "audio", "notifications", "core", "subscriptions"]
 
-api_v1 = [path("health/", health, name="health")]
+from core.ops import ready  # noqa: E402
+
+api_v1 = [path("health/", health, name="health"), path("health/ready/", ready, name="health-ready")]
 api_v1 += [path("", include(f"{app}.urls")) for app in API_V1_APPS]
 api_v1 += [
     path("admin/", include("accounts.admin_urls")),

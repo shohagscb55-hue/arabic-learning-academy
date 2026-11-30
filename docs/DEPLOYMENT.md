@@ -1,119 +1,133 @@
 # Production deployment (VPS + CloudPanel + Nginx + HTTPS)
 
-Layout used below (adjust paths/domain): Linux user `arabic`, code in `/home/arabic/app`, domain
-`arabic.example.com`. Only Nginx is public; Next.js listens on `127.0.0.1:3000`, Django on `127.0.0.1:8000`.
+Linux user `arabic`, domain `arabic.example.com` (adjust). Only Nginx is public; Next.js listens on
+`127.0.0.1:3000`, Django (gunicorn) on `127.0.0.1:8000`.
 
 ```
-browser ──HTTPS──> Nginx ──> Next.js :3000 ──> Django :8000 ──> PostgreSQL
-                     └──> /admin, /static, /media/audio  (Django admin + public audio)
+browser / Android app ──HTTPS──> Nginx ──> Next.js :3000 ──> Django :8000 ──> PostgreSQL, Redis
+                                   ├──> /api/v1/  (Android app, direct)
+                                   └──> /admin, /static, /media/audio
 ```
 
-## 1. Server packages
+Release layout (deploys are atomic and can be rolled back):
+
+```
+/home/arabic/repo            mirror clone of the git repository
+/home/arabic/releases/<id>   one directory per release (code, its venv, built website)
+/home/arabic/current  ->     the live release (systemd units and nginx point here)
+/home/arabic/shared/.env     secrets (chmod 600), linked into every release
+/home/arabic/media  /logs  /backups
+```
+
+## 1. Server packages and databases
 
 ```bash
 sudo apt update
-sudo apt install -y python3.12 python3.12-venv postgresql nodejs npm
-```
-Node.js must be ≥ 20.9 (use NodeSource or CloudPanel's Node.js site type if the distro version is older).
-
-## 2. PostgreSQL
-
-```bash
+sudo apt install -y python3.12 python3.12-venv postgresql redis-server nodejs npm git curl rclone
 sudo -u postgres psql -c "CREATE USER arabic WITH PASSWORD 'STRONG_PASSWORD';"
 sudo -u postgres psql -c "CREATE DATABASE arabic_academy OWNER arabic;"
 ```
-Note: CloudPanel's *Databases* screen manages MySQL/MariaDB only, so PostgreSQL is installed and managed
-with the commands above, outside CloudPanel.
+Node.js must be ≥ 20.9. CloudPanel's *Databases* screen manages MySQL only, so PostgreSQL is managed with
+the commands above. Redis is required in production (shared rate limits and cache).
 
-## 3. Backend
+## 2. First install
 
 ```bash
 sudo -iu arabic
-git clone <your repo> app && cd app/backend
-python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp ../.env.example ../.env && nano ../.env   # repository-root .env: SECRET_KEY, DATABASE_URL, domain, API keys
-mkdir -p /home/arabic/media /home/arabic/logs /home/arabic/backups
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py collectstatic --noinput
-.venv/bin/python manage.py seed_content
+mkdir -p shared media logs backups releases
+git clone --mirror <your repo url> repo
+cp <checkout>/.env.example shared/.env && chmod 600 shared/.env && nano shared/.env
+#   DJANGO_SECRET_KEY, DJANGO_DEBUG=0, DJANGO_ALLOWED_HOSTS, DATABASE_URL=postgres://..., REDIS_URL,
+#   DJANGO_MEDIA_ROOT=/home/arabic/media, DJANGO_LOG_DIR=/home/arabic/logs, SITE_URL, ADMIN_EMAILS,
+#   e-mail settings, API keys (see the comments in .env.example)
+echo "REVALIDATE_SECRET=$(openssl rand -hex 32)" > shared/web.env   # put the same value in WEB_REVALIDATE_SECRET
+echo "ANDROID_SHA256_FINGERPRINTS=" >> shared/web.env
+chmod 600 shared/web.env   # website-only values (the Next.js process never sees shared/.env)
+```
+
+Simplest first deploy: check out the repository once anywhere and run its deploy script with the services not
+installed yet (`RESTART_CMD=true`, health checks skipped):
+
+```bash
+git clone <your repo url> /tmp/bootstrap
+SKIP_BACKUP=1 RESTART_CMD=true HEALTH_URLS="" /tmp/bootstrap/infrastructure/deployment/deploy.sh main
+cd /home/arabic/current/backend
+.venv/bin/python manage.py seed_content          # starter curriculum from content/starter
 .venv/bin/python manage.py createsuperuser
 .venv/bin/python manage.py check --deploy
 ```
-Set `DJANGO_MEDIA_ROOT=/home/arabic/media` and `DJANGO_LOG_DIR=/home/arabic/logs` in `.env`.
-`chmod 600 /home/arabic/app/.env` — it holds the secret key and API keys.
 
-## 4. Frontend
+Then the services:
 
 ```bash
-cd /home/arabic/app/apps/web
-npm ci
-npm run build
-# standalone output needs static assets copied next to it:
-cp -r .next/static .next/standalone/.next/static
-cp -r public .next/standalone/public
+sudo cp /home/arabic/current/infrastructure/deployment/arabic-*.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now arabic-backend arabic-frontend
+# allow the deploy script to restart them without a password:
+echo 'arabic ALL=(root) NOPASSWD: /usr/bin/systemctl restart arabic-backend arabic-frontend' | sudo tee /etc/sudoers.d/arabic
 ```
 
-The build does not call the API: public pages (`/bn`, `/en`, `/ar`) are rendered on their first visit and
-then cached (ISR). They refresh every 5 minutes, and immediately after an editor changes content when
-`WEB_REVALIDATE_URL` + `WEB_REVALIDATE_SECRET` (Django) and `REVALIDATE_SECRET` (Next.js, same value) are set.
-Set `SITE_URL` to the real https origin; it is used for canonical links, hreflang, Open Graph and
-`/sitemap.xml`. After deploying, submit `https://<domain>/sitemap.xml` in Google Search Console.
+## 3. Nginx / CloudPanel / HTTPS
 
-## 5. Services
-
-```bash
-sudo cp /home/arabic/app/infrastructure/deployment/arabic-backend.service /etc/systemd/system/
-sudo cp /home/arabic/app/infrastructure/deployment/arabic-frontend.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now arabic-backend arabic-frontend
-systemctl status arabic-backend arabic-frontend
-```
-(PM2 works too: `pm2 start .next/standalone/server.js --name arabic-frontend` with the same env vars.)
-
-## 6. Nginx / CloudPanel / HTTPS
-
-1. CloudPanel → *Add Site* → *Create a Reverse Proxy* → domain `arabic.example.com`, reverse proxy URL `http://127.0.0.1:3000`.
+1. CloudPanel → *Add Site* → *Create a Reverse Proxy* → domain, reverse proxy URL `http://127.0.0.1:3000`.
 2. *SSL/TLS* → *New Let's Encrypt Certificate*.
-3. *Vhost* → add the `/admin/`, `/static/`, `/media/audio/` and `/media/` location blocks from
-   [infrastructure/nginx/nginx.conf](../infrastructure/nginx/nginx.conf), plus `client_max_body_size 12m;` and `proxy_read_timeout 180s;`.
+3. *Vhost* → add the location blocks from [infrastructure/nginx/nginx.conf](../infrastructure/nginx/nginx.conf)
+   (`/api/v1/`, `/api/revalidate` (local only), `/admin/`, `/static/`, `/media/audio/`, `/media/`), plus
+   `client_max_body_size 12m;` and `proxy_read_timeout 180s;`.
 
-Without CloudPanel, use `infrastructure/nginx/nginx.conf` directly and obtain a certificate with certbot.
+Without CloudPanel, use `nginx.conf` directly with certbot. Nginx must pass
+`X-Forwarded-For $proxy_add_x_forwarded_for` and the backend must have `DRF_NUM_PROXIES=1`.
 
-Important: Nginx must pass `X-Forwarded-For $proxy_add_x_forwarded_for` and the backend must have
-`DRF_NUM_PROXIES=1`, otherwise rate limits apply to all users together.
+The website build does not call the API: public pages are rendered on first visit and cached (ISR, refreshed
+every 5 minutes and immediately on content changes when `WEB_REVALIDATE_URL`/`WEB_REVALIDATE_SECRET` and
+`REVALIDATE_SECRET` are set). Submit `https://<domain>/sitemap.xml` in Google Search Console.
 
-## 7. Backups
+## 4. Updating (and rolling back)
 
 ```bash
-chmod +x /home/arabic/app/infrastructure/deployment/backup.sh
-crontab -e     # as user arabic
-15 3 * * * /home/arabic/app/infrastructure/deployment/backup.sh >> /home/arabic/logs/backup.log 2>&1
-30 3 * * * cd /home/arabic/app/backend && .venv/bin/python manage.py purge_deleted_accounts >> /home/arabic/logs/purge.log 2>&1
+/home/arabic/current/infrastructure/deployment/deploy.sh main      # or a tag / commit
+```
+
+Builds the new release next to the live one, backs up the database, migrates, switches, restarts and checks
+`/api/v1/health/ready/` and the home page. If a check fails it switches back to the previous release by
+itself (exit code 1). Manual rollback: `infrastructure/deployment/rollback.sh [release-id]`. Details and the
+rules for safe migrations: [RUNBOOK.md](RUNBOOK.md).
+
+## 5. Scheduled jobs (crontab of user arabic)
+
+```bash
+# backups (database + media, verified, copied off-site when RCLONE_REMOTE is set)
+15 3 * * * /home/arabic/current/infrastructure/deployment/backup.sh >> /home/arabic/logs/backup.log 2>&1
+# operational checks; e-mails ADMIN_EMAILS when something fails
+*/15 * * * * cd /home/arabic/current/backend && BACKUP_DIR=/home/arabic/backups .venv/bin/python manage.py ops_check --quiet --mail >> /home/arabic/logs/ops.log 2>&1
+30 3 * * * cd /home/arabic/current/backend && .venv/bin/python manage.py purge_deleted_accounts >> /home/arabic/logs/purge.log 2>&1
 # Daily study reminder push for app users who have not studied today (Riyadh evening)
-0 19 * * * cd /home/arabic/app/backend && .venv/bin/python manage.py send_study_reminders >> /home/arabic/logs/push.log 2>&1
+0 19 * * * cd /home/arabic/current/backend && .venv/bin/python manage.py send_study_reminders >> /home/arabic/logs/push.log 2>&1
 # Text-to-speech queue (spends provider credits within the budget)
-*/5 * * * * cd /home/arabic/app/backend && .venv/bin/python manage.py run_tts_jobs --limit 50 --budget 3000 >> /home/arabic/logs/tts.log 2>&1
+*/5 * * * * cd /home/arabic/current/backend && .venv/bin/python manage.py run_tts_jobs --limit 50 --budget 3000 >> /home/arabic/logs/tts.log 2>&1
 # Legal culture topics whose official source must be checked again (exit code 1 = action needed)
-0 7 * * * cd /home/arabic/app/backend && .venv/bin/python manage.py culture_review_due --fail >> /home/arabic/logs/culture-review.log 2>&1
+0 7 * * * cd /home/arabic/current/backend && .venv/bin/python manage.py culture_review_due --fail >> /home/arabic/logs/culture-review.log 2>&1
 ```
-Copy `/home/arabic/backups` off the server regularly (rclone, object storage). Test a restore once.
 
-## 8. Updating
+Log rotation: `sudo cp /home/arabic/current/infrastructure/deployment/logrotate.conf /etc/logrotate.d/arabic`.
 
-```bash
-cd /home/arabic/app && git pull
-cd backend && .venv/bin/pip install -r requirements.txt && .venv/bin/python manage.py migrate && .venv/bin/python manage.py collectstatic --noinput
-cd ../apps/web && npm ci && npm run build && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public
-sudo systemctl restart arabic-backend arabic-frontend
-```
+## 6. Monitoring
+
+- Uptime monitor (UptimeRobot, Better Stack, …) on `https://<domain>/api/v1/health/ready/` (database,
+  migrations, cache, disk; 503 when any fails) and on `https://<domain>/bn`.
+- `ops_check` every 15 minutes (above): backup age, failed TTS jobs, overdue legal reviews, AI budget, recent
+  server errors.
+- Server errors (HTTP 500) are e-mailed to `ADMIN_EMAILS` once e-mail is configured; deliberate 503s
+  ("feature not configured") are not.
+- AI cost: `/api/v1/admin/ai-usage/` and the content panel; set a spend limit in the Anthropic Console too.
 
 ## Security checklist
 
-- [ ] `DJANGO_DEBUG=0`, unique `DJANGO_SECRET_KEY`, correct `DJANGO_ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS`
-- [ ] `.env` is `chmod 600` and not in git
-- [ ] Ports 3000 / 8000 / 5432 closed in the firewall (only 80/443 and SSH open)
-- [ ] HTTPS certificate active; HSTS header present
-- [ ] `ANTHROPIC_API_KEY` only in backend `.env`; set a monthly spend limit in the Anthropic Console
-- [ ] `AI_DAILY_MESSAGE_LIMIT` and throttles set to sensible values
-- [ ] Backups running and copied off-server
-- [ ] Legal culture topics reviewed against official sources; set `source_checked_on` in /admin
+- [ ] `DJANGO_DEBUG=0`, unique `DJANGO_SECRET_KEY` (≥ 50 random characters), correct `DJANGO_ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS`
+- [ ] `shared/.env` is `chmod 600` and not in git
+- [ ] Firewall: only 80/443 and SSH open (3000 / 8000 / 5432 / 6379 closed)
+- [ ] HTTPS active, HSTS header present
+- [ ] `ANTHROPIC_API_KEY` only in `.env`; monthly spend limit set in the Anthropic Console
+- [ ] AI quotas (`AI_DAILY_*`, `AI_MONTHLY_BUDGET_USD`) and throttles set
+- [ ] Backups running, copied off-server, restore drill done (RUNBOOK.md)
+- [ ] Legal culture topics checked against official sources (content panel / admin)
+- [ ] ZAP baseline scan against staging (docs/SECURITY_REPORT.md)
