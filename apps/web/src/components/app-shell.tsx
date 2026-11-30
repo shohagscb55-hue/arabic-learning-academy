@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpen, BookText, Bot, ClipboardCheck, ClipboardList, GraduationCap, Headphones, Landmark, LayoutDashboard, LogOut, Menu, MessagesSquare, Mic, PlayCircle, Rocket, RotateCcw, Settings, TrendingUp } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -64,9 +65,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 function Brand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-3 px-2">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-sidebar-primary text-xl text-sidebar-primary-foreground">
-        <span lang="ar" className="arabic leading-none">ع</span>
-      </span>
+      <Image src="/logo-mark.png" alt="" width={40} height={40} priority className="size-10 rounded-xl" />
       <span className="leading-tight">
         <span className="block font-bold text-sidebar-foreground">আরবি একাডেমি</span>
         <span dir="rtl" lang="ar" className="arabic block text-sm text-sidebar-foreground/70">أَكَادِيمِيَّة العَرَبِيَّة</span>

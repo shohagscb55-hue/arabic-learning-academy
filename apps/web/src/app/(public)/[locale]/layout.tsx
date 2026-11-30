@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     applicationName: t.site.name,
     alternates: alternates(locale, ""),
     formatDetection: { telephone: false },
+    openGraph: { siteName: t.site.name, images: [{ url: "/og-logo.png", width: 1200, height: 630, alt: t.site.name }] },
   };
 }
 

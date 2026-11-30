@@ -31,6 +31,7 @@ export function openGraph(locale: Locale, path: string, title: string, descripti
     url: absolute(`/${locale}${path}`),
     locale: ogLocale[locale],
     alternateLocale: locales.filter((l) => l !== locale).map((l) => ogLocale[l]),
+    images: [{ url: "/og-logo.png", width: 1200, height: 630, alt: siteName }],
   };
 }
 

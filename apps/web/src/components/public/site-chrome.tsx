@@ -1,4 +1,5 @@
 import { Menu } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { LocaleSwitcher } from "@/components/public/locale-switcher";
@@ -29,7 +30,7 @@ export function SiteHeader({ locale, t, locales }: { locale: Locale; t: Dictiona
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">{t.nav.home}</a>
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href={`/${locale}`} className="flex min-w-0 items-center gap-2 font-bold text-primary">
-          <span className="arabic text-2xl leading-none" aria-hidden>ع</span>
+          <Image src="/logo-mark.png" alt="" width={40} height={40} priority className="size-10 rounded-lg" />
           <span className="truncate">{t.site.name}</span>
         </Link>
         <nav aria-label={t.nav.menu} className="hidden flex-1 items-center gap-1 md:flex">
