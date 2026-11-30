@@ -4891,6 +4891,105 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/subscriptions/google-play/rtdn/:
+    post:
+      operationId: subscriptions_google_play_rtdn_create
+      description: |-
+        Pub/Sub push endpoint for Real-time Developer Notifications. The push subscription URL carries a secret:
+        https://<domain>/api/v1/subscriptions/google-play/rtdn/?token=<GOOGLE_PLAY_RTDN_TOKEN>
+      tags:
+      - subscriptions
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+  /api/v1/subscriptions/google-play/verify/:
+    post:
+      operationId: subscriptions_google_play_verify_create
+      description: The app calls this right after a Play purchase. The server checks
+        the token with Google.
+      tags:
+      - subscriptions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+  /api/v1/subscriptions/me/:
+    get:
+      operationId: subscriptions_me_retrieve
+      tags:
+      - subscriptions
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MySubscription'
+          description: ''
+  /api/v1/subscriptions/plans/:
+    get:
+      operationId: subscriptions_plans_retrieve
+      tags:
+      - subscriptions
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plans'
+          description: ''
   /api/v1/units/:
     get:
       operationId: units_list
@@ -8419,6 +8518,14 @@ components:
         * `bn` - বাংলা
         * `en` - English
         * `ar` - العربية
+    IntervalEnum:
+      enum:
+      - month
+      - year
+      type: string
+      description: |-
+        * `month` - Monthly
+        * `year` - Yearly
     LearningNote:
       type: object
       properties:
@@ -9282,6 +9389,26 @@ components:
         * `grammar` - Grammar help and sentence correction
         * `pronunciation` - Pronunciation coach
         * `review` - Revise my mistakes and saved words
+    MySubscription:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        entitlements:
+          type: array
+          items:
+            type: string
+        subscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+        obfuscated_account_id:
+          type: string
+      required:
+      - enabled
+      - entitlements
+      - obfuscated_account_id
+      - subscriptions
     NextLesson:
       type: object
       properties:
@@ -10372,6 +10499,60 @@ components:
           format: binary
       required:
       - photo
+    Plan:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        name_bn:
+          type: string
+          maxLength: 120
+        name_en:
+          type: string
+          maxLength: 120
+        description_bn:
+          type: string
+        price_minor:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Price in the smallest unit (halalas, poisha); shown for information
+        currency:
+          type: string
+          maxLength: 3
+        interval:
+          $ref: '#/components/schemas/IntervalEnum'
+        entitlements:
+          description: e.g. ["premium_content", "ai_plus"]
+        google_play_product_id:
+          type: string
+          nullable: true
+          maxLength: 100
+      required:
+      - code
+      - currency
+      - description_bn
+      - entitlements
+      - google_play_product_id
+      - interval
+      - name_bn
+      - name_en
+      - price_minor
+    Plans:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plan'
+      required:
+      - enabled
+      - plans
     PlatformEnum:
       enum:
       - android
@@ -10380,6 +10561,14 @@ components:
       description: |-
         * `android` - Android
         * `ios` - iOS
+    ProviderEnum:
+      enum:
+      - google_play
+      - manual
+      type: string
+      description: |-
+        * `google_play` - Google Play
+        * `manual` - Granted by an admin
     PublicChapter:
       type: object
       properties:
@@ -11400,6 +11589,57 @@ components:
             $ref: '#/components/schemas/ExamAnswerRequest'
       required:
       - answers
+    Subscription:
+      type: object
+      properties:
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/Plan'
+          readOnly: true
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        status:
+          $ref: '#/components/schemas/SubscriptionStatusEnum'
+        current_period_end:
+          type: string
+          format: date-time
+          nullable: true
+        auto_renew:
+          type: boolean
+        is_entitled:
+          type: boolean
+          readOnly: true
+        is_test:
+          type: boolean
+          description: Google Play license-tester purchase
+      required:
+      - auto_renew
+      - current_period_end
+      - is_entitled
+      - is_test
+      - plan
+      - provider
+      - status
+    SubscriptionStatusEnum:
+      enum:
+      - active
+      - grace
+      - on_hold
+      - paused
+      - canceled
+      - expired
+      - pending
+      - revoked
+      type: string
+      description: |-
+        * `active` - Active
+        * `grace` - Payment problem, still active (grace period)
+        * `on_hold` - On hold (payment failed)
+        * `paused` - Paused
+        * `canceled` - Canceled (active until the period ends)
+        * `expired` - Expired
+        * `pending` - Pending payment
+        * `revoked` - Revoked / refunded
     TTSJob:
       type: object
       properties:
@@ -11929,6 +12169,15 @@ components:
         display_name:
           type: string
           maxLength: 120
+    VerifyRequest:
+      type: object
+      properties:
+        purchase_token:
+          type: string
+          minLength: 1
+          maxLength: 512
+      required:
+      - purchase_token
     VerifyResult:
       type: object
       properties:

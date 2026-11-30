@@ -365,3 +365,8 @@ APP_LATEST_VERSION = os.getenv("APP_LATEST_VERSION", "1.0.0")
 APP_STORE_URL = os.getenv("APP_STORE_URL", "")
 EXPO_ACCESS_TOKEN = os.getenv("EXPO_ACCESS_TOKEN", "")      # only for Expo "enhanced push security"
 
+# Subscriptions (off until the owner decides on plans, prices and payment providers)
+SUBSCRIPTIONS_ENABLED = env_bool("SUBSCRIPTIONS_ENABLED", False)
+GOOGLE_PLAY_PACKAGE = os.getenv("GOOGLE_PLAY_PACKAGE", "com.arabicacademy.app")
+GOOGLE_PLAY_SERVICE_ACCOUNT_FILE = os.getenv("GOOGLE_PLAY_SERVICE_ACCOUNT_FILE", "")
+GOOGLE_PLAY_RTDN_TOKEN = os.getenv("GOOGLE_PLAY_RTDN_TOKEN", "")  # secret in the Pub/Sub push URL

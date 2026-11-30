@@ -27,6 +27,7 @@ explanation language everywhere; Arabic is always rendered RTL in its own block.
 - AI teacher (modes, quotas, costs) and audio engine: [docs/AI_AUDIO.md](docs/AI_AUDIO.md)
 - Android app: [docs/MOBILE.md](docs/MOBILE.md)
 - Admin, roles and content workflow: [docs/CMS.md](docs/CMS.md)
+- Subscriptions (off by default) and Google Play Billing: [docs/SUBSCRIPTIONS.md](docs/SUBSCRIPTIONS.md)
 
 ## Copyright
 

@@ -43,6 +43,9 @@ def estimate_cost(model: str, *, input_tokens=0, output_tokens=0, cache_read_tok
 def tier(user) -> str:
     if user.has_role("premium_student") or user.can_manage_content:
         return "premium"
+    if settings.SUBSCRIPTIONS_ENABLED:
+        from subscriptions.entitlements import has
+        return "premium" if has(user, "ai_plus") else "free"
     return "free"
 
 

@@ -1512,6 +1512,75 @@ export interface paths {
         patch: operations["saudi_expressions_partial_update"];
         trace?: never;
     };
+    "/api/v1/subscriptions/google-play/rtdn/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Pub/Sub push endpoint for Real-time Developer Notifications. The push subscription URL carries a secret:
+         *     https://<domain>/api/v1/subscriptions/google-play/rtdn/?token=<GOOGLE_PLAY_RTDN_TOKEN>
+         */
+        post: operations["subscriptions_google_play_rtdn_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/google-play/verify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The app calls this right after a Play purchase. The server checks the token with Google. */
+        post: operations["subscriptions_google_play_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["subscriptions_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/plans/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["subscriptions_plans_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/": {
         parameters: {
             query?: never;
@@ -2687,6 +2756,12 @@ export interface components {
          * @enum {string}
          */
         InterfaceLanguageEnum: "bn" | "en" | "ar";
+        /**
+         * @description * `month` - Monthly
+         *     * `year` - Yearly
+         * @enum {string}
+         */
+        IntervalEnum: "month" | "year";
         LearningNote: {
             readonly id: number;
             title: string;
@@ -2989,6 +3064,12 @@ export interface components {
          * @enum {string}
          */
         ModeEnum: "free" | "lesson" | "roleplay" | "quiz" | "grammar" | "pronunciation" | "review";
+        MySubscription: {
+            enabled: boolean;
+            entitlements: string[];
+            subscriptions: components["schemas"]["Subscription"][];
+            obfuscated_account_id: string;
+        };
         NextLesson: {
             id: number;
             title_bn: string;
@@ -3500,12 +3581,38 @@ export interface components {
             /** Format: binary */
             photo: string;
         };
+        Plan: {
+            code: string;
+            name_bn: string;
+            name_en: string;
+            description_bn: string;
+            /**
+             * Format: int64
+             * @description Price in the smallest unit (halalas, poisha); shown for information
+             */
+            price_minor: number;
+            currency: string;
+            interval: components["schemas"]["IntervalEnum"];
+            /** @description e.g. ["premium_content", "ai_plus"] */
+            entitlements: unknown;
+            google_play_product_id: string | null;
+        };
+        Plans: {
+            enabled: boolean;
+            plans: components["schemas"]["Plan"][];
+        };
         /**
          * @description * `android` - Android
          *     * `ios` - iOS
          * @enum {string}
          */
         PlatformEnum: "android" | "ios";
+        /**
+         * @description * `google_play` - Google Play
+         *     * `manual` - Granted by an admin
+         * @enum {string}
+         */
+        ProviderEnum: "google_play" | "manual";
         PublicChapter: {
             readonly id: number;
             slug: string;
@@ -3887,6 +3994,29 @@ export interface components {
         SubmitExamRequest: {
             answers: components["schemas"]["ExamAnswerRequest"][];
         };
+        Subscription: {
+            readonly plan: components["schemas"]["Plan"];
+            provider: components["schemas"]["ProviderEnum"];
+            status: components["schemas"]["SubscriptionStatusEnum"];
+            /** Format: date-time */
+            current_period_end: string | null;
+            auto_renew: boolean;
+            readonly is_entitled: boolean;
+            /** @description Google Play license-tester purchase */
+            is_test: boolean;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `grace` - Payment problem, still active (grace period)
+         *     * `on_hold` - On hold (payment failed)
+         *     * `paused` - Paused
+         *     * `canceled` - Canceled (active until the period ends)
+         *     * `expired` - Expired
+         *     * `pending` - Pending payment
+         *     * `revoked` - Revoked / refunded
+         * @enum {string}
+         */
+        SubscriptionStatusEnum: "active" | "grace" | "on_hold" | "paused" | "canceled" | "expired" | "pending" | "revoked";
         TTSJob: {
             readonly id: number;
             /** @description vocabulary, expression, vocabulary_example, expression_example */
@@ -4086,6 +4216,9 @@ export interface components {
             email?: (string) | null;
             phone?: (string) | null;
             display_name?: string;
+        };
+        VerifyRequest: {
+            purchase_token: string;
         };
         VerifyResult: {
             message_bn: string;
@@ -8602,6 +8735,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArabicExpression"];
+                };
+            };
+        };
+    };
+    subscriptions_google_play_rtdn_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (see `error.code`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    subscriptions_google_play_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VerifyRequest"];
+                "multipart/form-data": components["schemas"]["VerifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscription"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    subscriptions_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySubscription"];
+                };
+            };
+        };
+    };
+    subscriptions_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plans"];
                 };
             };
         };

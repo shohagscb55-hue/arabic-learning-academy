@@ -1,5 +1,8 @@
 from django.db.models import Count, Prefetch, Q
 from rest_framework import permissions, viewsets
+from rest_framework.response import Response
+
+from core.exceptions import error_response
 from rest_framework.exceptions import PermissionDenied
 
 from core.models import PublishStatus
@@ -93,6 +96,7 @@ class ChapterViewSet(viewsets.ModelViewSet):
 class LessonViewSet(viewsets.ModelViewSet):
     """Shared lessons are read-only for learners; learners may create/edit/delete their own references."""
 
+    queryset = Lesson.objects.none()  # for schema generation; get_queryset() scopes per user
     filterset_fields = {
         "chapter": ["exact"], "chapter__unit": ["exact"], "chapter__unit__course__slug": ["exact"],
         "chapter__unit__course__track": ["exact"], "skill": ["exact"], "topic": ["exact"], "book_volume": ["exact"],
@@ -120,6 +124,14 @@ class LessonViewSet(viewsets.ModelViewSet):
         ctx = super().get_serializer_context()
         ctx["progress"] = progress_map(self.request.user)
         return ctx
+
+    def retrieve(self, request, *args, **kwargs):
+        from subscriptions.entitlements import can_open_lesson
+        lesson = self.get_object()
+        if not can_open_lesson(request.user, lesson):
+            return error_response("premium_required", 403, message_bn="এই পাঠটি প্রিমিয়াম সদস্যদের জন্য।",
+                                  title_bn=lesson.title_bn)
+        return Response(self.get_serializer(lesson).data)
 
     def perform_create(self, serializer):
         user = self.request.user

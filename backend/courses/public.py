@@ -166,6 +166,14 @@ class PublicLessonSerializer(PublicLessonSummarySerializer):
     def get_exercise_count(self, obj) -> int:
         return obj.exercises.count()
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        from django.conf import settings
+        data["premium_locked"] = settings.SUBSCRIPTIONS_ENABLED and not instance.chapter.unit.course.is_free
+        if data["premium_locked"]:  # title and outline stay visible; the lesson itself is for members
+            data.update(explanation="", blocks=[], vocabulary=[], expressions=[], dialogues=[], audio=[])
+        return data
+
 
 @extend_schema(tags=["public"], parameters=[LANG_PARAM])
 class PublicCourseList(PublicAPIMixin, generics.ListAPIView):

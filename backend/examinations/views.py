@@ -54,6 +54,10 @@ class ExerciseViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         lessons = Lesson.objects.filter(visible_lessons_q(self.request.user))
+        from django.conf import settings as dj_settings
+        from subscriptions.entitlements import has
+        if dj_settings.SUBSCRIPTIONS_ENABLED and not has(self.request.user, "premium_content"):
+            lessons = lessons.filter(Q(chapter__unit__course__is_free=True) | Q(created_by__isnull=False))
         return Exercise.objects.filter(Q(lesson__isnull=True) | Q(lesson__in=lessons)).prefetch_related(
             Prefetch("questions", queryset=_questions_qs()))
 
@@ -95,6 +99,11 @@ class QuestionViewSet(viewsets.GenericViewSet):
     def check(self, request, pk=None):
         """Instant feedback in Bengali for one practice answer."""
         question = self.get_object()
+        lesson = question.exercise.lesson if question.exercise_id else None
+        if lesson is not None:
+            from subscriptions.entitlements import can_open_lesson
+            if not can_open_lesson(request.user, lesson):
+                return error_response("premium_required", 403, message_bn="এই অনুশীলন প্রিমিয়াম সদস্যদের জন্য।")
         ser = CheckAnswerSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         result = grade(question, **ser.validated_data)
