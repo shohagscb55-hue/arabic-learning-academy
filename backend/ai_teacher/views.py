@@ -5,6 +5,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.exceptions import error_response
+from core.permissions import IsAdminRole
+
+from . import usage
 from core.throttles import AIRateThrottle
 
 from .models import AIConversation
@@ -47,8 +50,42 @@ class AIConversationViewSet(viewsets.ModelViewSet):
             reply = send_message(request.user, conversation, ser.validated_data["content"],
                                  ser.validated_data["input_mode"])
         except AIProviderError as exc:
-            return error_response("ai_provider_error", exc.status, message_bn=exc.message_bn, retryable=exc.retryable)
+            return error_response(exc.code, exc.status, message_bn=exc.message_bn, retryable=exc.retryable)
         return Response(AIMessageSerializer(reply).data)
+
+
+@extend_schema(tags=["ai"], responses={200: inline_serializer("AIUsageToday", {
+    "tier": drf_serializers.ChoiceField(choices=["free", "premium"]), "messages_today": drf_serializers.IntegerField(),
+    "message_limit": drf_serializers.IntegerField(), "messages_left": drf_serializers.IntegerField(),
+    "cost_today_usd": drf_serializers.CharField(), "cost_limit_usd": drf_serializers.CharField()})})
+class AIUsageView(APIView):
+    """The learner's AI allowance for today."""
+
+    def get(self, request):
+        return Response(usage.quota_status(request.user).as_dict())
+
+
+@extend_schema(tags=["admin"], responses={200: inline_serializer("AIUsageReport", {
+    "month_cost_usd": drf_serializers.CharField(), "month_budget_usd": drf_serializers.CharField(),
+    "days": inline_serializer("AIUsageDay", {
+        "date": drf_serializers.DateField(), "calls": drf_serializers.IntegerField(),
+        "learners": drf_serializers.IntegerField(), "errors": drf_serializers.IntegerField(),
+        "fallbacks": drf_serializers.IntegerField(), "input_tokens": drf_serializers.IntegerField(),
+        "output_tokens": drf_serializers.IntegerField(), "cache_read_tokens": drf_serializers.IntegerField(),
+        "cost_usd": drf_serializers.CharField()}, many=True)})})
+class AIUsageReportView(APIView):
+    """Daily AI calls, tokens and estimated cost for the whole site (admins only)."""
+
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        try:
+            days = max(1, min(90, int(request.query_params.get("days", 30))))
+        except ValueError:
+            days = 30
+        q = usage.quota_status(request.user)
+        return Response({"month_cost_usd": str(q.month_cost), "month_budget_usd": str(q.month_budget),
+                         "days": usage.daily_report(days)})
 
 
 @extend_schema(tags=["ai"], responses={200: inline_serializer("AIStatus", {

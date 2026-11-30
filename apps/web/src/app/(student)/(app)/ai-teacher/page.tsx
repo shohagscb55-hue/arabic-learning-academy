@@ -10,6 +10,7 @@ import { ErrorState, LoadingState, PageHeader } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { del, errorMessage, post, useApi, type Paginated } from "@/lib/api";
+import { bnNum } from "@/lib/labels";
 import type { AIConversation, Course } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,12 @@ const MODES = [
   { key: "quiz", title: "অনুশীলন", desc: "একটি একটি করে প্রশ্ন — আপনার স্তর অনুযায়ী।", emoji: "✍️" },
   { key: "roleplay", title: "সৌদি কথোপকথন", desc: "ট্যাক্সি, দোকান, অফিসে বাস্তব পরিস্থিতিতে কথা বলুন।", emoji: "🎭" },
   { key: "lesson", title: "পাঠ শিখুন", desc: "নির্দিষ্ট একটি পাঠ ধাপে ধাপে শিখুন।", emoji: "📘" },
+  { key: "grammar", title: "ব্যাকরণ ও সংশোধন", desc: "আরবি বাক্য লিখুন — ভুল ঠিক করে বাংলায় কারণ বুঝিয়ে দেবে।", emoji: "🧩" },
+  { key: "pronunciation", title: "উচ্চারণ অনুশীলন", desc: "কঠিন আওয়াজ (ع ح ق ض…) বলে দেখুন, কীভাবে বলতে হয় শিখুন।", emoji: "🗣️" },
+  { key: "review", title: "ভুলগুলো ঝালাই", desc: "আপনার সাম্প্রতিক ভুল, দুর্বল বিষয় আর জমানো শব্দ থেকে প্রশ্ন।", emoji: "🔁" },
 ] as const;
+
+type Usage = { tier: "free" | "premium"; messages_today: number; message_limit: number; messages_left: number };
 
 const SCENARIOS: [string, string][] = [
   ["taxi", "🚕 ট্যাক্সি"], ["shop", "🛒 দোকান / দরদাম"], ["restaurant", "🍽️ রেস্টুরেন্ট"], ["manager", "👔 ম্যানেজার"],
@@ -56,7 +62,7 @@ function NewConversation() {
     <Card>
       <CardHeader><CardTitle>নতুন আলাপ শুরু করুন</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
           {MODES.map((m) => (
             <button key={m.key} onClick={() => setMode(m.key)}
               className={cn("rounded-xl border-2 p-3 text-start transition-colors", mode === m.key ? "border-emerald bg-accent" : "hover:border-emerald/40")}>
@@ -95,12 +101,19 @@ function NewConversation() {
 export default function AITeacherPage() {
   const { data, error, isLoading, mutate } = useApi<Paginated<AIConversation>>("ai/conversations/");
   const { data: status } = useApi<{ is_live: boolean }>("ai/status/");
+  const { data: usage } = useApi<Usage>("ai/usage/");
   return (
     <div className="space-y-5">
       <PageHeader titleAr="المُعَلِّم الذَّكِي" title="AI শিক্ষক" description="উস্তাদ বাংলায় বুঝিয়ে দেবেন, ভুল সংশোধন করবেন এবং আপনার শেখা পাঠ মনে রেখে রিভিশন করাবেন।" />
       {status && !status.is_live && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           ⚠️ AI শিক্ষক এখন পরীক্ষামূলক মোডে চলছে (আসল AI চালু নেই)। অ্যাডমিনকে সার্ভারে ANTHROPIC_API_KEY সেট করতে হবে।
+        </p>
+      )}
+      {usage && (
+        <p className="text-sm text-muted-foreground">
+          আজ বাকি আছে: <b className="text-foreground">{bnNum(usage.messages_left)}</b> / {bnNum(usage.message_limit)}টি বার্তা
+          {usage.tier === "premium" ? " (প্রিমিয়াম)" : ""}
         </p>
       )}
       <Suspense><NewConversation /></Suspense>

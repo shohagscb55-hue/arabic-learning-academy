@@ -448,7 +448,7 @@ export interface AIMessage {
 export interface AIConversation {
   id: number;
   title: string;
-  mode: "free" | "lesson" | "roleplay" | "quiz";
+  mode: "free" | "lesson" | "roleplay" | "quiz" | "grammar" | "pronunciation" | "review";
   mode_label: string;
   scenario: string;
   lesson: number | null;

@@ -7,6 +7,22 @@ info:
     Accept-Language (bn/en/ar) or ?lang= for localized titles and explanations; Bengali
     is the fallback.'
 paths:
+  /api/v1/admin/ai-usage/:
+    get:
+      operationId: admin_ai_usage_retrieve
+      description: Daily AI calls, tokens and estimated cost for the whole site (admins
+        only).
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIUsageReport'
+          description: ''
   /api/v1/admin/users/:
     get:
       operationId: admin_users_list
@@ -142,14 +158,20 @@ paths:
           type: string
           enum:
           - free
+          - grammar
           - lesson
+          - pronunciation
           - quiz
+          - review
           - roleplay
         description: |-
           * `free` - Ask the teacher
           * `lesson` - Teach a lesson
           * `roleplay` - Saudi conversation role-play
           * `quiz` - One-at-a-time exercises
+          * `grammar` - Grammar help and sentence correction
+          * `pronunciation` - Pronunciation coach
+          * `review` - Revise my mistakes and saved words
       - name: ordering
         required: false
         in: query
@@ -379,6 +401,201 @@ paths:
               schema:
                 $ref: '#/components/schemas/AIStatus'
           description: ''
+  /api/v1/ai/usage/:
+    get:
+      operationId: ai_usage_retrieve
+      description: The learner's AI allowance for today.
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIUsageToday'
+          description: ''
+  /api/v1/audio/jobs/:
+    get:
+      operationId: audio_jobs_list
+      description: The text-to-speech queue (content roles). Jobs are processed by
+        `manage.py run_tts_jobs`.
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: provider
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - done
+          - failed
+          - queued
+          - running
+          - skipped
+        description: |-
+          * `queued` - Queued
+          * `running` - Running
+          * `done` - Done
+          * `failed` - Failed
+          * `skipped` - Skipped
+      tags:
+      - audio
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTTSJobList'
+          description: ''
+  /api/v1/audio/jobs/{id}/:
+    get:
+      operationId: audio_jobs_retrieve
+      description: The text-to-speech queue (content roles). Jobs are processed by
+        `manage.py run_tts_jobs`.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this tts job.
+        required: true
+      tags:
+      - audio
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TTSJob'
+          description: ''
+  /api/v1/audio/jobs/enqueue/:
+    post:
+      operationId: audio_jobs_enqueue_create
+      description: The text-to-speech queue (content roles). Jobs are processed by
+        `manage.py run_tts_jobs`.
+      tags:
+      - audio
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnqueueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EnqueueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EnqueueRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TTSJob'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TTSJob'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+  /api/v1/audio/transcribe/:
+    post:
+      operationId: audio_transcribe_create
+      description: Speech-to-text for browsers without built-in recognition. Short
+        Arabic recordings only.
+      tags:
+      - audio
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TranscribeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranscribeResult'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
   /api/v1/auth/google/:
     post:
       operationId: auth_google_create
@@ -5770,6 +5987,75 @@ components:
       - is_live
       - model
       - provider
+    AIUsageDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        calls:
+          type: integer
+        learners:
+          type: integer
+        errors:
+          type: integer
+        fallbacks:
+          type: integer
+        input_tokens:
+          type: integer
+        output_tokens:
+          type: integer
+        cache_read_tokens:
+          type: integer
+        cost_usd:
+          type: string
+      required:
+      - cache_read_tokens
+      - calls
+      - cost_usd
+      - date
+      - errors
+      - fallbacks
+      - input_tokens
+      - learners
+      - output_tokens
+    AIUsageReport:
+      type: object
+      properties:
+        month_cost_usd:
+          type: string
+        month_budget_usd:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/AIUsageDay'
+      required:
+      - days
+      - month_budget_usd
+      - month_cost_usd
+    AIUsageToday:
+      type: object
+      properties:
+        tier:
+          $ref: '#/components/schemas/TierEnum'
+        messages_today:
+          type: integer
+        message_limit:
+          type: integer
+        messages_left:
+          type: integer
+        cost_today_usd:
+          type: string
+        cost_limit_usd:
+          type: string
+      required:
+      - cost_limit_usd
+      - cost_today_usd
+      - message_limit
+      - messages_left
+      - messages_today
+      - tier
     ActivityCategoryEnum:
       enum:
       - vocabulary
@@ -7222,6 +7508,29 @@ components:
         * `none` - None
         * `basic` - Basic
         * `good` - Good
+    EnqueueKindEnum:
+      enum:
+      - vocabulary
+      - expression
+      - vocabulary_example
+      - expression_example
+      type: string
+      description: |-
+        * `vocabulary` - vocabulary
+        * `expression` - expression
+        * `vocabulary_example` - vocabulary_example
+        * `expression_example` - expression_example
+    EnqueueRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/EnqueueKindEnum'
+        object_id:
+          type: integer
+          minimum: 1
+      required:
+      - kind
+      - object_id
     Error:
       type: object
       properties:
@@ -8526,12 +8835,18 @@ components:
       - lesson
       - roleplay
       - quiz
+      - grammar
+      - pronunciation
+      - review
       type: string
       description: |-
         * `free` - Ask the teacher
         * `lesson` - Teach a lesson
         * `roleplay` - Saudi conversation role-play
         * `quiz` - One-at-a-time exercises
+        * `grammar` - Grammar help and sentence correction
+        * `pronunciation` - Pronunciation coach
+        * `review` - Revise my mistakes and saved words
     OTPLoginRequest:
       type: object
       properties:
@@ -8803,6 +9118,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SavedWord'
+    PaginatedTTSJobList:
+      type: object
+      required:
+      - count
+      - next
+      - previous
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TTSJob'
     PaginatedVideoResourceList:
       type: object
       required:
@@ -10561,6 +10901,97 @@ components:
             $ref: '#/components/schemas/ExamAnswerRequest'
       required:
       - answers
+    TTSJob:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          type: string
+          description: vocabulary, expression, vocabulary_example, expression_example
+          maxLength: 20
+        object_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        text:
+          type: string
+          maxLength: 500
+        provider:
+          type: string
+          maxLength: 30
+        voice_id:
+          type: string
+          default: ''
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/TTSJobStatusEnum'
+        attempts:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        last_error:
+          type: string
+          maxLength: 300
+        run_after:
+          type: string
+          format: date-time
+        audio:
+          type: integer
+          nullable: true
+        characters:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - attempts
+      - audio
+      - characters
+      - created_at
+      - finished_at
+      - id
+      - kind
+      - last_error
+      - object_id
+      - provider
+      - run_after
+      - status
+      - text
+      - voice_id
+    TTSJobStatusEnum:
+      enum:
+      - queued
+      - running
+      - done
+      - failed
+      - skipped
+      type: string
+      description: |-
+        * `queued` - Queued
+        * `running` - Running
+        * `done` - Done
+        * `failed` - Failed
+        * `skipped` - Skipped
+    TierEnum:
+      enum:
+      - free
+      - premium
+      type: string
+      description: |-
+        * `free` - free
+        * `premium` - premium
     TocEntry:
       type: object
       properties:
@@ -10676,6 +11107,24 @@ components:
         * `bayna_yadayk` - Al-Arabiyyah Bayna Yadayk
         * `saudi` - Saudi Spoken Arabic
         * `fusha` - Modern Standard Arabic
+    TranscribeRequest:
+      type: object
+      properties:
+        audio:
+          type: string
+          format: binary
+      required:
+      - audio
+    TranscribeResult:
+      type: object
+      properties:
+        text:
+          type: string
+        provider:
+          type: string
+      required:
+      - provider
+      - text
     Unit:
       type: object
       properties:

@@ -13,16 +13,23 @@ class AIReply:
     input_tokens: int = 0
     output_tokens: int = 0
     model: str = ""
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
+    refused: bool = False
+    used_fallback: bool = False
 
 
 class AIProviderError(Exception):
     """Raised with a Bengali message that is safe to show to the learner."""
 
-    def __init__(self, message_bn: str, *, retryable: bool = False, status: int = 502):
+    def __init__(self, message_bn: str, *, retryable: bool = False, status: int = 502, code: str = "ai_provider_error",
+                 model: str = ""):
         super().__init__(message_bn)
         self.message_bn = message_bn
         self.retryable = retryable
         self.status = status
+        self.code = code
+        self.model = model
 
 
 class BaseProvider:
@@ -45,9 +52,22 @@ class AnthropicProvider(BaseProvider):
         self.model = settings.AI_MODEL
 
     def generate(self, *, system_blocks, messages):
+        """Primary model first; if it is overloaded / down, one more try on AI_FALLBACK_MODEL."""
+        try:
+            return self._generate(self.model, system_blocks, messages)
+        except AIProviderError as exc:
+            fallback = settings.AI_FALLBACK_MODEL
+            if not (exc.retryable and exc.status != 429 and fallback and fallback != self.model):
+                raise
+            logger.warning("AI primary model %s failed (%s); trying fallback %s", self.model, exc.status, fallback)
+            reply = self._generate(fallback, system_blocks, messages)
+            reply.used_fallback = True
+            return reply
+
+    def _generate(self, model, system_blocks, messages):
         a = self._anthropic
         kwargs = dict(
-            model=self.model,
+            model=model,
             max_tokens=settings.AI_MAX_TOKENS,
             system=system_blocks,
             messages=messages,
@@ -70,18 +90,22 @@ class AnthropicProvider(BaseProvider):
             raise AIProviderError("AI শিক্ষক এই অনুরোধটি বুঝতে পারেনি। অন্যভাবে লিখে দেখুন।", status=400)
         except a.APIStatusError as exc:
             logger.warning("Anthropic API error %s", exc.status_code)
-            raise AIProviderError("AI শিক্ষকের সার্ভারে সমস্যা হয়েছে। একটু পরে চেষ্টা করুন।", retryable=exc.status_code >= 500)
+            raise AIProviderError("AI শিক্ষকের সার্ভারে সমস্যা হয়েছে। একটু পরে চেষ্টা করুন।",
+                                  retryable=exc.status_code >= 500, status=502, model=model)
         except a.APIConnectionError:
-            raise AIProviderError("ইন্টারনেট সংযোগে সমস্যা। একটু পরে চেষ্টা করুন।", retryable=True)
+            raise AIProviderError("ইন্টারনেট সংযোগে সমস্যা। একটু পরে চেষ্টা করুন।", retryable=True, model=model)
 
+        usage = msg.usage
+        counts = dict(input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
+                      cache_read_tokens=getattr(usage, "cache_read_input_tokens", 0) or 0,
+                      cache_write_tokens=getattr(usage, "cache_creation_input_tokens", 0) or 0, model=msg.model)
         if msg.stop_reason == "refusal":
             return AIReply(text="দুঃখিত, এই প্রশ্নের উত্তর দিতে পারছি না। চলুন আরবি শেখায় ফিরে যাই — "
-                                "আপনি কোন বিষয়টি শিখতে চান?", model=msg.model)
+                                "আপনি কোন বিষয়টি শিখতে চান?", refused=True, **counts)
         text = "".join(b.text for b in msg.content if b.type == "text").strip()
         if msg.stop_reason == "max_tokens":
             text += "\n\n…(উত্তরটি খুব বড় হয়ে গেছে। “চালিয়ে যান” লিখুন।)"
-        return AIReply(text=text, input_tokens=msg.usage.input_tokens, output_tokens=msg.usage.output_tokens,
-                       model=msg.model)
+        return AIReply(text=text, **counts)
 
 
 class MockProvider(BaseProvider):

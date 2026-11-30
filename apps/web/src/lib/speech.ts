@@ -133,6 +133,16 @@ export async function startRecording(): Promise<{ stop: () => Promise<Blob> }> {
   };
 }
 
+/** Server speech-to-text for browsers without built-in recognition. Returns the recognised Arabic text. */
+export async function transcribeOnServer(blob: Blob): Promise<string> {
+  const ext = blob.type.includes("ogg") ? "ogg" : blob.type.includes("mp4") ? "m4a" : "webm";
+  const form = new FormData();
+  form.append("audio", blob, `speech.${ext}`);
+  const { api } = await import("@/lib/api");
+  const r = await api<{ text: string; provider: string }>("audio/transcribe/", { method: "POST", body: form });
+  return r.text;
+}
+
 // ------------------------------------------------------------------ comparison
 const DIACRITICS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 

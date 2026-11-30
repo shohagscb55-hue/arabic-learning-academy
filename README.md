@@ -24,6 +24,7 @@ explanation language everywhere; Arabic is always rendered RTL in its own block.
 - API v1 (conventions, errors, groups): [docs/API.md](docs/API.md) — OpenAPI: [docs/api/openapi.yaml](docs/api/openapi.yaml)
 - Production plan and milestones: [docs/PRODUCTION_ARCHITECTURE.md](docs/PRODUCTION_ARCHITECTURE.md)
 - Content files, lesson blocks, textbook TOC, revision: [docs/CONTENT.md](docs/CONTENT.md)
+- AI teacher (modes, quotas, costs) and audio engine: [docs/AI_AUDIO.md](docs/AI_AUDIO.md)
 
 ## Copyright
 

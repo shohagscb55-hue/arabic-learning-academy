@@ -4,8 +4,10 @@ import { Mic, MicOff, Square } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { post } from "@/lib/api";
-import { listenArabic, pronunciationScore, sttSupported } from "@/lib/speech";
+import { errorMessage, post } from "@/lib/api";
+import {
+  listenArabic, pronunciationScore, recordingSupported, startRecording, sttSupported, transcribeOnServer,
+} from "@/lib/speech";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +29,9 @@ export function SpeakCheck({ target, onScore, compact = false }: { target: strin
         <Mic /> 🎤 বলে দেখুন
       </Button>
     );
+  }
+  if (!sttSupported() && recordingSupported()) {
+    return <ServerSpeakCheck target={target} onScore={onScore} compact={compact} />;
   }
   if (!sttSupported()) {
     return (
@@ -91,3 +96,56 @@ export function SpeakCheck({ target, onScore, compact = false }: { target: strin
     </div>
   );
 }
+
+/** Browsers without speech recognition (Firefox, many Android web views): record, then recognise on the server. */
+function ServerSpeakCheck({ target, onScore, compact }: { target: string; onScore?: (score: number, heard: string) => void; compact: boolean }) {
+  const [state, setState] = useState<"idle" | "recording" | "checking">("idle");
+  const [result, setResult] = useState<{ score: number; heard: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const recorder = useRef<{ stop: () => Promise<Blob> } | null>(null);
+
+  async function toggle() {
+    setError(null);
+    if (state === "idle") {
+      try {
+        recorder.current = await startRecording();
+        setResult(null);
+        setState("recording");
+      } catch {
+        setError("মাইক্রোফোন চালু করা যায়নি। অনুমতি দিন।");
+      }
+      return;
+    }
+    if (state !== "recording" || !recorder.current) return;
+    setState("checking");
+    try {
+      const heard = await transcribeOnServer(await recorder.current.stop());
+      const score = pronunciationScore(target, [heard]);
+      setResult({ score, heard });
+      onScore?.(score, heard);
+      void post("progress/activity/", { category: "speaking", minutes: 0.5 }).catch(() => undefined);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setState("idle");
+    }
+  }
+
+  return (
+    <div className={cn("space-y-2", compact && "space-y-1")}>
+      <Button type="button" variant={state === "recording" ? "destructive" : "secondary"} size={compact ? "sm" : "default"}
+              onClick={toggle} disabled={state === "checking"}>
+        {state === "recording" ? <Square /> : <Mic />}
+        {state === "recording" ? "রেকর্ড হচ্ছে… থামাতে চাপুন" : state === "checking" ? "যাচাই হচ্ছে…" : "🎤 বলে দেখুন"}
+      </Button>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      {result && (
+        <p className="rounded-lg bg-muted p-3 text-sm">
+          {result.score >= 85 ? "চমৎকার! ✅" : result.score >= 60 ? "কাছাকাছি হয়েছে 🙂" : "মিলেনি — আবার চেষ্টা করুন।"}{" "}
+          <span className="text-muted-foreground">শোনা গেছে: <span dir="rtl" lang="ar" className="arabic">{result.heard || "—"}</span> ({result.score}%)</span>
+        </p>
+      )}
+    </div>
+  );
+}
+

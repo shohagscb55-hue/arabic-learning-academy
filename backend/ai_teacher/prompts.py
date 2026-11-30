@@ -68,6 +68,18 @@ MODE_INSTRUCTIONS = {
     "quiz": "Mode: exercises. Ask one question at a time about what the student has learned (vocabulary, short "
             "sentences, translation Bengali↔Arabic). After each answer give feedback, then the next question. "
             "Match the difficulty level given in the learner memory.",
+    "grammar": "Mode: grammar help and correction. When the student writes Arabic, (1) show the corrected "
+               "sentence, (2) explain each correction briefly in Bengali, (3) give one similar sentence to try. When "
+               "the student asks about a rule, explain it in Bengali with two or three short examples, then ask one "
+               "check question.",
+    "pronunciation": "Mode: pronunciation coach. Student messages marked as speech-recognition transcripts show "
+                     "what the recogniser heard, not the audio: compare them with the target and point out likely "
+                     "mistakes. Focus on sounds that are hard for Bengali speakers (ع ح خ ق غ ض ظ ط ص ث ذ, long "
+                     "vowels, shadda). Give one target word or phrase at a time with Bengali pronunciation and a tip "
+                     "on how to make the sound, then ask the student to say it.",
+    "review": "Mode: revision. Use the learner memory below (recent mistakes, weak topics, saved words). Ask one "
+              "item at a time, starting with the most recent mistakes, give feedback in Bengali, and briefly "
+              "re-explain the rule when the answer is wrong.",
     "roleplay": "Mode: Saudi conversation role-play. You play a Saudi person in the scenario below and speak "
                 "natural Saudi dialect. Each turn: (1) your line in Saudi Arabic, (2) Bengali pronunciation, "
                 "(3) Bengali meaning, (4) a short hint in Bengali of what the student could reply. Then wait. If the student's "
@@ -106,6 +118,25 @@ def adapt_difficulty(user) -> int:
     return profile.ai_difficulty
 
 
+def recent_mistakes(user, limit: int = 10) -> str:
+    """Questions the learner recently answered wrong, with the expected answer (server-side only)."""
+    from examinations.models import QuestionResponse
+
+    seen, items = set(), []
+    wrong = (QuestionResponse.objects.filter(user=user, is_correct=False)
+             .select_related("question").prefetch_related("question__answers").order_by("-created_at")[:50])
+    for r in wrong:
+        q = r.question
+        if q.id in seen:
+            continue
+        seen.add(q.id)
+        answer = next((a.text for a in q.answers.all() if a.is_correct), "")
+        items.append(f"{q.prompt_bn} {q.arabic_text}".strip() + f" → correct: {answer}; student wrote: {r.response_text or '-'}")
+        if len(items) >= limit:
+            break
+    return "; ".join(items)
+
+
 def learner_memory(user, conversation) -> str:
     from progress.models import LearningProgress
     from vocabulary.models import SavedWord
@@ -136,6 +167,8 @@ def learner_memory(user, conversation) -> str:
     ]
     if conversation.mode == "roleplay":
         lines.append("Scenario: " + SCENARIOS.get(conversation.scenario, SCENARIOS["colleague"]))
+    if conversation.mode == "review":
+        lines.append("Recent mistakes: " + (recent_mistakes(user) or "none recorded yet"))
     if conversation.lesson_id:
         lesson = conversation.lesson
         lines.append(f"Lesson: {lesson.title_bn} ({lesson.title_ar or lesson.title_en})")

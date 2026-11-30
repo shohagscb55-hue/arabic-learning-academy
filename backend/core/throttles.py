@@ -21,3 +21,9 @@ class OTPRateThrottle(AnonRateThrottle):
 
 class ExportRateThrottle(UserRateThrottle):
     scope = "export"
+
+
+class STTRateThrottle(UserRateThrottle):
+    """Server speech-to-text uploads (costs provider credits)."""
+    scope = "stt"
+

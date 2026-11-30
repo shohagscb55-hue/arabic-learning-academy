@@ -120,10 +120,36 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
-STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
-}
+# Media storage. "local" (default): files under MEDIA_ROOT, audio served by Nginx at /media/audio/.
+# "s3": any S3-compatible object store (AWS S3, Cloudflare R2, DigitalOcean Spaces, MinIO) via django-storages.
+#   default = private files (learners' book pages, profile photos): signed, expiring URLs, served via the API
+#   audio   = public pronunciation audio, optionally behind a CDN domain (S3_AUDIO_DOMAIN)
+MEDIA_STORAGE = os.getenv("MEDIA_STORAGE", "local")
+if MEDIA_STORAGE == "s3":
+    _s3 = {
+        "bucket_name": os.environ["S3_BUCKET"],
+        "endpoint_url": os.getenv("S3_ENDPOINT_URL") or None,
+        "region_name": os.getenv("S3_REGION") or None,
+        "access_key": os.getenv("S3_ACCESS_KEY_ID"),
+        "secret_key": os.getenv("S3_SECRET_ACCESS_KEY"),
+        "file_overwrite": False,
+    }
+    STORAGES = {
+        "default": {"BACKEND": "storages.backends.s3.S3Storage",
+                    "OPTIONS": {**_s3, "location": "private", "default_acl": "private", "querystring_auth": True,
+                                "querystring_expire": 600}},
+        "audio": {"BACKEND": "storages.backends.s3.S3Storage",
+                  "OPTIONS": {**_s3, "location": "public", "querystring_auth": False,
+                              "custom_domain": os.getenv("S3_AUDIO_DOMAIN") or None,
+                              "object_parameters": {"CacheControl": "public, max-age=604800"}}},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
+else:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "audio": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
@@ -155,6 +181,7 @@ REST_FRAMEWORK = {
         "otp": os.getenv("THROTTLE_OTP", "5/minute"),
         "export": os.getenv("THROTTLE_EXPORT", "5/hour"),
         "public": os.getenv("THROTTLE_PUBLIC", "300/minute"),
+        "stt": os.getenv("THROTTLE_STT", "20/minute"),
     },
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -234,6 +261,24 @@ AI_EFFORT = os.getenv("AI_EFFORT", "medium")
 AI_MAX_TOKENS = int(os.getenv("AI_MAX_TOKENS", "16000"))
 AI_HISTORY_MESSAGES = int(os.getenv("AI_HISTORY_MESSAGES", "40"))
 AI_SERVER_FALLBACKS = env_bool("AI_SERVER_FALLBACKS", True)
+# If the primary model is overloaded or down, retry once on this model ("" = no fallback).
+AI_FALLBACK_MODEL = os.getenv("AI_FALLBACK_MODEL", "claude-sonnet-5-5")
+# Quotas per learner per day, by tier (premium = premium_student or content roles), and a monthly site budget.
+AI_DAILY_MESSAGES = {"free": int(os.getenv("AI_DAILY_MESSAGES_FREE", "30")),
+                     "premium": int(os.getenv("AI_DAILY_MESSAGES_PREMIUM", "200"))}
+AI_DAILY_COST_USD = {"free": float(os.getenv("AI_DAILY_COST_USD_FREE", "0.50")),
+                     "premium": float(os.getenv("AI_DAILY_COST_USD_PREMIUM", "3.00"))}
+AI_MONTHLY_BUDGET_USD = float(os.getenv("AI_MONTHLY_BUDGET_USD", "50"))  # 0 = no cap
+# USD per million tokens (Anthropic list prices, Nov 2026). Cache writes are assumed at 1.25x input
+# (5-minute cache). Override with AI_PRICES_JSON when prices change; the invoice is authoritative.
+AI_PRICES = {
+    "claude-opus-5-5": {"input": 4, "output": 20, "cache_read": 0.20, "cache_write": 5},
+    "claude-sonnet-5-5": {"input": 2, "output": 10, "cache_read": 0.10, "cache_write": 2.5},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
+}
+if os.getenv("AI_PRICES_JSON"):
+    import json as _json
+    AI_PRICES.update(_json.loads(os.environ["AI_PRICES_JSON"]))
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
 
 # Email (verification codes, password reset). Console backend in development.
@@ -301,3 +346,12 @@ PUBLIC_API_MAX_AGE = int(os.getenv("PUBLIC_API_MAX_AGE", "300"))  # Cache-Contro
 # When content is published/changed, Django asks Next.js to refresh its cached pages (optional).
 WEB_REVALIDATE_URL = os.getenv("WEB_REVALIDATE_URL", "")  # e.g. http://127.0.0.1:3000/api/revalidate
 WEB_REVALIDATE_SECRET = os.getenv("WEB_REVALIDATE_SECRET", "")
+
+# Audio engine
+TTS_PROVIDER = os.getenv("TTS_PROVIDER", "elevenlabs")
+TTS_AUTO_ENQUEUE = env_bool("TTS_AUTO_ENQUEUE", True)  # queue TTS for new/changed words and phrases (not run)
+# Server speech-to-text, tried in order when the browser cannot recognise speech. Empty = browser only.
+STT_PROVIDERS = [p.strip() for p in os.getenv("STT_PROVIDERS", "").split(",") if p.strip()]  # e.g. "elevenlabs"
+ELEVENLABS_STT_MODEL = os.getenv("ELEVENLABS_STT_MODEL", "scribe_v1")
+STT_MAX_UPLOAD_MB = int(os.getenv("STT_MAX_UPLOAD_MB", "5"))
+

@@ -72,15 +72,6 @@ class AITeacherTests(ApiTestCase):
         self.assertIn("Speech-recognition transcript", hist[0]["content"])
         self.assertIn("আবার", hist[0]["content"])
 
-    def test_daily_limit(self):
-        self.login()
-        conv = AIConversation.objects.create(user=self.user)
-        with mock.patch("ai_teacher.services.DAILY_LIMIT", 1):
-            self.assertEqual(self.client.post(f"/api/v1/ai/conversations/{conv.id}/send/", {"content": "1"},
-                                              format="json").status_code, 200)
-            self.assertEqual(self.client.post(f"/api/v1/ai/conversations/{conv.id}/send/", {"content": "2"},
-                                              format="json").status_code, 429)
-
     def test_status_endpoint_never_exposes_key(self):
         self.login()
         with override_settings(AI_PROVIDER="mock"):

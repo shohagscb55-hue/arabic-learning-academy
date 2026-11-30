@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/admin/ai-usage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Daily AI calls, tokens and estimated cost for the whole site (admins only). */
+        get: operations["admin_ai_usage_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/": {
         parameters: {
             query?: never;
@@ -110,6 +127,91 @@ export interface paths {
         get: operations["ai_status_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/usage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The learner's AI allowance for today. */
+        get: operations["ai_usage_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audio/jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The text-to-speech queue (content roles). Jobs are processed by `manage.py run_tts_jobs`. */
+        get: operations["audio_jobs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audio/jobs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The text-to-speech queue (content roles). Jobs are processed by `manage.py run_tts_jobs`. */
+        get: operations["audio_jobs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audio/jobs/enqueue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The text-to-speech queue (content roles). Jobs are processed by `manage.py run_tts_jobs`. */
+        post: operations["audio_jobs_enqueue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audio/transcribe/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Speech-to-text for browsers without built-in recognition. Short Arabic recordings only. */
+        post: operations["audio_transcribe_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1654,6 +1756,31 @@ export interface components {
             is_live: boolean;
             model: string | null;
         };
+        AIUsageDay: {
+            /** Format: date */
+            date: string;
+            calls: number;
+            learners: number;
+            errors: number;
+            fallbacks: number;
+            input_tokens: number;
+            output_tokens: number;
+            cache_read_tokens: number;
+            cost_usd: string;
+        };
+        AIUsageReport: {
+            month_cost_usd: string;
+            month_budget_usd: string;
+            days: components["schemas"]["AIUsageDay"][];
+        };
+        AIUsageToday: {
+            tier: components["schemas"]["TierEnum"];
+            messages_today: number;
+            message_limit: number;
+            messages_left: number;
+            cost_today_usd: string;
+            cost_limit_usd: string;
+        };
         /**
          * @description * `vocabulary` - vocabulary
          *     * `grammar` - grammar
@@ -2184,6 +2311,18 @@ export interface components {
          * @enum {string}
          */
         EnglishLevelEnum: "none" | "basic" | "good";
+        /**
+         * @description * `vocabulary` - vocabulary
+         *     * `expression` - expression
+         *     * `vocabulary_example` - vocabulary_example
+         *     * `expression_example` - expression_example
+         * @enum {string}
+         */
+        EnqueueKindEnum: "vocabulary" | "expression" | "vocabulary_example" | "expression_example";
+        EnqueueRequest: {
+            kind: components["schemas"]["EnqueueKindEnum"];
+            object_id: number;
+        };
         Error: {
             error: components["schemas"]["ErrorDetail"];
         };
@@ -2649,9 +2788,12 @@ export interface components {
          *     * `lesson` - Teach a lesson
          *     * `roleplay` - Saudi conversation role-play
          *     * `quiz` - One-at-a-time exercises
+         *     * `grammar` - Grammar help and sentence correction
+         *     * `pronunciation` - Pronunciation coach
+         *     * `review` - Revise my mistakes and saved words
          * @enum {string}
          */
-        ModeEnum: "free" | "lesson" | "roleplay" | "quiz";
+        ModeEnum: "free" | "lesson" | "roleplay" | "quiz" | "grammar" | "pronunciation" | "review";
         OTPLoginRequest: {
             phone: string;
             code: string;
@@ -2808,6 +2950,21 @@ export interface components {
              */
             previous: string | null;
             results: components["schemas"]["SavedWord"][];
+        };
+        PaginatedTTSJobList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous: string | null;
+            results: components["schemas"]["TTSJob"][];
         };
         PaginatedVideoResourceList: {
             /** @example 123 */
@@ -3505,6 +3662,45 @@ export interface components {
         SubmitExamRequest: {
             answers: components["schemas"]["ExamAnswerRequest"][];
         };
+        TTSJob: {
+            readonly id: number;
+            /** @description vocabulary, expression, vocabulary_example, expression_example */
+            kind: string;
+            /** Format: int64 */
+            object_id: number;
+            text: string;
+            provider: string;
+            /** @default  */
+            voice_id: string;
+            status: components["schemas"]["TTSJobStatusEnum"];
+            /** Format: int64 */
+            attempts: number;
+            last_error: string;
+            /** Format: date-time */
+            run_after: string;
+            audio: number | null;
+            /** Format: int64 */
+            characters: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
+        /**
+         * @description * `queued` - Queued
+         *     * `running` - Running
+         *     * `done` - Done
+         *     * `failed` - Failed
+         *     * `skipped` - Skipped
+         * @enum {string}
+         */
+        TTSJobStatusEnum: "queued" | "running" | "done" | "failed" | "skipped";
+        /**
+         * @description * `free` - free
+         *     * `premium` - premium
+         * @enum {string}
+         */
+        TierEnum: "free" | "premium";
         TocEntry: {
             readonly id: number;
             volume: number;
@@ -3554,6 +3750,14 @@ export interface components {
          * @enum {string}
          */
         TrackEnum: "foundations" | "madinah" | "bayna_yadayk" | "saudi" | "fusha";
+        TranscribeRequest: {
+            /** Format: binary */
+            audio: string;
+        };
+        TranscribeResult: {
+            text: string;
+            provider: string;
+        };
         Unit: {
             readonly id: number;
             course: number;
@@ -3802,6 +4006,25 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    admin_ai_usage_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIUsageReport"];
+                };
+            };
+        };
+    };
     admin_users_list: {
         parameters: {
             query?: {
@@ -3928,8 +4151,11 @@ export interface operations {
                  *     * `lesson` - Teach a lesson
                  *     * `roleplay` - Saudi conversation role-play
                  *     * `quiz` - One-at-a-time exercises
+                 *     * `grammar` - Grammar help and sentence correction
+                 *     * `pronunciation` - Pronunciation coach
+                 *     * `review` - Revise my mistakes and saved words
                  */
-                mode?: "free" | "lesson" | "quiz" | "roleplay";
+                mode?: "free" | "grammar" | "lesson" | "pronunciation" | "quiz" | "review" | "roleplay";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -4158,6 +4384,195 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AIStatus"];
+                };
+            };
+        };
+    };
+    ai_usage_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIUsageToday"];
+                };
+            };
+        };
+    };
+    audio_jobs_list: {
+        parameters: {
+            query?: {
+                kind?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                provider?: string;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `queued` - Queued
+                 *     * `running` - Running
+                 *     * `done` - Done
+                 *     * `failed` - Failed
+                 *     * `skipped` - Skipped
+                 */
+                status?: "done" | "failed" | "queued" | "running" | "skipped";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTTSJobList"];
+                };
+            };
+        };
+    };
+    audio_jobs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this tts job. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TTSJob"];
+                };
+            };
+        };
+    };
+    audio_jobs_enqueue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnqueueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EnqueueRequest"];
+                "multipart/form-data": components["schemas"]["EnqueueRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TTSJob"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TTSJob"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    audio_transcribe_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["TranscribeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscribeResult"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
