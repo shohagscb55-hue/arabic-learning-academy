@@ -5,6 +5,7 @@ SMS goes through a provider adapter; in development the 'console' provider write
 server log. In production phone codes are disabled until a real provider is configured.
 """
 import logging
+import smtplib
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -22,7 +23,16 @@ SUBJECTS = {
 
 
 class DeliveryUnavailable(Exception):
-    """Raised when the requested channel has no configured provider."""
+    """Raised when the requested channel has no configured provider (or the provider failed)."""
+
+    def __init__(self, message="", channel=VerificationCode.Channel.SMS):
+        super().__init__(message)
+        self.channel = channel
+
+
+def email_available() -> bool:
+    """False when production SMTP has no host: sending would fail on every request."""
+    return not settings.EMAIL_BACKEND.endswith("smtp.EmailBackend") or bool(settings.EMAIL_HOST)
 
 
 def sms_available() -> bool:
@@ -38,8 +48,14 @@ def _body(code: str) -> str:
 
 def deliver(code_obj: VerificationCode, code: str) -> None:
     if code_obj.channel == VerificationCode.Channel.EMAIL:
-        send_mail(SUBJECTS.get(code_obj.purpose, "আরবি একাডেমি কোড"), _body(code), settings.DEFAULT_FROM_EMAIL,
-                  [code_obj.target], fail_silently=False)
+        if not email_available():
+            raise DeliveryUnavailable("Email is not configured (EMAIL_HOST).", channel=code_obj.channel)
+        try:
+            send_mail(SUBJECTS.get(code_obj.purpose, "আরবি একাডেমি কোড"), _body(code), settings.DEFAULT_FROM_EMAIL,
+                      [code_obj.target], fail_silently=False)
+        except (smtplib.SMTPException, OSError) as exc:
+            logger.error("Email delivery failed (%s): %s", code_obj.purpose, exc)
+            raise DeliveryUnavailable("Email delivery failed.", channel=code_obj.channel) from exc
         return
     provider = settings.SMS_PROVIDER
     if provider == "console" and settings.DEBUG:

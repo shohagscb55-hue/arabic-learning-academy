@@ -50,6 +50,7 @@ CODE_SENT_BN = "কোড পাঠানো হয়েছে। ১০ মি
 BAD_CODE_BN = "কোডটি সঠিক নয় বা মেয়াদ শেষ হয়ে গেছে।"
 RATE_BN = "একটু পরে আবার কোড চাইতে পারবেন (প্রতি মিনিটে একবার, ঘণ্টায় সর্বোচ্চ ৫ বার)।"
 SMS_OFF_BN = "মোবাইলে কোড পাঠানোর সেবা এখনো চালু হয়নি। ইমেইল ব্যবহার করুন।"
+EMAIL_OFF_BN = "এই মুহূর্তে ইমেইলে কোড পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"
 DUMMY_HASH = make_password("timing-equaliser")
 
 
@@ -62,7 +63,9 @@ def _send(user, channel, purpose, target):
         send_code(user, channel=channel, purpose=purpose, target=target)
     except CodeRateLimited:
         return error_response("rate_limited", status.HTTP_429_TOO_MANY_REQUESTS, message_bn=RATE_BN)
-    except DeliveryUnavailable:
+    except DeliveryUnavailable as exc:
+        if exc.channel == Channel.EMAIL:
+            return error_response("email_unavailable", status.HTTP_503_SERVICE_UNAVAILABLE, message_bn=EMAIL_OFF_BN)
         return error_response("sms_unavailable", status.HTTP_503_SERVICE_UNAVAILABLE, message_bn=SMS_OFF_BN)
     return None
 
@@ -86,7 +89,9 @@ class RegisterView(APIView):
             if d.get("interface_language"):
                 UserProfile.objects.filter(user=user).update(interface_language=d["interface_language"])
         audit(request, "auth.register", actor=user, target=user, channel="email" if user.email else "phone")
-        # Verification is not required to start learning; the code is sent right away.
+        # Verification is not required to start learning; the code is sent right away. A delivery failure
+        # (e-mail / SMS not configured or down) must not fail the registration: the account exists and the
+        # learner can ask for a new code later.
         if user.email:
             _send(user, Channel.EMAIL, Purpose.VERIFY_EMAIL, user.email)
         elif user.phone:

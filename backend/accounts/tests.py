@@ -304,3 +304,28 @@ class PrivacyTests(ApiTestCase):
         call_command("purge_deleted_accounts", stdout=io.StringIO())
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
         self.assertTrue(AuditLog.objects.filter(action="account.deletion_requested", actor__isnull=True).exists())
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend", EMAIL_HOST="", DEBUG=False)
+class EmailNotConfiguredTests(ApiTestCase):
+    """Production without SMTP settings: registration still works, code requests say e-mail is unavailable."""
+
+    def test_register_succeeds_without_email_settings(self):
+        r = self.client.post("/api/v1/auth/register/", {"email": "new@example.com", "password": "Lerner-pass-2026"},
+                             format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertIn("access", r.data)
+        self.assertTrue(User.objects.filter(email="new@example.com").exists())
+
+    def test_verify_request_reports_email_unavailable(self):
+        self.login()
+        r = self.client.post("/api/v1/auth/verify/request/", {"channel": "email"}, format="json")
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(r.data["error"]["code"], "email_unavailable")
+
+    @override_settings(EMAIL_HOST="smtp.invalid")
+    def test_smtp_failure_does_not_fail_registration(self):
+        with mock.patch("accounts.messaging.send_mail", side_effect=OSError("connection refused")):
+            r = self.client.post("/api/v1/auth/register/", {"email": "n2@example.com", "password": "Lerner-pass-2026"},
+                                 format="json")
+        self.assertEqual(r.status_code, 201, r.data)
