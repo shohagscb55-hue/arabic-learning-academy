@@ -56,7 +56,13 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": false,
+          "microphonePermission": "উচ্চারণ অনুশীলনে আপনার কণ্ঠ রেকর্ড করতে মাইক্রোফোন লাগে।"
+        }
+      ],
       [
         "expo-notifications",
         {
@@ -72,8 +78,9 @@
     },
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "1b64604e-ce46-4641-a560-0704ce02975e"
       }
-    }
+    },
+    "owner": "adwatuwiq"
   }
 }
