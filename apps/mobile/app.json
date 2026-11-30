@@ -29,17 +29,17 @@
           "data": [
             {
               "scheme": "https",
-              "host": "arabic.example.com",
+              "host": "arabicla.mehedihasan.digital",
               "pathPrefix": "/bn/"
             },
             {
               "scheme": "https",
-              "host": "arabic.example.com",
+              "host": "arabicla.mehedihasan.digital",
               "pathPrefix": "/en/"
             },
             {
               "scheme": "https",
-              "host": "arabic.example.com",
+              "host": "arabicla.mehedihasan.digital",
               "pathPrefix": "/ar/"
             }
           ],

@@ -49,7 +49,11 @@ export default function MoreScreen() {
       <Card>
         <T>{user?.display_name || user?.username}</T>
         <T muted size={14}>{user?.email ?? user?.phone ?? ""}</T>
-        <Button title="লগআউট" variant="outline" onPress={() => void signOut()} testID="logout" />
+        {user?.is_guest ? (
+          <T muted size={14} testID="guest-note">অতিথি হিসেবে শিখছেন — অগ্রগতি এই ফোনে সংরক্ষিত থাকে।</T>
+        ) : (
+          <Button title="লগআউট" variant="outline" onPress={() => void signOut()} testID="logout" />
+        )}
       </Card>
       <T muted size={12} style={{ textAlign: "center" }}>সংস্করণ {APP_VERSION} · কিছু অডিও ElevenLabs দিয়ে তৈরি</T>
     </Screen>

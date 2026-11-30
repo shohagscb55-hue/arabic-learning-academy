@@ -10,6 +10,8 @@ type AuthState = {
   user: User | null;
   loading: boolean;
   signIn: (login: string, password: string) => Promise<void>;
+  /** Anonymous guest account (only while the server has guest access on). */
+  startAsGuest: () => Promise<void>;
   register: (data: { username: string; email?: string; phone?: string; password: string; display_name?: string }) => Promise<void>;
   signOut: () => Promise<void>;
   reload: () => Promise<void>;
@@ -21,9 +23,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const start = useCallback(async (session: Session) => {
+    await tokens.set(session.access, session.refresh);
+    setUser(session.user);
+  }, []);
+
+  const startAsGuest = useCallback(async () => {
+    await start(await request<Session>("auth/guest/", { method: "POST", auth: false }));
+  }, [start]);
+
   const reload = useCallback(async () => {
     if (!(await tokens.getRefresh())) {
-      setUser(null);
+      // Guest access on the server: learners start right away without an account. When it is off (404),
+      // offline or throttled, the sign-in screen is shown instead.
+      await startAsGuest().catch(() => setUser(null));
       return;
     }
     try {
@@ -39,15 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void reload().finally(() => setLoading(false));
   }, [reload]);
 
-  const start = useCallback(async (session: Session) => {
-    await tokens.set(session.access, session.refresh);
-    setUser(session.user);
-  }, []);
-
   const value = useMemo<AuthState>(() => ({
     user,
     loading,
     reload,
+    startAsGuest,
     signIn: async (login, password) => start(await request<Session>("auth/login/", { method: "POST", json: { login, password }, auth: false })),
     register: async (data) => start(await request<Session>("auth/register/", { method: "POST", json: data, auth: false })),
     signOut: async () => {
@@ -58,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await clearCache();
       setUser(null);
     },
-  }), [user, loading, reload, start]);
+  }), [user, loading, reload, start, startAsGuest]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

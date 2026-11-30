@@ -25,7 +25,7 @@ same API as the website: `https://<domain>/api/v1` with Bearer tokens.
 - **Deep links**: `https://<domain>/bn|en|ar/lessons/<id>`, `/courses/<slug>`, `/saudi`, and the
   `arabicacademy://` scheme open the matching screen (`src/app/+native-intent.tsx`). For verified Android App
   Links set `ANDROID_SHA256_FINGERPRINTS` on the website (served at `/.well-known/assetlinks.json`) and replace
-  `arabic.example.com` in `app.json`.
+  `arabicla.mehedihasan.digital` in `app.json` (set 2026-11-30).
 - **Forced update**: on start-up the app reads `GET /api/v1/app/version/`; older than `APP_MIN_VERSION` →
   "update" screen.
 
@@ -54,7 +54,7 @@ eas build --platform android --profile production   # AAB for Google Play
 eas credentials                            # shows the signing key's SHA-256 for ANDROID_SHA256_FINGERPRINTS
 ```
 
-`eas.json` sets `EXPO_PUBLIC_API_URL` per profile — change `arabic.example.com` to the real domain.
+`eas.json` sets `EXPO_PUBLIC_API_URL` per profile — preview and production point to `https://arabicla.mehedihasan.digital/api/v1`.
 UI flows for a device or emulator are in `.maestro/` (`maestro test .maestro`, with `MAESTRO_LOGIN` /
 `MAESTRO_PASSWORD` of a test account).
 
@@ -65,3 +65,10 @@ UI flows for a device or emulator are in `.maestro/` (`maestro test .maestro`, w
   (`npx expo export --platform android`). The Maestro flows have not been run.
 - Not in the app yet: saved-word flashcards, YouTube, notes, page uploads, settings for profile/password
   (they stay on the website).
+
+## Guest start
+
+When the server has guest access on (`GUEST_ACCESS_ENABLED=1`), a fresh install signs itself in as an anonymous
+guest (`POST /auth/guest/`) and opens the app directly; the "More" tab shows a note instead of the logout button.
+When guest access is off (404), offline or throttled, the normal sign-in screen appears — it also has an
+"অ্যাকাউন্ট ছাড়াই শুরু করুন" button. Guest progress lives in that account on that phone only.

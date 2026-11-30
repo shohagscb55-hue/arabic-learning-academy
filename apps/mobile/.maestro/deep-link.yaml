@@ -2,5 +2,5 @@
 appId: com.arabicacademy.app
 ---
 - launchApp
-- openLink: "https://arabic.example.com/bn/lessons/1"
+- openLink: "https://arabicla.mehedihasan.digital/bn/lessons/1"
 - assertVisible: "পাঠ"
