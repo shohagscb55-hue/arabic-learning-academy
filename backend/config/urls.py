@@ -12,7 +12,7 @@ def health(request):
 
 # Every app's urls.py holds paths relative to /api/v1/ (e.g. "lessons/", "auth/login/").
 API_V1_APPS = ["accounts", "courses", "textbooks", "vocabulary", "saudi_arabic", "culture", "examinations",
-               "progress", "youtube", "ai_teacher", "audio"]
+               "progress", "youtube", "ai_teacher", "audio", "notifications"]
 
 api_v1 = [path("health/", health, name="health")]
 api_v1 += [path("", include(f"{app}.urls")) for app in API_V1_APPS]

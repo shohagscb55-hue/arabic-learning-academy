@@ -150,6 +150,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/version/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The Android app asks on start-up whether it must update (older than min_version) or may update. */
+        get: operations["app_version_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audio/jobs/": {
         parameters: {
             query?: never;
@@ -989,6 +1006,24 @@ export interface paths {
         head?: never;
         /** @description Shared lessons are read-only for learners; learners may create/edit/delete their own references. */
         patch: operations["lessons_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/notifications/devices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Register this app installation for push notifications (re-registering moves the token to this user). */
+        post: operations["notifications_devices_create"];
+        /** @description On sign-out: stop sending to this installation. */
+        delete: operations["notifications_devices_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/profiles/me/": {
@@ -1832,6 +1867,12 @@ export interface components {
          * @enum {string}
          */
         AnswerModeEnum: "choice" | "text" | "tokens";
+        AppVersion: {
+            min_version: string;
+            latest_version: string;
+            store_url: string;
+            message_bn: string;
+        };
         ArabicExpression: {
             readonly id: number;
             lesson: number | null;
@@ -2253,10 +2294,38 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** @description Documentation of GET progress/dashboard/ (the view builds the dict itself). */
+        Dashboard: {
+            today: components["schemas"]["DailyGoal"];
+            streak: components["schemas"]["Streak"];
+            next_lesson: components["schemas"]["NextLesson"] | null;
+            daily_vocabulary: components["schemas"]["Vocabulary"][];
+            words_due: number;
+            saved_words: number;
+            lessons_completed: number;
+            weak_topics: components["schemas"]["WeakTopicItem"][];
+            week: components["schemas"]["WeekDay"][];
+        };
         DeleteAccountRequest: {
             password?: string;
             /** @description Type "DELETE" to confirm. */
             confirm: string;
+        };
+        Device: {
+            /** @description ExponentPushToken[...] */
+            token: string;
+            platform: components["schemas"]["PlatformEnum"];
+            app_version: string;
+            /** @description Daily study reminder */
+            reminders: boolean;
+        };
+        DeviceRequest: {
+            /** @description ExponentPushToken[...] */
+            token: string;
+            platform?: components["schemas"]["PlatformEnum"];
+            app_version?: string;
+            /** @description Daily study reminder */
+            reminders?: boolean;
         };
         Dialogue: {
             readonly id: number;
@@ -2794,6 +2863,13 @@ export interface components {
          * @enum {string}
          */
         ModeEnum: "free" | "lesson" | "roleplay" | "quiz" | "grammar" | "pronunciation" | "review";
+        NextLesson: {
+            id: number;
+            title_bn: string;
+            course_title_bn: string;
+            course_slug: string;
+            estimated_minutes: number;
+        };
         OTPLoginRequest: {
             phone: string;
             code: string;
@@ -3298,6 +3374,12 @@ export interface components {
             /** Format: binary */
             photo: string;
         };
+        /**
+         * @description * `android` - Android
+         *     * `ios` - iOS
+         * @enum {string}
+         */
+        PlatformEnum: "android" | "ios";
         PublicChapter: {
             readonly id: number;
             slug: string;
@@ -3659,6 +3741,15 @@ export interface components {
          * @enum {string}
          */
         SourceEnum: "recorded" | "tts";
+        Streak: {
+            /** Format: int64 */
+            current: number;
+            /** Format: int64 */
+            longest: number;
+            /** Format: date */
+            last_active_date: string | null;
+            readonly is_alive: boolean;
+        };
         SubmitExamRequest: {
             answers: components["schemas"]["ExamAnswerRequest"][];
         };
@@ -3996,6 +4087,16 @@ export interface components {
             topic: string;
             answered: number;
             accuracy: number;
+        };
+        WeakTopicItem: {
+            topic: string;
+            accuracy: number;
+            answered: number;
+        };
+        WeekDay: {
+            /** Format: date */
+            date: string;
+            percent: number;
         };
     };
     responses: never;
@@ -4403,6 +4504,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AIUsageToday"];
+                };
+            };
+        };
+    };
+    app_version_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppVersion"];
                 };
             };
         };
@@ -6988,6 +7108,58 @@ export interface operations {
             };
         };
     };
+    notifications_devices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceRequest"];
+                "multipart/form-data": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    notifications_devices_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     profiles_me_retrieve: {
         parameters: {
             query?: never;
@@ -7174,9 +7346,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Dashboard"];
                 };
             };
         };

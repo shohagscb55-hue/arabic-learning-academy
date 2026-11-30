@@ -1,0 +1,21 @@
+# Maestro flow (run on an emulator / device with a preview build): maestro test .maestro
+# Needs a test account on the server the build points at: MAESTRO_LOGIN / MAESTRO_PASSWORD.
+appId: com.arabicacademy.app
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "login"
+- inputText: ${MAESTRO_LOGIN}
+- tapOn:
+    id: "password"
+- inputText: ${MAESTRO_PASSWORD}
+- tapOn:
+    id: "submit"
+- assertVisible: "আস-সালামু আলাইকুম.*"
+- tapOn:
+    id: "next-lesson"
+- scrollUntilVisible:
+    element: "অনুশীলন শুরু করুন"
+- tapOn: "অনুশীলন শুরু করুন"
+- assertVisible: "প্রশ্ন 1 / .*"

@@ -22,6 +22,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from . import services
 from .models import DailyGoal, LearningNote, LearningProgress, today
 from .serializers import (
+    DashboardSerializer,
     ActivitySerializer, DailyGoalSerializer, LearningNoteSerializer, LearningProgressSerializer,
     LessonStatusSerializer, StreakSerializer,
 )
@@ -49,7 +50,7 @@ def daily_vocabulary(user, n=5):
     return Vocabulary.objects.filter(id__in=picked).prefetch_related("audio")
 
 
-@extend_schema(tags=["progress"], responses={200: OpenApiTypes.OBJECT})
+@extend_schema(tags=["progress"], responses={200: DashboardSerializer})
 class DashboardView(APIView):
     def get(self, request):
         user = request.user

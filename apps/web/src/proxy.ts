@@ -41,5 +41,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // /media/audio is public pronunciation audio; sitemap/robots are for crawlers.
-  matcher: ["/((?!api|media|_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|.*\.(?:png|jpg|svg|webp|ico|xml|txt)$).*)"],
+  matcher: ["/((?!api|media|\.well-known|_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|.*\.(?:png|jpg|svg|webp|ico|xml|txt)$).*)"],
 };

@@ -355,3 +355,9 @@ STT_PROVIDERS = [p.strip() for p in os.getenv("STT_PROVIDERS", "").split(",") if
 ELEVENLABS_STT_MODEL = os.getenv("ELEVENLABS_STT_MODEL", "scribe_v1")
 STT_MAX_UPLOAD_MB = int(os.getenv("STT_MAX_UPLOAD_MB", "5"))
 
+# Android app
+APP_MIN_VERSION = os.getenv("APP_MIN_VERSION", "1.0.0")      # older apps must update
+APP_LATEST_VERSION = os.getenv("APP_LATEST_VERSION", "1.0.0")
+APP_STORE_URL = os.getenv("APP_STORE_URL", "")
+EXPO_ACCESS_TOKEN = os.getenv("EXPO_ACCESS_TOKEN", "")      # only for Expo "enhanced push security"
+

@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from vocabulary.serializers import VocabularySerializer
+
 from .models import DailyGoal, LearningNote, LearningProgress, LearningStreak
 
 
@@ -75,3 +77,37 @@ class LearningNoteSerializer(serializers.ModelSerializer):
         if video and not type(video).objects.filter(Q(added_by__isnull=True) | Q(added_by=user), pk=video.pk).exists():
             raise serializers.ValidationError({"video": "ভিডিওটি পাওয়া যায়নি।"})
         return attrs
+
+
+class NextLessonSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    title_bn = serializers.CharField()
+    course_title_bn = serializers.CharField()
+    course_slug = serializers.CharField()
+    estimated_minutes = serializers.IntegerField()
+
+
+class WeakTopicItemSerializer(serializers.Serializer):
+    topic = serializers.CharField()
+    accuracy = serializers.IntegerField()
+    answered = serializers.IntegerField()
+
+
+class WeekDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    percent = serializers.IntegerField()
+
+
+class DashboardSerializer(serializers.Serializer):
+    """Documentation of GET progress/dashboard/ (the view builds the dict itself)."""
+
+    today = DailyGoalSerializer()
+    streak = StreakSerializer()
+    next_lesson = NextLessonSerializer(allow_null=True)
+    daily_vocabulary = VocabularySerializer(many=True)
+    words_due = serializers.IntegerField()
+    saved_words = serializers.IntegerField()
+    lessons_completed = serializers.IntegerField()
+    weak_topics = WeakTopicItemSerializer(many=True)
+    week = WeekDaySerializer(many=True)
+

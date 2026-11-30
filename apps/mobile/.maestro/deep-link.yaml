@@ -1,0 +1,6 @@
+# A website lesson link opens the lesson screen in the app (Android App Links).
+appId: com.arabicacademy.app
+---
+- launchApp
+- openLink: "https://arabic.example.com/bn/lessons/1"
+- assertVisible: "পাঠ"

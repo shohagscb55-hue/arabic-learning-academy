@@ -416,6 +416,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/AIUsageToday'
           description: ''
+  /api/v1/app/version/:
+    get:
+      operationId: app_version_retrieve
+      description: The Android app asks on start-up whether it must update (older
+        than min_version) or may update.
+      tags:
+      - app
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppVersion'
+          description: ''
   /api/v1/audio/jobs/:
     get:
       operationId: audio_jobs_list
@@ -3283,6 +3299,50 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/notifications/devices/:
+    post:
+      operationId: notifications_devices_create
+      description: Register this app installation for push notifications (re-registering
+        moves the token to this user).
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeviceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeviceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+    delete:
+      operationId: notifications_devices_destroy
+      description: 'On sign-out: stop sending to this installation.'
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/profiles/me/:
     get:
       operationId: profiles_me_retrieve
@@ -3441,8 +3501,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/Dashboard'
           description: ''
   /api/v1/progress/goals/history/:
     get:
@@ -6170,6 +6229,22 @@ components:
         * `choice` - choice
         * `text` - text
         * `tokens` - tokens
+    AppVersion:
+      type: object
+      properties:
+        min_version:
+          type: string
+        latest_version:
+          type: string
+        store_url:
+          type: string
+        message_bn:
+          type: string
+      required:
+      - latest_version
+      - message_bn
+      - min_version
+      - store_url
     ArabicExpression:
       type: object
       properties:
@@ -7331,6 +7406,47 @@ components:
           type: object
           additionalProperties:
             type: integer
+    Dashboard:
+      type: object
+      description: Documentation of GET progress/dashboard/ (the view builds the dict
+        itself).
+      properties:
+        today:
+          $ref: '#/components/schemas/DailyGoal'
+        streak:
+          $ref: '#/components/schemas/Streak'
+        next_lesson:
+          allOf:
+          - $ref: '#/components/schemas/NextLesson'
+          nullable: true
+        daily_vocabulary:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vocabulary'
+        words_due:
+          type: integer
+        saved_words:
+          type: integer
+        lessons_completed:
+          type: integer
+        weak_topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeakTopicItem'
+        week:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeekDay'
+      required:
+      - daily_vocabulary
+      - lessons_completed
+      - next_lesson
+      - saved_words
+      - streak
+      - today
+      - weak_topics
+      - week
+      - words_due
     DeleteAccountRequest:
       type: object
       properties:
@@ -7343,6 +7459,44 @@ components:
           description: Type "DELETE" to confirm.
       required:
       - confirm
+    Device:
+      type: object
+      properties:
+        token:
+          type: string
+          description: ExponentPushToken[...]
+          maxLength: 200
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+        app_version:
+          type: string
+          maxLength: 20
+        reminders:
+          type: boolean
+          description: Daily study reminder
+      required:
+      - app_version
+      - platform
+      - reminders
+      - token
+    DeviceRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          description: ExponentPushToken[...]
+          maxLength: 200
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+        app_version:
+          type: string
+          maxLength: 20
+        reminders:
+          type: boolean
+          description: Daily study reminder
+      required:
+      - token
     Dialogue:
       type: object
       properties:
@@ -8847,6 +9001,25 @@ components:
         * `grammar` - Grammar help and sentence correction
         * `pronunciation` - Pronunciation coach
         * `review` - Revise my mistakes and saved words
+    NextLesson:
+      type: object
+      properties:
+        id:
+          type: integer
+        title_bn:
+          type: string
+        course_title_bn:
+          type: string
+        course_slug:
+          type: string
+        estimated_minutes:
+          type: integer
+      required:
+      - course_slug
+      - course_title_bn
+      - estimated_minutes
+      - id
+      - title_bn
     OTPLoginRequest:
       type: object
       properties:
@@ -9918,6 +10091,14 @@ components:
           format: binary
       required:
       - photo
+    PlatformEnum:
+      enum:
+      - android
+      - ios
+      type: string
+      description: |-
+        * `android` - Android
+        * `ios` - iOS
     PublicChapter:
       type: object
       properties:
@@ -10892,6 +11073,31 @@ components:
       description: |-
         * `recorded` - Human recording
         * `tts` - Text-to-speech
+    Streak:
+      type: object
+      properties:
+        current:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        longest:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        last_active_date:
+          type: string
+          format: date
+          nullable: true
+        is_alive:
+          type: boolean
+          readOnly: true
+      required:
+      - current
+      - is_alive
+      - last_active_date
+      - longest
     SubmitExamRequest:
       type: object
       properties:
@@ -11821,6 +12027,30 @@ components:
       - accuracy
       - answered
       - topic
+    WeakTopicItem:
+      type: object
+      properties:
+        topic:
+          type: string
+        accuracy:
+          type: integer
+        answered:
+          type: integer
+      required:
+      - accuracy
+      - answered
+      - topic
+    WeekDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        percent:
+          type: integer
+      required:
+      - date
+      - percent
   securitySchemes:
     jwtAuth:
       type: http

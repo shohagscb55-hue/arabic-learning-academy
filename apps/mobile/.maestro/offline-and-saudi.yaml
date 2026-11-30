@@ -1,0 +1,12 @@
+# Open the Saudi phrasebook, then check that a lesson opened earlier still shows without network.
+appId: com.arabicacademy.app
+---
+- launchApp
+- tapOn: "সৌদি"
+- assertVisible: "সালাম"
+- tapOn: "কর্মস্থল"
+- tapOn: "আজ"
+- setAirplaneMode: enabled
+- tapOn: "কোর্স"
+- assertVisible: "ইন্টারনেট নেই.*"
+- setAirplaneMode: disabled

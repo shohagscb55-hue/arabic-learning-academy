@@ -89,6 +89,8 @@ chmod +x /home/arabic/app/infrastructure/deployment/backup.sh
 crontab -e     # as user arabic
 15 3 * * * /home/arabic/app/infrastructure/deployment/backup.sh >> /home/arabic/logs/backup.log 2>&1
 30 3 * * * cd /home/arabic/app/backend && .venv/bin/python manage.py purge_deleted_accounts >> /home/arabic/logs/purge.log 2>&1
+# Daily study reminder push for app users who have not studied today (Riyadh evening)
+0 19 * * * cd /home/arabic/app/backend && .venv/bin/python manage.py send_study_reminders >> /home/arabic/logs/push.log 2>&1
 # Text-to-speech queue (spends provider credits within the budget)
 */5 * * * * cd /home/arabic/app/backend && .venv/bin/python manage.py run_tts_jobs --limit 50 --budget 3000 >> /home/arabic/logs/tts.log 2>&1
 # Legal culture topics whose official source must be checked again (exit code 1 = action needed)
