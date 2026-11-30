@@ -6,18 +6,58 @@ from .models import LessonBlock, Chapter, Course, CourseTranslation, Lesson, Les
 
 
 class PublishableAdmin(admin.ModelAdmin):
-    """Shows soft-deleted rows too (marked), with bulk publish / unpublish / delete / restore actions."""
+    """Shows soft-deleted rows too (marked), with bulk publish / unpublish / delete / restore actions.
 
-    actions = ["publish", "unpublish", "soft_delete", "restore"]
+    Teachers (authors without publishing rights) edit drafts and submit them for review; publishing,
+    editing published rows and deleting are for content managers and admins.
+    """
+
+    actions = ["submit_for_review", "publish", "unpublish", "soft_delete", "restore"]
+    PUBLISHER_ACTIONS = {"publish", "unpublish", "soft_delete", "restore"}
 
     def get_queryset(self, request):
         return self.model.all_objects.get_queryset()
 
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if not request.user.can_publish:
+            for name in self.PUBLISHER_ACTIONS:
+                actions.pop(name, None)
+        return actions
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if not request.user.can_publish:
+            fields += [f for f in ("status", "published_at", "deleted_at") if f not in fields]
+        return fields
+
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and not request.user.can_publish and obj.status in ("published", "archived"):
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.can_publish and super().has_delete_permission(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        if not request.user.can_publish and not change:
+            obj.status = "draft"  # new content from authors always starts as a draft
+        super().save_model(request, obj, form, change)
+
+    @admin.action(description="Submit selected for review")
+    def submit_for_review(self, request, queryset):
+        from core.workflow import transition
+        done = 0
+        for obj in queryset.filter(status="draft"):
+            transition(obj, "submit", request.user, request=request)
+            done += 1
+        self.message_user(request, f"{done} item(s) submitted for review.")
+
     @admin.action(description="Publish selected")
     def publish(self, request, queryset):
-        for obj in queryset:
-            obj.status = "published"
-            obj.save()
+        from core.workflow import transition
+        for obj in queryset.exclude(status="published"):
+            transition(obj, "publish", request.user, request=request)
 
     @admin.action(description="Move selected back to draft")
     def unpublish(self, request, queryset):

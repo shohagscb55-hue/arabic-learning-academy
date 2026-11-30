@@ -666,6 +666,89 @@ export interface paths {
         patch: operations["chapters_partial_update"];
         trace?: never;
     };
+    "/api/v1/cms/content/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Content of one type (or the review queue across all types with ?status=in_review and no type). */
+        get: operations["cms_content_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cms/content/{kind}/{id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cms_content_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cms/content/{kind}/{id}/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The learner's view of an item in any status, so reviewers see exactly what will be published. */
+        get: operations["cms_content_preview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cms/content/{kind}/{id}/transition/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cms_content_transition_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cms/dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Numbers for the staff panel. Site-wide figures (users, AI cost) only for admins. */
+        get: operations["cms_dashboard_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/": {
         parameters: {
             query?: never;
@@ -1817,6 +1900,16 @@ export interface components {
             cost_limit_usd: string;
         };
         /**
+         * @description * `submit` - submit
+         *     * `approve` - approve
+         *     * `publish` - publish
+         *     * `reject` - reject
+         *     * `archive` - archive
+         *     * `reopen` - reopen
+         * @enum {string}
+         */
+        ActionEnum: "submit" | "approve" | "publish" | "reject" | "archive" | "reopen";
+        /**
          * @description * `vocabulary` - vocabulary
          *     * `grammar` - grammar
          *     * `listening` - listening
@@ -2120,6 +2213,39 @@ export interface components {
             /** @default  */
             response_text: string;
             answer_id?: number | null;
+        };
+        CmsHistory: {
+            action: string;
+            by: string;
+            from_status: string;
+            to_status: string;
+            note: string;
+            /** Format: date-time */
+            at: string;
+        };
+        CmsItem: {
+            type: string;
+            type_label: string;
+            id: number;
+            title: string;
+            status: components["schemas"]["PublishStatusEnum"];
+            /** Format: date-time */
+            updated_at: string;
+            deleted: boolean;
+            allowed_actions: string[];
+            public_url: string | null;
+            last_action: components["schemas"]["CmsLastAction"] | null;
+        };
+        CmsItemList: {
+            count: number;
+            results: components["schemas"]["CmsItem"][];
+        };
+        CmsLastAction: {
+            action: string;
+            by: string;
+            note: string;
+            /** Format: date-time */
+            at: string;
         };
         CodeConfirmRequest: {
             channel: components["schemas"]["ChannelEnum"];
@@ -3522,6 +3648,14 @@ export interface components {
             readonly chapters: components["schemas"]["PublicChapter"][];
         };
         /**
+         * @description * `draft` - Draft
+         *     * `in_review` - In review
+         *     * `published` - Published
+         *     * `archived` - Archived
+         * @enum {string}
+         */
+        PublishStatusEnum: "draft" | "in_review" | "published" | "archived";
+        /**
          * @description * `main` - Main word / phrase
          *     * `example` - Example sentence
          * @enum {string}
@@ -3848,6 +3982,10 @@ export interface components {
         TranscribeResult: {
             text: string;
             provider: string;
+        };
+        TransitionRequest: {
+            action: components["schemas"]["ActionEnum"];
+            note?: string;
         };
         Unit: {
             readonly id: number;
@@ -6076,6 +6214,160 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Chapter"];
+                };
+            };
+        };
+    };
+    cms_content_retrieve: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "archived" | "draft" | "in_review" | "published";
+                type?: "course" | "culture" | "dialogue" | "expression" | "lesson";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmsItemList"];
+                };
+            };
+        };
+    };
+    cms_content_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmsHistory"][];
+                };
+            };
+        };
+    };
+    cms_content_preview_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    cms_content_transition_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransitionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransitionRequest"];
+                "multipart/form-data": components["schemas"]["TransitionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmsItem"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    cms_dashboard_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

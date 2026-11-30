@@ -26,6 +26,7 @@ explanation language everywhere; Arabic is always rendered RTL in its own block.
 - Content files, lesson blocks, textbook TOC, revision: [docs/CONTENT.md](docs/CONTENT.md)
 - AI teacher (modes, quotas, costs) and audio engine: [docs/AI_AUDIO.md](docs/AI_AUDIO.md)
 - Android app: [docs/MOBILE.md](docs/MOBILE.md)
+- Admin, roles and content workflow: [docs/CMS.md](docs/CMS.md)
 
 ## Copyright
 

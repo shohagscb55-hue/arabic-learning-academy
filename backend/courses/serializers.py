@@ -133,7 +133,7 @@ class LessonWriteSerializer(serializers.ModelSerializer):
                 attrs["title_ar"] = entry.title_ar
         if not (attrs.get("title_bn") or getattr(self.instance, "title_bn", "")):
             raise serializers.ValidationError({"title_bn": "পাঠের নাম লিখুন অথবা সূচিপত্র থেকে পাঠ বেছে নিন।"})
-        if not user.can_manage_content:
+        if not user.can_author:
             if chapter and chapter.unit.course.track not in ("madinah", "bayna_yadayk"):
                 raise serializers.ValidationError("শুধু মদিনা ও বাইনা ইয়াদাইক কোর্সে নিজের পাঠ যোগ করা যায়।")
             if not attrs.get("source_reference", getattr(self.instance, "source_reference", "")):

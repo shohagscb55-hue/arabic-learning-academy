@@ -157,6 +157,7 @@ class BlockApiTests(ApiTestCase):
     def _queries_for_lesson(self):
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
+        self.client.get(f"/api/v1/lessons/{self.lesson.id}/")  # warm-up: per-user caches (roles) are filled once
         with CaptureQueriesContext(connection) as ctx:
             self.client.get(f"/api/v1/lessons/{self.lesson.id}/")
         b = LessonBlock.objects.create(lesson=self.lesson, order=99, kind="vocabulary")

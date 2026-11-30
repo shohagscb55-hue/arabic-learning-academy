@@ -2066,6 +2066,179 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/cms/content/:
+    get:
+      operationId: cms_content_retrieve
+      description: Content of one type (or the review queue across all types with
+        ?status=in_review and no type).
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - archived
+          - draft
+          - in_review
+          - published
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - course
+          - culture
+          - dialogue
+          - expression
+          - lesson
+      tags:
+      - cms
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CmsItemList'
+          description: ''
+  /api/v1/cms/content/{kind}/{id}/history/:
+    get:
+      operationId: cms_content_history_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - cms
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CmsHistory'
+          description: ''
+  /api/v1/cms/content/{kind}/{id}/preview/:
+    get:
+      operationId: cms_content_preview_retrieve
+      description: The learner's view of an item in any status, so reviewers see exactly
+        what will be published.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - cms
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/cms/content/{kind}/{id}/transition/:
+    post:
+      operationId: cms_content_transition_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - cms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CmsItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+  /api/v1/cms/dashboard/:
+    get:
+      operationId: cms_dashboard_retrieve
+      description: Numbers for the staff panel. Site-wide figures (users, AI cost)
+        only for admins.
+      tags:
+      - cms
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/courses/:
     get:
       operationId: courses_list
@@ -6115,6 +6288,22 @@ components:
       - messages_left
       - messages_today
       - tier
+    ActionEnum:
+      enum:
+      - submit
+      - approve
+      - publish
+      - reject
+      - archive
+      - reopen
+      type: string
+      description: |-
+        * `submit` - submit
+        * `approve` - approve
+        * `publish` - publish
+        * `reject` - reject
+        * `archive` - archive
+        * `reopen` - reopen
     ActivityCategoryEnum:
       enum:
       - vocabulary
@@ -6947,6 +7136,98 @@ components:
         answer_id:
           type: integer
           nullable: true
+    CmsHistory:
+      type: object
+      properties:
+        action:
+          type: string
+        by:
+          type: string
+        from_status:
+          type: string
+        to_status:
+          type: string
+        note:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - at
+      - by
+      - from_status
+      - note
+      - to_status
+    CmsItem:
+      type: object
+      properties:
+        type:
+          type: string
+        type_label:
+          type: string
+        id:
+          type: integer
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/PublishStatusEnum'
+        updated_at:
+          type: string
+          format: date-time
+        deleted:
+          type: boolean
+        allowed_actions:
+          type: array
+          items:
+            type: string
+        public_url:
+          type: string
+          nullable: true
+        last_action:
+          allOf:
+          - $ref: '#/components/schemas/CmsLastAction'
+          nullable: true
+      required:
+      - allowed_actions
+      - deleted
+      - id
+      - last_action
+      - public_url
+      - status
+      - title
+      - type
+      - type_label
+      - updated_at
+    CmsItemList:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CmsItem'
+      required:
+      - count
+      - results
+    CmsLastAction:
+      type: object
+      properties:
+        action:
+          type: string
+        by:
+          type: string
+        note:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - at
+      - by
+      - note
     CodeConfirmRequest:
       type: object
       properties:
@@ -10587,6 +10868,18 @@ components:
       - slug
       - title
       - title_ar
+    PublishStatusEnum:
+      enum:
+      - draft
+      - in_review
+      - published
+      - archived
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `in_review` - In review
+        * `published` - Published
+        * `archived` - Archived
     PurposeEnum:
       enum:
       - main
@@ -11331,6 +11624,16 @@ components:
       required:
       - provider
       - text
+    TransitionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - action
     Unit:
       type: object
       properties:

@@ -100,8 +100,11 @@ class LessonViewSet(viewsets.ModelViewSet):
     search_fields = ["title_bn", "title_en", "title_ar", "topic"]
 
     def get_queryset(self):
-        qs = (Lesson.objects.filter(visible_lessons_q(self.request.user))
-              .select_related("chapter__unit__course").prefetch_related("translations"))
+        user = self.request.user
+        visible = visible_lessons_q(user)
+        if user.can_author:  # authors also open drafts and lessons in review (to edit them)
+            visible |= Q(created_by__isnull=True)
+        qs = Lesson.objects.filter(visible).select_related("chapter__unit__course").prefetch_related("translations")
         if self.action == "retrieve":
             qs = qs.prefetch_related("vocabulary__audio", "expressions__audio", variants_prefetch("expressions__"),
                                      "dialogues__lines", "audio",
@@ -120,7 +123,7 @@ class LessonViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = self.request.user
-        if user.can_manage_content and self.request.data.get("shared"):
+        if user.can_author and self.request.data.get("shared"):
             serializer.save(created_by=None, status=PublishStatus.DRAFT)  # shared content goes through review
         else:
             serializer.save(created_by=user, status=PublishStatus.PUBLISHED)  # private reference, visible only to owner
@@ -131,9 +134,17 @@ class LessonViewSet(viewsets.ModelViewSet):
     def check_object_permissions(self, request, obj):
         """Runs in get_object(), i.e. before the serializer validates, so learners get 403 not 400."""
         super().check_object_permissions(request, obj)
-        if request.method not in permissions.SAFE_METHODS and not (
-                request.user.can_manage_content or obj.created_by_id == request.user.id):
+        if request.method in permissions.SAFE_METHODS:
+            return
+        user = request.user
+        if obj.created_by_id is not None:  # a learner's private textbook reference
+            if obj.created_by_id != user.id:
+                raise PermissionDenied("শুধু নিজের তৈরি পাঠ পরিবর্তন করা যায়।")
+            return
+        if not user.can_author:
             raise PermissionDenied("শুধু নিজের তৈরি পাঠ পরিবর্তন করা যায়।")
+        if not user.can_publish and (request.method == "DELETE" or obj.status in ("published", "archived")):
+            raise PermissionDenied("প্রকাশিত পাঠ বদলাতে বা মুছতে পারেন কেবল কনটেন্ট ম্যানেজার বা অ্যাডমিন।")
 
 
 class LessonBlockViewSet(viewsets.ModelViewSet):
@@ -148,4 +159,16 @@ class LessonBlockViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         lessons = Lesson.objects.filter(visible_lessons_q(self.request.user))
         qs = LessonBlock.objects.prefetch_related("vocabulary", "expressions", "review_lessons")
-        return qs if self.request.user.can_manage_content else qs.filter(lesson__in=lessons)
+        return qs if self.request.user.can_author else qs.filter(lesson__in=lessons)
+
+    def _check_lesson(self, lesson):
+        if not self.request.user.can_publish and lesson.status in ("published", "archived"):
+            raise PermissionDenied("প্রকাশিত পাঠের ব্লক বদলাতে পারেন কেবল কনটেন্ট ম্যানেজার বা অ্যাডমিন।")
+
+    def perform_create(self, serializer):
+        self._check_lesson(serializer.validated_data["lesson"])
+        serializer.save()
+
+    def perform_update(self, serializer):
+        self._check_lesson(serializer.validated_data.get("lesson", serializer.instance.lesson))
+        serializer.save()

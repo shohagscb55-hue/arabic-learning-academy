@@ -16,9 +16,11 @@ from .models import Lesson, LessonBlock
 TEXT_KINDS = LessonBlock.TEXT_KINDS
 
 
-def blocks_prefetch(prefix: str = "") -> list:
-    """prefetch_related() arguments for rendering a lesson's blocks (prefix e.g. "" on Lesson querysets)."""
-    published_phrases = ArabicExpression.objects.filter(status=PublishStatus.PUBLISHED).prefetch_related(
+def blocks_prefetch(prefix: str = "", *, include_unpublished: bool = False) -> list:
+    """prefetch_related() arguments for rendering a lesson's blocks (prefix e.g. "" on Lesson querysets).
+    include_unpublished: CMS preview shows phrases that are still in review."""
+    phrases = ArabicExpression.objects.all() if include_unpublished else ArabicExpression.objects.filter(status=PublishStatus.PUBLISHED)
+    published_phrases = phrases.prefetch_related(
         "audio", "translations", variants_prefetch())
     words = Vocabulary.objects.prefetch_related("audio", "translations").order_by("order", "id")
     return [
@@ -98,7 +100,9 @@ class LessonBlockSerializer(serializers.ModelSerializer):
     @extend_schema_field(DialogueSerializer(allow_null=True))
     def get_dialogue(self, obj):
         d = obj.dialogue
-        if d is None or d.deleted_at is not None or d.status != PublishStatus.PUBLISHED:
+        if d is None or d.deleted_at is not None:
+            return None
+        if d.status != PublishStatus.PUBLISHED and not self.context.get("preview"):
             return None
         return DialogueSerializer(d, context=self.context).data
 

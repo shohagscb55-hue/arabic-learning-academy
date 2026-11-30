@@ -2,15 +2,34 @@ from rest_framework import permissions
 
 
 class IsAdminOrReadOnly(permissions.BasePermission):
-    """Shared curriculum content: any signed-in learner reads; only content roles
-    (super admin, admin, content manager) write."""
+    """Shared curriculum content: any signed-in learner reads; authors (teachers and content roles) write
+    drafts; only publishers (content manager, admin) change or delete what is already published."""
+
+    message = "এই কাজের অনুমতি আপনার নেই।"
 
     def has_permission(self, request, view):
         if not request.user or not request.user.is_authenticated:
             return False
         if request.method in permissions.SAFE_METHODS:
             return True
-        return getattr(request.user, "can_manage_content", request.user.is_staff)
+        return getattr(request.user, "can_author", False)
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        user = request.user
+        if getattr(user, "can_publish", False):
+            return True
+        if request.method == "DELETE":
+            self.message = "মুছতে পারেন কেবল কনটেন্ট ম্যানেজার বা অ্যাডমিন।"
+            return False
+        status = getattr(obj, "status", None)
+        if status is None and hasattr(obj, "lesson"):
+            status = getattr(obj.lesson, "status", None)  # lesson blocks follow their lesson
+        if status in ("published", "archived"):
+            self.message = "প্রকাশিত কনটেন্ট বদলাতে পারেন কেবল কনটেন্ট ম্যানেজার বা অ্যাডমিন।"
+            return False
+        return True
 
 
 class IsAdminRole(permissions.BasePermission):

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, BookText, Bot, ClipboardCheck, GraduationCap, Headphones, Landmark, LayoutDashboard, LogOut, Menu, MessagesSquare, Mic, PlayCircle, Rocket, RotateCcw, Settings, TrendingUp } from "lucide-react";
+import { BookOpen, BookText, Bot, ClipboardCheck, ClipboardList, GraduationCap, Headphones, Landmark, LayoutDashboard, LogOut, Menu, MessagesSquare, Mic, PlayCircle, Rocket, RotateCcw, Settings, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -28,11 +28,16 @@ export const NAV = [
   { href: "/settings", label: "সেটিংস", icon: Settings },
 ] as const;
 
+const AUTHOR_ROLES = ["super_admin", "admin", "content_manager", "teacher"];
+
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { user } = useUser();
+  const isAuthor = !!user && (user.is_staff || user.roles.some((r) => AUTHOR_ROLES.includes(r)));
+  const items = isAuthor ? [...NAV, { href: "/cms", label: "কনটেন্ট প্যানেল", icon: ClipboardList }] : NAV;
   return (
     <nav aria-label="প্রধান মেনু" className="flex flex-col gap-0.5">
-      {NAV.map(({ href, label, icon: Icon }) => {
+      {items.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link

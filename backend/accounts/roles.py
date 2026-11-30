@@ -1,7 +1,7 @@
 """Granting and revoking roles. Django's is_staff / is_superuser flags follow the roles automatically."""
 from django.db import transaction
 
-from .models import ADMIN_ROLES, STAFF_ROLES, Role, UserRole
+from .models import ADMIN_ROLES, AUTHOR_ROLES, Role, UserRole
 
 
 class RoleError(Exception):
@@ -10,7 +10,7 @@ class RoleError(Exception):
 
 def sync_flags(user) -> None:
     roles = set(UserRole.objects.filter(user=user).values_list("role", flat=True))
-    is_staff = bool(roles & STAFF_ROLES)
+    is_staff = bool(roles & AUTHOR_ROLES)  # teachers use the admin too, without publishing rights
     is_superuser = Role.SUPER_ADMIN in roles
     if (user.is_staff, user.is_superuser) != (is_staff, is_superuser):
         user.is_staff, user.is_superuser = is_staff, is_superuser

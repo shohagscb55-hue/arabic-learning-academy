@@ -25,9 +25,11 @@ class Role(models.TextChoices):
     PREMIUM_STUDENT = "premium_student", "Premium Student"
 
 
-# Roles that may use the Django admin and change shared learning content.
+# Roles that may publish shared learning content (and use the Django admin for it).
 STAFF_ROLES = {Role.SUPER_ADMIN, Role.ADMIN, Role.CONTENT_MANAGER}
 ADMIN_ROLES = {Role.SUPER_ADMIN, Role.ADMIN}
+# Roles that may write drafts and submit them for review (teachers cannot publish).
+AUTHOR_ROLES = STAFF_ROLES | {Role.TEACHER}
 
 
 class User(AbstractUser):
@@ -61,8 +63,19 @@ class User(AbstractUser):
         return self.has_role(*ADMIN_ROLES)
 
     @property
+    def can_publish(self) -> bool:
+        """Approve, publish, archive and edit published content. A Django staff account without roles
+        (created with createsuperuser / the admin) counts as a content manager."""
+        return self.has_role(*STAFF_ROLES) or (self.is_staff and Role.TEACHER not in self.roles)
+
+    @property
+    def can_author(self) -> bool:
+        """Write drafts and submit them for review."""
+        return self.can_publish or self.has_role(Role.TEACHER)
+
+    @property
     def can_manage_content(self) -> bool:
-        return self.is_staff or self.has_role(*STAFF_ROLES)
+        return self.can_publish
 
     @property
     def email_verified(self) -> bool:

@@ -79,6 +79,7 @@ Every error has the same shape:
 | `audio/transcribe/`, `audio/jobs/` | server speech-to-text fallback; text-to-speech queue (content roles) |
 | `public/` | **no login**: `courses/`, `courses/{slug}/` (outline), `lessons/{id}/`, `saudi/expressions/`, `culture/topics/`, `culture/topics/{slug}/` — published shared content only, no progress or answer keys, `Cache-Control: public`; used by the website's SEO pages and the app's guest mode. Each item says which languages its text really exists in (`available_languages`, `explanation_language`) |
 | `notifications/devices/`, `app/version/` | push-token registration for the Android app; minimum / latest app version (public) |
+| `cms/` | content panel: dashboard, review queue, transitions, preview, history (teachers and content roles) |
 | `admin/` | administration (admins only): user roles, `ai-usage/` (daily calls, tokens, estimated cost) |
 
 Learners only ever see published content; content roles also see drafts.

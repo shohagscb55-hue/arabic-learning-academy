@@ -11,7 +11,7 @@ class PublishedForLearnersMixin:
     """Learners only see published rows; content roles also see drafts and items in review."""
 
     def scope(self, qs):
-        if self.request.user.can_manage_content:
+        if self.request.user.can_author:
             return qs
         return qs.filter(status=PublishStatus.PUBLISHED)
 
