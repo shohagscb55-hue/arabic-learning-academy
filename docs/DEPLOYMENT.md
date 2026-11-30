@@ -75,7 +75,20 @@ echo 'arabic ALL=(root) NOPASSWD: /usr/bin/systemctl restart arabic-backend arab
    `client_max_body_size 12m;` and `proxy_read_timeout 180s;`.
 
 Without CloudPanel, use `nginx.conf` directly with certbot. Nginx must pass
-`X-Forwarded-For $proxy_add_x_forwarded_for` and the backend must have `DRF_NUM_PROXIES=1`.
+`X-Forwarded-For $proxy_add_x_forwarded_for` and the backend must have `DRF_NUM_PROXIES=1` and
+`DJANGO_SECURE_SSL_REDIRECT=0` (Nginx does the https redirect; Next.js reaches Django over plain HTTP on
+127.0.0.1). When Nginx cannot read the site user's home directory (CloudPanel: home is `0770`), proxy
+`/static/` to Django instead of `alias` — whitenoise serves it.
+
+### Live installation: arabicla.mehedihasan.digital (2026-11-30)
+
+CloudPanel Node.js site, site user `mehedihasan-arabicla` (so `BASE=/home/mehedihasan-arabicla` instead of
+`/home/arabic`), Django on `127.0.0.1:8002`, Next.js on `127.0.0.1:30002` (the port CloudPanel's vhost already
+proxies to), PostgreSQL database `arabicla`, Redis db 5, services `arabicla-backend` / `arabicla-frontend`.
+Server-only helpers: `~/shared/deploy.conf` (paths, ports, restart command) and `~/bin/deploy`, `~/bin/backup`,
+`~/bin/rollback`, which load it before running the scripts from this repository. Backups: `~/app-backups`
+(the `~/backups` folder belongs to CloudPanel). The same server hosts other sites on 3000/8000/30001 —
+never reuse those ports.
 
 The website build does not call the API: public pages are rendered on first visit and cached (ISR, refreshed
 every 5 minutes and immediately on content changes when `WEB_REVALIDATE_URL`/`WEB_REVALIDATE_SECRET` and
