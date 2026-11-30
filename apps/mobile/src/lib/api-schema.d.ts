@@ -251,6 +251,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/guest/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Creates an anonymous guest account and signs it in (only while GUEST_ACCESS_ENABLED is on).
+         *
+         *     Guests learn exactly like registered learners; their progress lives in this account for as long as the
+         *     browser keeps the session. Limited per IP (THROTTLE_GUEST) because every guest gets its own AI quota.
+         */
+        post: operations["auth_guest_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login/": {
         parameters: {
             query?: never;
@@ -4155,6 +4177,7 @@ export interface components {
              */
             readonly is_staff: boolean;
             readonly has_password: boolean;
+            readonly is_guest: boolean;
             /** Format: date-time */
             readonly date_joined: string;
             readonly profile: components["schemas"]["UserProfile"];
@@ -5010,6 +5033,43 @@ export interface operations {
             };
             /** @description Error (see `error.code`) */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    auth_guest_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -188,6 +188,7 @@ REST_FRAMEWORK = {
         "anon": os.getenv("THROTTLE_ANON", "30/minute"),
         "user": os.getenv("THROTTLE_USER", "600/minute"),
         "auth": os.getenv("THROTTLE_AUTH", "10/minute"),
+        "guest": os.getenv("THROTTLE_GUEST", "20/hour"),
         "ai": os.getenv("THROTTLE_AI", "20/minute"),
         "youtube": os.getenv("THROTTLE_YOUTUBE", "30/minute"),
         "otp": os.getenv("THROTTLE_OTP", "5/minute"),
@@ -388,6 +389,9 @@ EXPO_ACCESS_TOKEN = os.getenv("EXPO_ACCESS_TOKEN", "")      # only for Expo "enh
 
 # Subscriptions (off until the owner decides on plans, prices and payment providers)
 SUBSCRIPTIONS_ENABLED = env_bool("SUBSCRIPTIONS_ENABLED", False)
+# Guest access: visitors get an anonymous account (no e-mail / password) with one click or automatically on
+# the website (GUEST_MODE=1 in web.env). Turn off once normal sign-in (e-mail delivery) is ready.
+GUEST_ACCESS_ENABLED = env_bool("GUEST_ACCESS_ENABLED", False)
 GOOGLE_PLAY_PACKAGE = os.getenv("GOOGLE_PLAY_PACKAGE", "com.arabicacademy.app")
 GOOGLE_PLAY_SERVICE_ACCOUNT_FILE = os.getenv("GOOGLE_PLAY_SERVICE_ACCOUNT_FILE", "")
 GOOGLE_PLAY_RTDN_TOKEN = os.getenv("GOOGLE_PLAY_RTDN_TOKEN", "")  # secret in the Pub/Sub push URL

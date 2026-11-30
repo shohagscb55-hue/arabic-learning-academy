@@ -6,6 +6,7 @@ from . import views
 urlpatterns = [
     # auth
     path("auth/register/", views.RegisterView.as_view(), name="register"),
+    path("auth/guest/", views.GuestView.as_view(), name="guest"),
     path("auth/login/", views.LoginView.as_view(), name="login"),
     path("auth/refresh/", views.RefreshView.as_view(), name="token-refresh"),
     path("auth/logout/", views.LogoutView.as_view(), name="logout"),

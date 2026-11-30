@@ -6,6 +6,11 @@ class AuthRateThrottle(AnonRateThrottle):
     scope = "auth"
 
 
+class GuestRateThrottle(AnonRateThrottle):
+    """New guest accounts per IP (each one gets its own AI quota)."""
+    scope = "guest"
+
+
 class AIRateThrottle(UserRateThrottle):
     scope = "ai"
 

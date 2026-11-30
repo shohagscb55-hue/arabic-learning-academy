@@ -48,6 +48,13 @@ class User(AbstractUser):
         self.phone = (self.phone or "").strip() or None
         super().save(*args, **kwargs)
 
+    GUEST_PREFIX = "guest-"
+
+    @property
+    def is_guest(self) -> bool:
+        """Anonymous guest account (see GuestView): no e-mail, phone or password."""
+        return self.username.startswith(self.GUEST_PREFIX) and not self.has_usable_password()             and not self.email and not self.phone
+
     # ------------------------------------------------------------------ roles
     @property
     def roles(self) -> set[str]:

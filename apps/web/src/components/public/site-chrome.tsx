@@ -5,6 +5,7 @@ import { LocaleSwitcher } from "@/components/public/locale-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { guestMode } from "@/lib/guest";
 import { cn } from "@/lib/utils";
 
 function navItems(locale: Locale, t: Dictionary) {
@@ -18,6 +19,11 @@ function navItems(locale: Locale, t: Dictionary) {
 
 export function SiteHeader({ locale, t, locales }: { locale: Locale; t: Dictionary; locales: readonly Locale[] }) {
   const items = navItems(locale, t);
+  const guest = guestMode();
+  // Guest mode: no sign-in form; "start" (/register) signs the visitor in as a guest.
+  const authLinks = guest
+    ? [{ href: "/dashboard", label: t.nav.register }]
+    : [{ href: "/login", label: t.nav.login }, { href: "/register", label: t.nav.register }];
   return (
     <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">{t.nav.home}</a>
@@ -33,17 +39,21 @@ export function SiteHeader({ locale, t, locales }: { locale: Locale; t: Dictiona
         </nav>
         <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <LocaleSwitcher current={locale} locales={locales} label={t.nav.language} />
-          <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}>
-            {t.nav.login}
+          {!guest && (
+            <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}>
+              {t.nav.login}
+            </Link>
+          )}
+          <Link href={guest ? "/dashboard" : "/register"} className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}>
+            {t.nav.register}
           </Link>
-          <Link href="/register" className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}>{t.nav.register}</Link>
           <details className="relative md:hidden">
             <summary className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "list-none")} aria-label={t.nav.menu}>
               <Menu className="size-5" />
             </summary>
             <nav aria-label={t.nav.menu}
                  className="absolute end-0 mt-2 flex w-56 flex-col rounded-lg border bg-popover p-2 shadow-lg">
-              {[...items, { href: "/login", label: t.nav.login }, { href: "/register", label: t.nav.register }].map((i) => (
+              {[...items, ...authLinks].map((i) => (
                 <Link key={i.href} href={i.href} className="rounded-md px-3 py-2 hover:bg-muted">{i.label}</Link>
               ))}
             </nav>

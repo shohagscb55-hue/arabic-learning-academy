@@ -90,6 +90,10 @@ Server-only helpers: `~/shared/deploy.conf` (paths, ports, restart command) and 
 (the `~/backups` folder belongs to CloudPanel). The same server hosts other sites on 3000/8000/30001 —
 never reuse those ports.
 
+Guest mode is on there (`GUEST_ACCESS_ENABLED=1` in `~/shared/.env`, `GUEST_MODE=1` in `~/shared/web.env`): visitors
+learn as anonymous guests, the sign-in forms are hidden, staff sign in at `/login?staff=1` or `/admin/`. To turn
+normal accounts back on (after e-mail is configured), set both to 0 and restart the two services.
+
 The website build does not call the API: public pages are rendered on first visit and cached (ISR, refreshed
 every 5 minutes and immediately on content changes when `WEB_REVALIDATE_URL`/`WEB_REVALIDATE_SECRET` and
 `REVALIDATE_SECRET` are set). Submit `https://<domain>/sitemap.xml` in Google Search Console.

@@ -44,11 +44,12 @@ class UserSerializer(serializers.ModelSerializer):
     email_verified = serializers.BooleanField(read_only=True)
     phone_verified = serializers.BooleanField(read_only=True)
     has_password = serializers.SerializerMethodField()
+    is_guest = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ["id", "username", "email", "phone", "display_name", "email_verified", "phone_verified", "roles",
-                  "is_staff", "has_password", "date_joined", "profile"]
+                  "is_staff", "has_password", "is_guest", "date_joined", "profile"]
         read_only_fields = ["id", "username", "is_staff", "date_joined"]
 
     def get_roles(self, obj) -> list[str]:
@@ -56,6 +57,9 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_has_password(self, obj) -> bool:
         return obj.has_usable_password()
+
+    def get_is_guest(self, obj) -> bool:
+        return obj.is_guest
 
     def validate_email(self, value):
         value = (value or "").strip().lower() or None

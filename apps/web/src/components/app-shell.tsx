@@ -86,12 +86,16 @@ function UserFooter() {
   return (
     <div className="mt-auto border-t border-sidebar-border pt-3">
       <p className="truncate px-3 text-sm text-sidebar-foreground/80">{user?.display_name || user?.username || "…"}</p>
+      {user?.is_guest ? (
+        <p className="px-3 pt-1 text-xs text-sidebar-foreground/60">অতিথি হিসেবে শিখছেন — অগ্রগতি এই ব্রাউজারে সংরক্ষিত থাকে।</p>
+      ) : (
       <button
         onClick={logout}
         className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent"
       >
         <LogOut className="size-4" /> লগআউট
       </button>
+      )}
     </div>
   );
 }

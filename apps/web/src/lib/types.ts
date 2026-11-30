@@ -31,6 +31,8 @@ export interface User {
   phone_verified: boolean;
   roles: string[];
   has_password: boolean;
+  /** Anonymous guest account (guest mode): no e-mail, phone or password. */
+  is_guest?: boolean;
   is_staff: boolean;
   date_joined: string;
   profile: Profile;

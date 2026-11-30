@@ -18,7 +18,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from core.audit import audit
 from core.exceptions import error_response
-from core.throttles import AuthRateThrottle, ExportRateThrottle, OTPRateThrottle
+from core.throttles import AuthRateThrottle, ExportRateThrottle, GuestRateThrottle, OTPRateThrottle
 
 from . import google
 from .export import export_user_data
@@ -97,6 +97,29 @@ class RegisterView(APIView):
         elif user.phone:
             _send(user, Channel.SMS, Purpose.VERIFY_PHONE, user.phone)
         user.refresh_from_db()
+        return Response(session_payload(user), status=status.HTTP_201_CREATED)
+
+
+@extend_schema(tags=["auth"], request=None, responses={201: SESSION, **errors(404, 429)})
+class GuestView(APIView):
+    """Creates an anonymous guest account and signs it in (only while GUEST_ACCESS_ENABLED is on).
+
+    Guests learn exactly like registered learners; their progress lives in this account for as long as the
+    browser keeps the session. Limited per IP (THROTTLE_GUEST) because every guest gets its own AI quota.
+    """
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [GuestRateThrottle]
+
+    def post(self, request):
+        from django.conf import settings
+        import secrets
+        if not settings.GUEST_ACCESS_ENABLED:
+            return error_response("not_found", status.HTTP_404_NOT_FOUND, message_bn="অতিথি প্রবেশ চালু নেই।")
+        user = User(username=f"{User.GUEST_PREFIX}{secrets.token_hex(6)}", display_name="অতিথি")
+        user.set_unusable_password()
+        user.save()
+        audit(request, "auth.guest", actor=user, target=user)
         return Response(session_payload(user), status=status.HTTP_201_CREATED)
 
 

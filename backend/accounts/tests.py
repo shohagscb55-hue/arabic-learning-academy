@@ -329,3 +329,30 @@ class EmailNotConfiguredTests(ApiTestCase):
             r = self.client.post("/api/v1/auth/register/", {"email": "n2@example.com", "password": "Lerner-pass-2026"},
                                  format="json")
         self.assertEqual(r.status_code, 201, r.data)
+
+
+class GuestAccessTests(ApiTestCase):
+    @override_settings(GUEST_ACCESS_ENABLED=False)
+    def test_guest_access_off_by_default(self):
+        self.assertEqual(self.client.post("/api/v1/auth/guest/").status_code, 404)
+
+    @override_settings(GUEST_ACCESS_ENABLED=True)
+    def test_guest_gets_a_working_session(self):
+        r = self.client.post("/api/v1/auth/guest/")
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertTrue(r.data["user"]["is_guest"])
+        self.assertFalse(r.data["user"]["has_password"])
+        self.assertFalse(r.data["user"]["is_staff"])
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {r.data['access']}")
+        me = self.client.get("/api/v1/users/me/")
+        self.assertEqual(me.status_code, 200)
+        self.assertTrue(me.data["is_guest"])
+        self.assertEqual(self.client.get("/api/v1/progress/dashboard/").status_code, 200)
+        # each call is a separate guest
+        self.client.credentials()
+        r2 = self.client.post("/api/v1/auth/guest/")
+        self.assertNotEqual(r.data["user"]["id"], r2.data["user"]["id"])
+
+    def test_registered_user_is_not_guest(self):
+        self.login()
+        self.assertFalse(self.client.get("/api/v1/users/me/").data["is_guest"])
