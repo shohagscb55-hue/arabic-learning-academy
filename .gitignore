@@ -21,3 +21,10 @@ apps/web/next-env.d.ts
 
 # local dev logs
 .dev-*.log
+
+# Load-test tokens and results (generated)
+backend/scripts/load_tokens.json
+load_*.csv
+# SQLite WAL mode side files (contain database data)
+*.sqlite3-wal
+*.sqlite3-shm

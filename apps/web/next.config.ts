@@ -6,6 +6,9 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Microphone is needed for speaking practice; camera/geolocation are not.
   { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=()" },
+  // Baseline CSP: no framing by other sites, no plugins, no <base> or form hijacking. (A script-src policy
+  // needs per-request nonces for Next.js inline scripts; see docs/SECURITY_REPORT.md.)
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
 ];
 
 const nextConfig: NextConfig = {

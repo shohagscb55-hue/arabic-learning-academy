@@ -30,6 +30,9 @@ DEBOUNCE_SECONDS = 1.0
 
 
 def _post():
+    if not settings.WEB_REVALIDATE_URL.startswith(("http://", "https://")):
+        logger.warning("WEB_REVALIDATE_URL must be an http(s) URL; not calling it")
+        return
     req = urllib.request.Request(
         settings.WEB_REVALIDATE_URL, data=json.dumps({"tag": "content"}).encode(), method="POST",
         headers={"Content-Type": "application/json", "X-Revalidate-Secret": settings.WEB_REVALIDATE_SECRET})

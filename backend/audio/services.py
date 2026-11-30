@@ -83,7 +83,8 @@ def pending_items(kinds: set[str], provider: BaseTTSProvider) -> list[Item]:
 
 def synthesize_and_store(item: Item, provider: BaseTTSProvider) -> AudioResource:
     result = provider.synthesize(item.text)
-    digest = hashlib.sha1(f"{result.voice_id}:{item.text}".encode("utf-8")).hexdigest()[:12]
+    # Only part of a file name (not a security use).
+    digest = hashlib.sha1(f"{result.voice_id}:{item.text}".encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
     filename = f"tts_{result.provider}_{item.kind}_{item.obj.pk}_{digest}.{result.extension}"
     with transaction.atomic():
         audio = AudioResource(

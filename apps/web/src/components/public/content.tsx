@@ -8,9 +8,26 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import type { S } from "@/lib/public-api";
 import { cn } from "@/lib/utils";
 
-/** Structured data for search engines. `<` is escaped so content can never close the script tag. */
+/** A backslash, built from its character code so no editor or tool can turn the escape into a raw "<". */
+const BACKSLASH = String.fromCharCode(92);
+const LS = String.fromCharCode(0x2028);
+const PS = String.fromCharCode(0x2029);
+
+/**
+ * JSON for an inline <script>: every "<" becomes the JSON escape backslash-u003c (decoded back to "<" by JSON
+ * parsers), so text written by content editors can never close the script tag. Line/paragraph separators are
+ * escaped the same way for old parsers.
+ */
+export function jsonForScript(data: unknown) {
+  return JSON.stringify(data)
+    .split("<").join(`${BACKSLASH}u003c`)
+    .split(LS).join(`${BACKSLASH}u2028`)
+    .split(PS).join(`${BACKSLASH}u2029`);
+}
+
+/** Structured data for search engines (escaped with jsonForScript). */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\u003c") }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(data) }} />;
 }
 
 export function Breadcrumbs({ items }: { items: { href?: string; label: string }[] }) {
