@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from .models import AudioResource, TTSJob
 from .services import KINDS, Item, _text_for, pending_items, synthesize_and_store
-from .tts import TTSError, get_tts_provider
+from .tts import PROVIDERS, BaseTTSProvider, TTSError, get_tts_provider
 
 logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
@@ -24,7 +24,9 @@ MAX_ATTEMPTS = 3
 def provider_identity(name: str | None = None) -> SimpleNamespace:
     """Provider name + voice without needing an API key (enqueueing never calls the provider)."""
     name = name or settings.TTS_PROVIDER
-    return SimpleNamespace(name=name, voice_id=settings.ELEVENLABS_VOICE_ID if name == "elevenlabs" else "")
+    cls = PROVIDERS.get(name, BaseTTSProvider)
+    voice_id = settings.ELEVENLABS_VOICE_ID if name == "elevenlabs" else cls.voice_id
+    return SimpleNamespace(name=name, voice_id=voice_id, supports=cls.supports)
 
 
 def enqueue_pending(kinds: set[str], provider_name: str | None = None) -> int:
@@ -40,7 +42,7 @@ def enqueue(kind: str, obj, *, provider_name: str | None = None, voice_id: str |
     ident = provider_identity(provider_name)
     voice_id = ident.voice_id if voice_id is None else voice_id
     text = _text_for(kind, obj)
-    if not text:
+    if not text or not PROVIDERS.get(ident.name, BaseTTSProvider).supports(getattr(obj, "register", "fusha")):
         return False
     job, created = TTSJob.objects.get_or_create(
         kind=kind, object_id=obj.pk, provider=ident.name, voice_id=voice_id,
@@ -64,8 +66,10 @@ def _claim(job_id) -> bool:
 def run_jobs(*, limit: int = 50, budget: int = 3000, provider=None) -> dict:
     """Process due jobs until `limit` jobs or `budget` characters. Returns counts."""
     counts = {"done": 0, "failed": 0, "retry": 0, "skipped": 0, "characters": 0}
-    due = (TTSJob.objects.filter(status=TTSJob.Status.QUEUED, run_after__lte=timezone.now())
-           .order_by("run_after", "id")[:limit])
+    due = TTSJob.objects.filter(status=TTSJob.Status.QUEUED, run_after__lte=timezone.now())
+    if provider is not None:  # a given provider only takes its own jobs
+        due = due.filter(provider=provider.name)
+    due = due.order_by("run_after", "id")[:limit]
     for job in due:
         if counts["characters"] + len(job.text) > budget:
             break
@@ -82,6 +86,11 @@ def run_jobs(*, limit: int = 50, budget: int = 3000, provider=None) -> dict:
         try:
             prov = provider or get_tts_provider(job.provider)
             item = Item(job.kind, obj, _text_for(job.kind, obj), getattr(obj, "register", "fusha"), owner, purpose)
+            if not getattr(prov, "supports", lambda d: True)(item.dialect):
+                job.status, job.last_error = TTSJob.Status.SKIPPED, f"{prov.name} cannot say {item.dialect} text"
+                job.save(update_fields=["status", "last_error", "updated_at"])
+                counts["skipped"] += 1
+                continue
             audio = synthesize_and_store(item, prov)
         except TTSError as exc:
             job.attempts += 1

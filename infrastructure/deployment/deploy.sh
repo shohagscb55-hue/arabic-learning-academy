@@ -74,6 +74,10 @@ if [[ "$SKIP_BUILD" != "1" ]]; then
   log "backend: venv, dependencies, checks, static files"
   "$PYTHON" -m venv "$NEW/backend/.venv"
   "$NEW/backend/.venv/bin/pip" install --quiet -r "$NEW/backend/requirements.txt"
+  # catt-tashkeel declares onnxruntime-gpu; installed without dependencies (CPU onnxruntime is in requirements.txt)
+  if [ -f "$NEW/backend/requirements-nodeps.txt" ]; then
+    "$NEW/backend/.venv/bin/pip" install --quiet --no-deps -r "$NEW/backend/requirements-nodeps.txt"
+  fi
   (cd "$NEW/backend" && .venv/bin/python manage.py check --deploy --fail-level ERROR && .venv/bin/python manage.py collectstatic --noinput >/dev/null)
   log "website: build"
   (cd "$NEW/apps/web" && npm ci --silent && npm run build --silent \

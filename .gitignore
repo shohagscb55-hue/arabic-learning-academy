@@ -28,3 +28,4 @@ load_*.csv
 # SQLite WAL mode side files (contain database data)
 *.sqlite3-wal
 *.sqlite3-shm
+backend/tts_models/

@@ -76,7 +76,7 @@ def pending_items(kinds: set[str], provider: BaseTTSProvider) -> list[Item]:
         order = ("lesson_id", "order", "id") if model is Vocabulary else ("situation", "order", "id")
         for obj in qs.order_by(*order):
             text = _text_for(kind, obj)
-            if text:
+            if text and getattr(provider, "supports", lambda d: True)(obj.register):
                 items.append(Item(kind, obj, text, obj.register, owner, purpose))
     return items
 

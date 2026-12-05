@@ -1,0 +1,25 @@
+# /etc/systemd/system/arabic-tts.service — the free Arabic text-to-speech worker (Tiny-Voca, CPU).
+# One process, one inference thread, low priority and hard limits so the other sites on the server stay fast.
+[Unit]
+Description=Arabic Learning Academy - TTS worker (Tiny-Voca, CPU)
+After=network.target postgresql.service redis-server.service
+
+[Service]
+User=arabic
+Group=arabic
+WorkingDirectory=/home/arabic/current/backend
+EnvironmentFile=/home/arabic/shared/.env
+ExecStart=/home/arabic/current/backend/.venv/bin/python manage.py tts_worker
+Restart=on-failure
+RestartSec=10
+KillSignal=SIGTERM
+TimeoutStopSec=30
+Nice=10
+CPUQuota=100%
+MemoryMax=700M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

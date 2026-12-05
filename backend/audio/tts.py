@@ -36,6 +36,12 @@ class SynthesisResult:
 
 class BaseTTSProvider:
     name = "base"
+    voice_id = ""
+    registers: tuple | None = None  # registers (fusha / saudi / both) the voice says correctly; None = all
+
+    @classmethod
+    def supports(cls, dialect: str) -> bool:
+        return cls.registers is None or dialect in cls.registers
 
     def synthesize(self, text: str) -> SynthesisResult:
         raise NotImplementedError
@@ -99,7 +105,37 @@ class ElevenLabsProvider(BaseTTSProvider):
         )
 
 
-PROVIDERS = {"elevenlabs": ElevenLabsProvider}
+class TinyVocaProvider(BaseTTSProvider):
+    """Free self-hosted Tiny-Voca Arabic (CPU, arabic_tts app). Modern Standard Arabic only: Saudi-dialect
+    items are skipped instead of being read with MSA rules."""
+
+    name = "tiny_voca"
+    voice_id = "tiny-voca-a000"
+    registers = ("fusha", "both")
+
+    def __init__(self, **kwargs):
+        from arabic_tts.engines import tiny_voca
+        self.engine = tiny_voca.get_engine()
+        self.model_id = tiny_voca.MODEL_VERSION
+
+    def synthesize(self, text: str) -> SynthesisResult:
+        from arabic_tts.engines.tiny_voca import EngineError
+        text = (text or "").strip()
+        if not text:
+            raise TTSError("Empty text.")
+        try:
+            speech = self.engine.synthesize(text)
+        except EngineError as exc:
+            raise TTSError(str(exc)) from exc
+        return SynthesisResult(
+            audio=speech.wav, extension="wav", characters=len(text), provider=self.name, voice_id=self.voice_id,
+            model_id=self.model_id, commercial_use_allowed=True, attribution="",
+            license_note="Generated on our server with Tiny-Voca Arabic (oddadmix, Apache-2.0); "
+                         f"vowels: {'lesson text' if speech.tashkeel == 'given' else 'CATT diacritizer'}.",
+        )
+
+
+PROVIDERS = {"elevenlabs": ElevenLabsProvider, "tiny_voca": TinyVocaProvider}
 
 
 def get_tts_provider(name: str = "elevenlabs", **kwargs) -> BaseTTSProvider:

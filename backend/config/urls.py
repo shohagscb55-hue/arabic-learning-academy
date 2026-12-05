@@ -12,7 +12,7 @@ def health(request):
 
 # Every app's urls.py holds paths relative to /api/v1/ (e.g. "lessons/", "auth/login/").
 API_V1_APPS = ["accounts", "courses", "textbooks", "vocabulary", "saudi_arabic", "culture", "examinations",
-               "progress", "youtube", "ai_teacher", "audio", "notifications", "core", "subscriptions"]
+               "progress", "youtube", "ai_teacher", "audio", "notifications", "core", "subscriptions", "arabic_tts"]
 
 from core.ops import ready  # noqa: E402
 
@@ -33,3 +33,8 @@ urlpatterns = [
 if settings.DEBUG:
     # Only audio is public media; private book pages are served through an authenticated endpoint.
     urlpatterns += static(settings.MEDIA_URL + "audio/", document_root=settings.MEDIA_ROOT / "audio")
+elif settings.SERVE_AUDIO_MEDIA:
+    from django.urls import re_path
+    from django.views.static import serve
+
+    urlpatterns += [re_path(r"^media/audio/(?P<path>.+)$", serve, {"document_root": settings.MEDIA_ROOT / "audio"})]

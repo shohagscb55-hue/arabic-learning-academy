@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "notifications",
     "progress",
     "ai_teacher",
+    "arabic_tts",
 ]
 
 MIDDLEWARE = [
@@ -195,6 +196,7 @@ REST_FRAMEWORK = {
         "export": os.getenv("THROTTLE_EXPORT", "5/hour"),
         "public": os.getenv("THROTTLE_PUBLIC", "300/minute"),
         "stt": os.getenv("THROTTLE_STT", "20/minute"),
+        "tts": os.getenv("THROTTLE_TTS", "60/hour"),
     },
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -248,6 +250,8 @@ SPECTACULAR_SETTINGS = {
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"] if DEBUG else ["rest_framework.permissions.IsAdminUser"],
     "ENUM_NAME_OVERRIDES": {
         "LevelEnum": "core.models.Level",
+        "TTSDialectEnum": "arabic_tts.models.Dialect",
+        "TTSAudioStatusEnum": "arabic_tts.models.TTSAudio.Status",
         "RegisterEnum": "core.models.Register",
         "PublishStatusEnum": "core.models.PublishStatus",
         "ExerciseKindEnum": "examinations.models.Exercise.Kind",
@@ -380,6 +384,17 @@ TTS_AUTO_ENQUEUE = env_bool("TTS_AUTO_ENQUEUE", True)  # queue TTS for new/chang
 STT_PROVIDERS = [p.strip() for p in os.getenv("STT_PROVIDERS", "").split(",") if p.strip()]  # e.g. "elevenlabs"
 ELEVENLABS_STT_MODEL = os.getenv("ELEVENLABS_STT_MODEL", "scribe_v1")
 STT_MAX_UPLOAD_MB = int(os.getenv("STT_MAX_UPLOAD_MB", "5"))
+
+# Free self-hosted Arabic TTS (arabic_tts app, CPU only). Models: `manage.py tts_download_models`;
+# speech is made by the `manage.py tts_worker` process, never inside a web request.
+TTS_MODEL_DIR = Path(os.getenv("TTS_MODEL_DIR", BASE_DIR / "tts_models"))
+TTS_THREADS = int(os.getenv("TTS_THREADS", "1"))            # 1 is fastest on the 2-vCPU server
+TTS_DEFAULT_MODEL = os.getenv("TTS_DEFAULT_MODEL", "tiny_voca")
+TTS_MAX_CHARS = int(os.getenv("TTS_MAX_CHARS", "500"))      # per request
+TTS_URL_MAX_AGE = int(os.getenv("TTS_URL_MAX_AGE", "86400"))  # signed audio links, seconds
+TTS_KEEP_DAYS = int(os.getenv("TTS_KEEP_DAYS", "60"))       # unused generated audio is deleted after this
+# Serve /media/audio/ from Django (when Nginx cannot read the media folder itself).
+SERVE_AUDIO_MEDIA = env_bool("SERVE_AUDIO_MEDIA", False)
 
 # Android app
 APP_MIN_VERSION = os.getenv("APP_MIN_VERSION", "1.0.0")      # older apps must update

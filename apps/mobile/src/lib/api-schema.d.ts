@@ -1603,6 +1603,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tts/audio/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The WAV file behind a signed link (no login header needed, so <audio src> works). */
+        get: operations["tts_audio_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tts/generate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Arabic text → speech. 200 when the audio already exists (cache), otherwise 202: poll jobs/{id}/. */
+        post: operations["tts_generate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tts/health/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tts_health_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tts/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tts_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tts/jobs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Status of audio the learner asked for (only their own; staff see all). */
+        get: operations["tts_jobs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tts/models/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Installed and planned speech models with their real status (experimental ones included). */
+        get: operations["tts_models_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tts/voices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Voices learners can use. Gender is shown only when a person verified it. */
+        get: operations["tts_voices_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/": {
         parameters: {
             query?: never;
@@ -2132,6 +2249,29 @@ export interface components {
          * @enum {string}
          */
         ArabicLevelEnum: "absolute_beginner" | "beginner" | "intermediate" | "advanced";
+        Audio: {
+            /** Format: uuid */
+            readonly id: string;
+            status: components["schemas"]["TTSAudioStatusEnum"];
+            text: string;
+            dialect: components["schemas"]["TTSDialectEnum"];
+            voice: string;
+            /** Format: decimal */
+            speed: string;
+            format: string;
+            /** Format: double */
+            duration_s: number | null;
+            /** @description given = the text's own vowels, catt = added */
+            tashkeel: string;
+            /** @description What the voice actually read (for review). */
+            diacritized: string;
+            readonly audio_url: string | null;
+            error: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
         AudioResource: {
             readonly id: number;
             readonly file: string;
@@ -2751,6 +2891,17 @@ export interface components {
         ForgotPasswordRequest: {
             login: string;
         };
+        GenerateRequest: {
+            text: string;
+            /** @default msa */
+            dialect: components["schemas"]["TTSDialectEnum"];
+            voice?: string;
+            /**
+             * Format: decimal
+             * @default 1.00
+             */
+            speed: string;
+        };
         /**
          * @description * `understand_saudis` - Understand Saudi people
          *     * `speak_saudi` - Speak Saudi Arabic
@@ -2770,6 +2921,12 @@ export interface components {
             explanation_bn: string;
             correct_answers: string[];
             near_miss: boolean;
+        };
+        History: {
+            readonly id: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            audio: components["schemas"]["Audio"];
         };
         /**
          * @description * `bn` - বাংলা
@@ -3086,6 +3243,20 @@ export interface components {
          * @enum {string}
          */
         ModeEnum: "free" | "lesson" | "roleplay" | "quiz" | "grammar" | "pronunciation" | "review";
+        ModelStatus: {
+            /** @description tiny_voca, a3s, silma */
+            key: string;
+            name: string;
+            version: string;
+            license: string;
+            source_url: string;
+            enabled: boolean;
+            experimental: boolean;
+            readonly dialects: string[];
+            readonly status: {
+                [key: string]: unknown;
+            };
+        };
         MySubscription: {
             enabled: boolean;
             entitlements: string[];
@@ -3180,6 +3351,21 @@ export interface components {
              */
             previous: string | null;
             results: components["schemas"]["ExamAttempt"][];
+        };
+        PaginatedHistoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous: string | null;
+            results: components["schemas"]["History"][];
         };
         PaginatedLearningNoteList: {
             /** @example 123 */
@@ -4039,6 +4225,28 @@ export interface components {
          * @enum {string}
          */
         SubscriptionStatusEnum: "active" | "grace" | "on_hold" | "paused" | "canceled" | "expired" | "pending" | "revoked";
+        /**
+         * @description * `queued` - Queued
+         *     * `running` - Running
+         *     * `done` - Done
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        TTSAudioStatusEnum: "queued" | "running" | "done" | "failed";
+        /**
+         * @description * `msa` - Modern Standard Arabic (Fusha)
+         *     * `saudi` - Saudi dialect
+         * @enum {string}
+         */
+        TTSDialectEnum: "msa" | "saudi";
+        TTSHealth: {
+            ready: boolean;
+            model: string;
+            model_installed: boolean;
+            worker_running: boolean;
+            worker_last_seen: string | null;
+            queued: number;
+        };
         TTSJob: {
             readonly id: number;
             /** @description vocabulary, expression, vocabulary_example, expression_example */
@@ -4376,6 +4584,20 @@ export interface components {
             pronunciation?: string;
             /** @description Translation of the example sentence. */
             example?: string;
+        };
+        Voice: {
+            voice_name: string;
+            display_name_ar: string;
+            display_name_en: string;
+            display_name_bn: string;
+            model: string;
+            language: string;
+            dialect: components["schemas"]["TTSDialectEnum"];
+            /** @description 'unknown' unless a person confirmed it */
+            gender: string;
+            /** @description A person listened and confirmed the gender. */
+            gender_verified: boolean;
+            quality_rating: number | null;
         };
         WeakTopic: {
             topic: string;
@@ -8921,6 +9143,212 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Plans"];
+                };
+            };
+        };
+    };
+    tts_audio_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
+                };
+            };
+            /** @description Error (see `error.code`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    tts_generate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GenerateRequest"];
+                "multipart/form-data": components["schemas"]["GenerateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Audio"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Audio"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    tts_health_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TTSHealth"];
+                };
+            };
+        };
+    };
+    tts_history_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedHistoryList"];
+                };
+            };
+        };
+    };
+    tts_jobs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Audio"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    tts_models_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelStatus"][];
+                };
+            };
+        };
+    };
+    tts_voices_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Voice"][];
                 };
             };
         };

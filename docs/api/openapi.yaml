@@ -5022,6 +5022,228 @@ paths:
               schema:
                 $ref: '#/components/schemas/Plans'
           description: ''
+  /api/v1/tts/audio/{token}/:
+    get:
+      operationId: tts_audio_retrieve
+      description: The WAV file behind a signed link (no login header needed, so <audio
+        src> works).
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - tts
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            audio/wav:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+  /api/v1/tts/generate/:
+    post:
+      operationId: tts_generate_create
+      description: 'Arabic text → speech. 200 when the audio already exists (cache),
+        otherwise 202: poll jobs/{id}/.'
+      tags:
+      - tts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audio'
+          description: ''
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audio'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+  /api/v1/tts/health/:
+    get:
+      operationId: tts_health_retrieve
+      tags:
+      - tts
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TTSHealth'
+          description: ''
+  /api/v1/tts/history/:
+    get:
+      operationId: tts_history_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - tts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHistoryList'
+          description: ''
+  /api/v1/tts/jobs/{id}/:
+    get:
+      operationId: tts_jobs_retrieve
+      description: Status of audio the learner asked for (only their own; staff see
+        all).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audio'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
+  /api/v1/tts/models/:
+    get:
+      operationId: tts_models_list
+      description: Installed and planned speech models with their real status (experimental
+        ones included).
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - tts
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModelStatus'
+          description: ''
+  /api/v1/tts/voices/:
+    get:
+      operationId: tts_voices_list
+      description: Voices learners can use. Gender is shown only when a person verified
+        it.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - tts
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Voice'
+          description: ''
   /api/v1/units/:
     get:
       operationId: units_list
@@ -6761,6 +6983,69 @@ components:
         * `beginner` - Beginner
         * `intermediate` - Intermediate
         * `advanced` - Advanced
+    Audio:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/TTSAudioStatusEnum'
+        text:
+          type: string
+        dialect:
+          $ref: '#/components/schemas/TTSDialectEnum'
+        voice:
+          type: string
+        speed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        format:
+          type: string
+          maxLength: 8
+        duration_s:
+          type: number
+          format: double
+          nullable: true
+        tashkeel:
+          type: string
+          description: given = the text's own vowels, catt = added
+          maxLength: 8
+        diacritized:
+          type: string
+          description: What the voice actually read (for review).
+        audio_url:
+          type: string
+          nullable: true
+          readOnly: true
+        error:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - audio_url
+      - created_at
+      - diacritized
+      - dialect
+      - duration_s
+      - error
+      - finished_at
+      - format
+      - id
+      - speed
+      - status
+      - tashkeel
+      - text
+      - voice
     AudioResource:
       type: object
       properties:
@@ -8495,6 +8780,27 @@ components:
           minLength: 1
       required:
       - login
+    GenerateRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        dialect:
+          allOf:
+          - $ref: '#/components/schemas/TTSDialectEnum'
+          default: msa
+        voice:
+          type: string
+          maxLength: 60
+        speed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+          default: '1.00'
+      required:
+      - text
     GoalsEnum:
       enum:
       - understand_saudis
@@ -8540,6 +8846,22 @@ components:
       - feedback_bn
       - is_correct
       - near_miss
+    History:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        audio:
+          $ref: '#/components/schemas/Audio'
+      required:
+      - audio
+      - created_at
+      - id
     InterfaceLanguageEnum:
       enum:
       - bn
@@ -9421,6 +9743,53 @@ components:
         * `grammar` - Grammar help and sentence correction
         * `pronunciation` - Pronunciation coach
         * `review` - Revise my mistakes and saved words
+    ModelStatus:
+      type: object
+      properties:
+        key:
+          type: string
+          description: tiny_voca, a3s, silma
+          maxLength: 30
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        version:
+          type: string
+          maxLength: 80
+        license:
+          type: string
+          maxLength: 80
+        source_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        enabled:
+          type: boolean
+        experimental:
+          type: boolean
+        dialects:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        status:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+      required:
+      - dialects
+      - enabled
+      - experimental
+      - key
+      - license
+      - name
+      - source_url
+      - status
+      - version
     MySubscription:
       type: object
       properties:
@@ -9606,6 +9975,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExamAttempt'
+    PaginatedHistoryList:
+      type: object
+      required:
+      - count
+      - next
+      - previous
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
     PaginatedLearningNoteList:
       type: object
       required:
@@ -11672,6 +12066,49 @@ components:
         * `expired` - Expired
         * `pending` - Pending payment
         * `revoked` - Revoked / refunded
+    TTSAudioStatusEnum:
+      enum:
+      - queued
+      - running
+      - done
+      - failed
+      type: string
+      description: |-
+        * `queued` - Queued
+        * `running` - Running
+        * `done` - Done
+        * `failed` - Failed
+    TTSDialectEnum:
+      enum:
+      - msa
+      - saudi
+      type: string
+      description: |-
+        * `msa` - Modern Standard Arabic (Fusha)
+        * `saudi` - Saudi dialect
+    TTSHealth:
+      type: object
+      properties:
+        ready:
+          type: boolean
+        model:
+          type: string
+        model_installed:
+          type: boolean
+        worker_running:
+          type: boolean
+        worker_last_seen:
+          type: string
+          nullable: true
+        queued:
+          type: integer
+      required:
+      - model
+      - model_installed
+      - queued
+      - ready
+      - worker_last_seen
+      - worker_running
     TTSJob:
       type: object
       properties:
@@ -12602,6 +13039,51 @@ components:
       required:
       - language
       - meaning
+    Voice:
+      type: object
+      properties:
+        voice_name:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        display_name_ar:
+          type: string
+          maxLength: 80
+        display_name_en:
+          type: string
+          maxLength: 80
+        display_name_bn:
+          type: string
+          maxLength: 80
+        model:
+          type: string
+        language:
+          type: string
+          maxLength: 8
+        dialect:
+          $ref: '#/components/schemas/TTSDialectEnum'
+        gender:
+          type: string
+          description: '''unknown'' unless a person confirmed it'
+        gender_verified:
+          type: boolean
+          description: A person listened and confirmed the gender.
+        quality_rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+      required:
+      - dialect
+      - display_name_ar
+      - display_name_bn
+      - display_name_en
+      - gender
+      - gender_verified
+      - language
+      - model
+      - quality_rating
+      - voice_name
     WeakTopic:
       type: object
       properties:
