@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, BookText, Bot, ClipboardCheck, ClipboardList, GraduationCap, Headphones, Landmark, LayoutDashboard, LogOut, Menu, MessagesSquare, Mic, PlayCircle, Rocket, RotateCcw, Settings, TrendingUp } from "lucide-react";
+import { AudioLines, BookOpen, BookText, Bot, ClipboardCheck, ClipboardList, GraduationCap, Headphones, Landmark, LayoutDashboard, LogOut, Menu, MessagesSquare, Mic, PlayCircle, Rocket, RotateCcw, Settings, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -20,6 +20,7 @@ export const NAV = [
   { href: "/vocabulary", label: "শব্দভান্ডার", icon: GraduationCap },
   { href: "/revision", label: "রিভিশন", icon: RotateCcw },
   { href: "/listening", label: "শোনার অনুশীলন", icon: Headphones },
+  { href: "/read-aloud", label: "আরবি পড়ে শোনান", icon: AudioLines },
   { href: "/speaking", label: "বলার অনুশীলন", icon: Mic },
   { href: "/youtube", label: "ইউটিউব শিক্ষা", icon: PlayCircle },
   { href: "/culture", label: "সৌদি সংস্কৃতি", icon: Landmark },

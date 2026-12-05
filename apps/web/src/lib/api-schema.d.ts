@@ -2249,29 +2249,6 @@ export interface components {
          * @enum {string}
          */
         ArabicLevelEnum: "absolute_beginner" | "beginner" | "intermediate" | "advanced";
-        Audio: {
-            /** Format: uuid */
-            readonly id: string;
-            status: components["schemas"]["TTSAudioStatusEnum"];
-            text: string;
-            dialect: components["schemas"]["TTSDialectEnum"];
-            voice: string;
-            /** Format: decimal */
-            speed: string;
-            format: string;
-            /** Format: double */
-            duration_s: number | null;
-            /** @description given = the text's own vowels, catt = added */
-            tashkeel: string;
-            /** @description What the voice actually read (for review). */
-            diacritized: string;
-            readonly audio_url: string | null;
-            error: string;
-            /** Format: date-time */
-            readonly created_at: string;
-            /** Format: date-time */
-            finished_at: string | null;
-        };
         AudioResource: {
             readonly id: number;
             readonly file: string;
@@ -2891,17 +2868,6 @@ export interface components {
         ForgotPasswordRequest: {
             login: string;
         };
-        GenerateRequest: {
-            text: string;
-            /** @default msa */
-            dialect: components["schemas"]["TTSDialectEnum"];
-            voice?: string;
-            /**
-             * Format: decimal
-             * @default 1.00
-             */
-            speed: string;
-        };
         /**
          * @description * `understand_saudis` - Understand Saudi people
          *     * `speak_saudi` - Speak Saudi Arabic
@@ -2921,12 +2887,6 @@ export interface components {
             explanation_bn: string;
             correct_answers: string[];
             near_miss: boolean;
-        };
-        History: {
-            readonly id: number;
-            /** Format: date-time */
-            readonly created_at: string;
-            audio: components["schemas"]["Audio"];
         };
         /**
          * @description * `bn` - বাংলা
@@ -3243,20 +3203,6 @@ export interface components {
          * @enum {string}
          */
         ModeEnum: "free" | "lesson" | "roleplay" | "quiz" | "grammar" | "pronunciation" | "review";
-        ModelStatus: {
-            /** @description tiny_voca, a3s, silma */
-            key: string;
-            name: string;
-            version: string;
-            license: string;
-            source_url: string;
-            enabled: boolean;
-            experimental: boolean;
-            readonly dialects: string[];
-            readonly status: {
-                [key: string]: unknown;
-            };
-        };
         MySubscription: {
             enabled: boolean;
             entitlements: string[];
@@ -3352,21 +3298,6 @@ export interface components {
             previous: string | null;
             results: components["schemas"]["ExamAttempt"][];
         };
-        PaginatedHistoryList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous: string | null;
-            results: components["schemas"]["History"][];
-        };
         PaginatedLearningNoteList: {
             /** @example 123 */
             count: number;
@@ -3441,6 +3372,21 @@ export interface components {
              */
             previous: string | null;
             results: components["schemas"]["SavedWord"][];
+        };
+        PaginatedTTSHistoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous: string | null;
+            results: components["schemas"]["TTSHistory"][];
         };
         PaginatedTTSJobList: {
             /** @example 123 */
@@ -4225,6 +4171,29 @@ export interface components {
          * @enum {string}
          */
         SubscriptionStatusEnum: "active" | "grace" | "on_hold" | "paused" | "canceled" | "expired" | "pending" | "revoked";
+        TTSAudio: {
+            /** Format: uuid */
+            readonly id: string;
+            status: components["schemas"]["TTSAudioStatusEnum"];
+            text: string;
+            dialect: components["schemas"]["TTSDialectEnum"];
+            voice: string;
+            /** Format: decimal */
+            speed: string;
+            format: string;
+            /** Format: double */
+            duration_s: number | null;
+            /** @description given = the text's own vowels, catt = added */
+            tashkeel: string;
+            /** @description What the voice actually read (for review). */
+            diacritized: string;
+            readonly audio_url: string | null;
+            error: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
         /**
          * @description * `queued` - Queued
          *     * `running` - Running
@@ -4239,6 +4208,17 @@ export interface components {
          * @enum {string}
          */
         TTSDialectEnum: "msa" | "saudi";
+        TTSGenerateRequest: {
+            text: string;
+            /** @default msa */
+            dialect: components["schemas"]["TTSDialectEnum"];
+            voice?: string;
+            /**
+             * Format: decimal
+             * @default 1.00
+             */
+            speed: string;
+        };
         TTSHealth: {
             ready: boolean;
             model: string;
@@ -4246,6 +4226,12 @@ export interface components {
             worker_running: boolean;
             worker_last_seen: string | null;
             queued: number;
+        };
+        TTSHistory: {
+            readonly id: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            audio: components["schemas"]["TTSAudio"];
         };
         TTSJob: {
             readonly id: number;
@@ -4280,6 +4266,34 @@ export interface components {
          * @enum {string}
          */
         TTSJobStatusEnum: "queued" | "running" | "done" | "failed" | "skipped";
+        TTSModel: {
+            /** @description tiny_voca, a3s, silma */
+            key: string;
+            name: string;
+            version: string;
+            license: string;
+            source_url: string;
+            enabled: boolean;
+            experimental: boolean;
+            readonly dialects: string[];
+            readonly status: {
+                [key: string]: unknown;
+            };
+        };
+        TTSVoice: {
+            voice_name: string;
+            display_name_ar: string;
+            display_name_en: string;
+            display_name_bn: string;
+            model: string;
+            language: string;
+            dialect: components["schemas"]["TTSDialectEnum"];
+            /** @description 'unknown' unless a person confirmed it */
+            gender: string;
+            /** @description A person listened and confirmed the gender. */
+            gender_verified: boolean;
+            quality_rating: number | null;
+        };
         /**
          * @description * `free` - free
          *     * `premium` - premium
@@ -4584,20 +4598,6 @@ export interface components {
             pronunciation?: string;
             /** @description Translation of the example sentence. */
             example?: string;
-        };
-        Voice: {
-            voice_name: string;
-            display_name_ar: string;
-            display_name_en: string;
-            display_name_bn: string;
-            model: string;
-            language: string;
-            dialect: components["schemas"]["TTSDialectEnum"];
-            /** @description 'unknown' unless a person confirmed it */
-            gender: string;
-            /** @description A person listened and confirmed the gender. */
-            gender_verified: boolean;
-            quality_rating: number | null;
         };
         WeakTopic: {
             topic: string;
@@ -9186,9 +9186,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["GenerateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["GenerateRequest"];
-                "multipart/form-data": components["schemas"]["GenerateRequest"];
+                "application/json": components["schemas"]["TTSGenerateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TTSGenerateRequest"];
+                "multipart/form-data": components["schemas"]["TTSGenerateRequest"];
             };
         };
         responses: {
@@ -9197,7 +9197,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Audio"];
+                    "application/json": components["schemas"]["TTSAudio"];
                 };
             };
             202: {
@@ -9205,7 +9205,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Audio"];
+                    "application/json": components["schemas"]["TTSAudio"];
                 };
             };
             /** @description Error (see `error.code`) */
@@ -9270,7 +9270,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedHistoryList"];
+                    "application/json": components["schemas"]["PaginatedTTSHistoryList"];
                 };
             };
         };
@@ -9291,7 +9291,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Audio"];
+                    "application/json": components["schemas"]["TTSAudio"];
                 };
             };
             /** @description Error (see `error.code`) */
@@ -9324,7 +9324,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModelStatus"][];
+                    "application/json": components["schemas"]["TTSModel"][];
                 };
             };
         };
@@ -9348,7 +9348,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Voice"][];
+                    "application/json": components["schemas"]["TTSVoice"][];
                 };
             };
         };

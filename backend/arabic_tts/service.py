@@ -97,12 +97,11 @@ def request_speech(user, text: str, *, dialect: str = Dialect.MSA, voice_name: s
 
 
 def audio_url(request, audio: TTSAudio) -> str | None:
-    """A signed link that works without a login header (for <audio> tags), valid TTS_URL_MAX_AGE seconds."""
+    """A signed path (/api/v1/tts/audio/…/) that works without a login header, valid TTS_URL_MAX_AGE seconds."""
     if audio.status != TTSAudio.Status.DONE or not audio.file:
         return None
-    token = signing.dumps(str(audio.pk), salt=AUDIO_SALT, compress=False)
-    url = reverse("tts-audio", args=[token])
-    return request.build_absolute_uri(url) if request is not None else url
+    # Relative on purpose: behind the website's proxy Django does not know the public host name.
+    return reverse("tts-audio", args=[signing.dumps(str(audio.pk), salt=AUDIO_SALT, compress=False)])
 
 
 def audio_from_token(token: str) -> TTSAudio | None:

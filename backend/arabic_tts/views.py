@@ -20,7 +20,7 @@ class TTSRateThrottle(UserRateThrottle):
     scope = "tts"
 
 
-class VoiceSerializer(serializers.ModelSerializer):
+class TTSVoiceSerializer(serializers.ModelSerializer):
     model = serializers.CharField(source="model.key")
     gender = serializers.CharField(source="public_gender", help_text="'unknown' unless a person confirmed it")
 
@@ -30,7 +30,7 @@ class VoiceSerializer(serializers.ModelSerializer):
                   "dialect", "gender", "gender_verified", "quality_rating"]
 
 
-class ModelStatusSerializer(serializers.ModelSerializer):
+class TTSModelSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     dialects = serializers.SerializerMethodField()
 
@@ -47,7 +47,7 @@ class ModelStatusSerializer(serializers.ModelSerializer):
         return get_provider(obj.key).get_supported_dialects() if obj.key in PROVIDERS else []
 
 
-class AudioSerializer(serializers.ModelSerializer):
+class TTSAudioSerializer(serializers.ModelSerializer):
     voice = serializers.CharField(source="voice.voice_name")
     audio_url = serializers.SerializerMethodField()
 
@@ -60,7 +60,7 @@ class AudioSerializer(serializers.ModelSerializer):
         return service.audio_url(self.context.get("request"), obj)
 
 
-class GenerateSerializer(serializers.Serializer):
+class TTSGenerateSerializer(serializers.Serializer):
     text = serializers.CharField(max_length=5000, trim_whitespace=True)
     dialect = serializers.ChoiceField(choices=Dialect.choices, default=Dialect.MSA)
     voice = serializers.CharField(required=False, allow_blank=True, max_length=60)
@@ -68,8 +68,8 @@ class GenerateSerializer(serializers.Serializer):
                                      max_value=Decimal("1.30"), default=Decimal("1.00"))
 
 
-class HistorySerializer(serializers.ModelSerializer):
-    audio = AudioSerializer()
+class TTSHistorySerializer(serializers.ModelSerializer):
+    audio = TTSAudioSerializer()
 
     class Meta:
         model = SpeechRequest
@@ -81,7 +81,7 @@ class VoiceListView(generics.ListAPIView):
     """Voices learners can use. Gender is shown only when a person verified it."""
 
     permission_classes = [permissions.AllowAny]
-    serializer_class = VoiceSerializer
+    serializer_class = TTSVoiceSerializer
     pagination_class = None
     queryset = TTSVoice.objects.select_related("model").filter(enabled=True, verified=True, model__enabled=True)
 
@@ -91,7 +91,7 @@ class ModelListView(generics.ListAPIView):
     """Installed and planned speech models with their real status (experimental ones included)."""
 
     permission_classes = [permissions.AllowAny]
-    serializer_class = ModelStatusSerializer
+    serializer_class = TTSModelSerializer
     pagination_class = None
     queryset = TTSModelConfig.objects.all()
 
@@ -112,15 +112,15 @@ class HealthView(APIView):
                          "worker_last_seen": worker["last_seen"], "queued": service.queue_length()})
 
 
-@extend_schema(tags=["tts"], request=GenerateSerializer,
-               responses={200: AudioSerializer, 202: AudioSerializer, **errors(400, 429)})
+@extend_schema(tags=["tts"], request=TTSGenerateSerializer,
+               responses={200: TTSAudioSerializer, 202: TTSAudioSerializer, **errors(400, 429)})
 class GenerateView(APIView):
     """Arabic text → speech. 200 when the audio already exists (cache), otherwise 202: poll jobs/{id}/."""
 
     throttle_classes = [TTSRateThrottle]
 
     def post(self, request):
-        ser = GenerateSerializer(data=request.data)
+        ser = TTSGenerateSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         data = ser.validated_data
         try:
@@ -128,15 +128,15 @@ class GenerateView(APIView):
                                               voice_name=data.get("voice") or None, speed=data["speed"])
         except service.SpeechError as exc:
             return error_response(exc.code, exc.status, message_bn=exc.message_bn)
-        body = AudioSerializer(audio, context={"request": request}).data
+        body = TTSAudioSerializer(audio, context={"request": request}).data
         return Response(body, status=200 if audio.status == TTSAudio.Status.DONE else 202)
 
 
-@extend_schema(tags=["tts"], responses={200: AudioSerializer, **errors(404)})
+@extend_schema(tags=["tts"], responses={200: TTSAudioSerializer, **errors(404)})
 class JobView(generics.RetrieveAPIView):
     """Status of audio the learner asked for (only their own; staff see all)."""
 
-    serializer_class = AudioSerializer
+    serializer_class = TTSAudioSerializer
 
     def get_queryset(self):
         qs = TTSAudio.objects.select_related("voice")
@@ -147,7 +147,7 @@ class JobView(generics.RetrieveAPIView):
 
 @extend_schema(tags=["tts"])
 class HistoryView(generics.ListAPIView):
-    serializer_class = HistorySerializer
+    serializer_class = TTSHistorySerializer
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
