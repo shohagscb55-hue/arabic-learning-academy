@@ -67,6 +67,9 @@ class TTSTests(ApiTestCase):
                                            meaning_en="بَاء", part_of_speech="letter")
         self.assertEqual(spoken_text(letter), "بَاء")
         self.assertEqual(spoken_text(self.word), "كِتَاب")
+        syllable = Vocabulary.objects.create(arabic="بَ", pronunciation_bn="বা", meaning_bn="বা", meaning_en="ba",
+                                             part_of_speech="letter")
+        self.assertEqual(spoken_text(syllable), "بَ")
 
     def test_command_dry_run_spends_nothing(self):
         out = io.StringIO()

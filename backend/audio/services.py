@@ -39,9 +39,9 @@ class Item:
 
 def spoken_text(word: Vocabulary) -> str:
     """Letters are stored as the bare glyph; their Arabic *name* (kept in meaning_en) is what should be spoken."""
-    if word.part_of_speech == Vocabulary.PartOfSpeech.LETTER and word.meaning_en:
+    if word.part_of_speech == Vocabulary.PartOfSpeech.LETTER and re.search(r"[ء-ي]", word.meaning_en or ""):
         return word.meaning_en
-    return word.arabic
+    return word.arabic  # e.g. بَ whose meaning_en is the Latin "ba"
 
 
 _DASHES = re.compile(r"\s*[—–]\s*")
