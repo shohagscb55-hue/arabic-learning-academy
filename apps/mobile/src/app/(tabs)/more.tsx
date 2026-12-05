@@ -55,7 +55,7 @@ export default function MoreScreen() {
           <Button title="লগআউট" variant="outline" onPress={() => void signOut()} testID="logout" />
         )}
       </Card>
-      <T muted size={12} style={{ textAlign: "center" }}>সংস্করণ {APP_VERSION} · কিছু অডিও ElevenLabs দিয়ে তৈরি</T>
+      <T muted size={12} style={{ textAlign: "center" }}>সংস্করণ {APP_VERSION}</T>
     </Screen>
   );
 }

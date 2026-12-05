@@ -41,7 +41,7 @@ class AudioResource(TimeStampedModel):
     purpose = models.CharField(max_length=8, choices=Purpose.choices, default=Purpose.MAIN)
     source = models.CharField(max_length=8, choices=Source.choices, default=Source.RECORDED, db_index=True)
     text = models.CharField(max_length=500, blank=True, help_text="Exact text that was spoken / synthesised.")
-    provider = models.CharField(max_length=30, blank=True, help_text="e.g. elevenlabs")
+    provider = models.CharField(max_length=30, blank=True, help_text="e.g. tiny_voca")
     voice_id = models.CharField(max_length=80, blank=True)
     model_id = models.CharField(max_length=80, blank=True)
     characters = models.PositiveIntegerField(default=0, help_text="Provider characters/credits spent.")

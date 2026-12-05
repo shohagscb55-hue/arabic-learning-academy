@@ -7061,7 +7061,7 @@ components:
           $ref: '#/components/schemas/SourceEnum'
         provider:
           type: string
-          description: e.g. elevenlabs
+          description: e.g. tiny_voca
           maxLength: 30
         speaker:
           type: string
@@ -7100,7 +7100,7 @@ components:
           $ref: '#/components/schemas/SourceEnum'
         provider:
           type: string
-          description: e.g. elevenlabs
+          description: e.g. tiny_voca
           maxLength: 30
         speaker:
           type: string

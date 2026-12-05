@@ -209,7 +209,7 @@ class LessonAudioTests(TTSBase):
 
     def test_provider_only_runs_its_own_jobs(self):
         from audio.tts import TinyVocaProvider
-        enqueue("vocabulary", self.word, provider_name="elevenlabs")
+        enqueue("vocabulary", self.word, provider_name="other")
         self.assertEqual(run_jobs(provider=TinyVocaProvider())["done"], 0)
         self.assertEqual(self.engine.calls, [])
 

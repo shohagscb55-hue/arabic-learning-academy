@@ -25,8 +25,7 @@ def provider_identity(name: str | None = None) -> SimpleNamespace:
     """Provider name + voice without needing an API key (enqueueing never calls the provider)."""
     name = name or settings.TTS_PROVIDER
     cls = PROVIDERS.get(name, BaseTTSProvider)
-    voice_id = settings.ELEVENLABS_VOICE_ID if name == "elevenlabs" else cls.voice_id
-    return SimpleNamespace(name=name, voice_id=voice_id, supports=cls.supports)
+    return SimpleNamespace(name=name, voice_id=cls.voice_id, supports=cls.supports)
 
 
 def enqueue_pending(kinds: set[str], provider_name: str | None = None) -> int:

@@ -52,10 +52,10 @@ expire after 10 minutes and are still served through the authenticated API; audi
 Temporary provider errors are retried after 5, then 10 minutes, and the job fails after 3 attempts;
 permanent errors (e.g. a voice that needs a paid plan) fail at once and can be re-queued from the API
 (`POST /api/v1/audio/jobs/enqueue/`, content roles) or the admin. When a text changes, its new recording
-replaces the old one. Licence fields (free plan = non-commercial with attribution) are stored on every file.
+replaces the old one. Licence fields are stored on every file. Text-to-speech is the free Tiny-Voca Arabic model (see TTS.md).
 
 **Speech-to-text.** The app first uses the browser's speech recognition. Where a browser has none (Firefox,
 many Android web views) it records the learner and posts the recording to `POST /api/v1/audio/transcribe/`,
-which tries each provider in `STT_PROVIDERS` in turn (currently ElevenLabs Scribe; ≤ `STT_MAX_UPLOAD_MB`,
-`THROTTLE_STT`). If none works the learner is told to use Chrome or type the answer. Server STT is off by
-default: the current ElevenLabs key only has the text-to-speech permission (a live test returned 401).
+which tries each provider in `STT_PROVIDERS` in turn (≤ `STT_MAX_UPLOAD_MB`, `THROTTLE_STT`). No provider is
+installed (ElevenLabs was removed on 2026-12-05; only free self-hosted models are used), so the learner is told
+to use Chrome or type the answer.

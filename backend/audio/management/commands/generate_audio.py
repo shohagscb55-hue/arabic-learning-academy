@@ -6,7 +6,6 @@ Examples:
     python manage.py generate_audio --kinds vocabulary,expression --budget 6000
     python manage.py generate_audio --kinds vocabulary_example,expression_example --budget 3000
 """
-from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from audio.services import KINDS, pending_items, synthesize_and_store
@@ -17,8 +16,7 @@ class Command(BaseCommand):
     help = "Generate and store TTS pronunciation audio for vocabulary and Saudi expressions."
 
     def add_arguments(self, parser):
-        parser.add_argument("--provider", default=None, help="tiny_voca (free, on this server) or elevenlabs; "
-                            "default: settings.TTS_PROVIDER")
+        parser.add_argument("--provider", default=None, help="default: settings.TTS_PROVIDER (tiny_voca)")
         parser.add_argument("--kinds", default="vocabulary,expression",
                             help="Comma-separated: vocabulary, expression, vocabulary_example, expression_example")
         parser.add_argument("--limit", type=int, default=0, help="Max items this run (0 = no limit).")
@@ -33,7 +31,7 @@ class Command(BaseCommand):
         if not kinds <= set(KINDS):
             raise CommandError(f"--kinds accepts: {', '.join(KINDS)}")
         try:
-            provider = get_tts_provider(opts["provider"] or settings.TTS_PROVIDER)
+            provider = get_tts_provider(opts["provider"])
         except TTSError as exc:
             raise CommandError(str(exc))
 
@@ -52,10 +50,7 @@ class Command(BaseCommand):
             planned.append(item)
             spent_estimate += len(item.text)
 
-        if provider.name == "tiny_voca":
-            plan_label = "free, self-hosted (Apache-2.0); Saudi-dialect items are skipped"
-        else:
-            plan_label = "commercial" if getattr(provider, "commercial", False) else "FREE (non-commercial, attribution)"
+        plan_label = "free, self-hosted (Apache-2.0); Saudi-dialect items are skipped"
         self.stdout.write(f"Provider: {provider.name} | voice: {getattr(provider, 'voice_id', '-')} | licence: {plan_label}")
         self.stdout.write(f"Pending: {len(items)} | this run: {len(planned)} items, ~{spent_estimate} characters "
                           f"(budget {opts['budget']})")
@@ -72,11 +67,6 @@ class Command(BaseCommand):
                 failed += 1
                 consecutive += 1
                 self.stderr.write(f"  {item.label} failed: {exc}")
-                account_problem = exc.status in (401, 402, 403, 429) or "free_users_not_allowed" in str(exc) \
-                    or "voice_not_found" in str(exc)
-                if account_problem:
-                    self.stderr.write("Stopping: authentication, plan/voice permission, quota or rate-limit problem.")
-                    break
                 if consecutive >= 3:
                     self.stderr.write("Stopping: 3 failures in a row.")
                     break

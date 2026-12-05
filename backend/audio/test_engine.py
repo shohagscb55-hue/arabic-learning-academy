@@ -16,11 +16,11 @@ from audio.tts import SynthesisResult, TTSError
 from core.tests.base import ApiTestCase
 from vocabulary.models import Vocabulary
 
-VOICE = "voice1"
+VOICE = "tiny-voca-a000"
 
 
 class FakeTTS:
-    name = "elevenlabs"
+    name = "tiny_voca"
     voice_id = VOICE
 
     def __init__(self, errors=()):
@@ -32,11 +32,11 @@ class FakeTTS:
         if self.errors:
             raise self.errors.pop(0)
         return SynthesisResult(audio=b"ID3" + text.encode(), extension="mp3", characters=len(text),
-                               provider="elevenlabs", voice_id=VOICE, model_id="m", commercial_use_allowed=False,
-                               attribution="ElevenLabs", license_note="test")
+                               provider="tiny_voca", voice_id=VOICE, model_id="m", commercial_use_allowed=True,
+                               attribution="", license_note="test")
 
 
-@override_settings(TTS_PROVIDER="elevenlabs", ELEVENLABS_VOICE_ID=VOICE, TTS_AUTO_ENQUEUE=True)
+@override_settings(TTS_PROVIDER="tiny_voca", TTS_AUTO_ENQUEUE=True)
 class AudioEngineBase(ApiTestCase):
     def setUp(self):
         super().setUp()
@@ -121,7 +121,7 @@ class TTSJobTests(AudioEngineBase):
 
     def test_permanent_error_fails_at_once_and_requeue_works(self):
         w = self.new_word()
-        jobs.run_jobs(provider=FakeTTS(errors=[TTSError("needs paid plan", status=402)]))
+        jobs.run_jobs(provider=FakeTTS(errors=[TTSError("model broken")]))
         job = TTSJob.objects.get(object_id=w.id, kind="vocabulary")
         self.assertEqual((job.status, job.attempts), ("failed", 1))
         self.assertTrue(jobs.enqueue("vocabulary", w))
@@ -201,18 +201,3 @@ class STTTests(ApiTestCase):
         with override_settings(STT_PROVIDERS=["down"]), mock.patch.dict(stt.PROVIDERS, {"down": DownSTT}):
             r = self.upload()
             self.assertEqual((r.status_code, r.data["error"]["retryable"]), (503, True))
-
-    @override_settings(ELEVENLABS_API_KEY="k", ELEVENLABS_STT_MODEL="scribe_v1")
-    def test_elevenlabs_request(self):
-        resp = mock.MagicMock()
-        resp.read.return_value = b'{"text": " \\u0645\\u0631\\u062d\\u0628\\u0627 ", "language_code": "ara"}'
-        cm = mock.MagicMock()
-        cm.__enter__.return_value = resp
-        with mock.patch("audio.stt.urllib.request.urlopen", return_value=cm) as op:
-            result = stt.ElevenLabsSTT().transcribe(b"RIFF", filename="a.wav", content_type="audio/wav")
-        req = op.call_args.args[0]
-        self.assertEqual((result.text, result.provider), ("مرحبا", "elevenlabs"))
-        self.assertEqual(req.full_url, "https://api.elevenlabs.io/v1/speech-to-text")
-        self.assertEqual(req.get_header("Xi-api-key"), "k")
-        self.assertIn(b'name="model_id"\r\n\r\nscribe_v1', req.data)
-        self.assertIn(b'filename="a.wav"', req.data)

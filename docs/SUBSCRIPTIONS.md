@@ -44,5 +44,4 @@ Course outlines stay visible.
 - No purchase screen in the Android app (it needs the Play products and a billing library build), no web
   payments (the provider for Saudi riyal / Bangladeshi taka payments is an owner decision), no paywall pages
   on the website beyond the locked public lesson.
-- Free-plan ElevenLabs audio is non-commercial: before charging money, move to a paid ElevenLabs plan or
-  regenerate the audio (see docs/AI_AUDIO.md).
+- Pronunciation audio comes from the free Tiny-Voca Arabic model (Apache-2.0), which allows commercial use.

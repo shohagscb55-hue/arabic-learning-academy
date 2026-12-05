@@ -318,10 +318,6 @@ GOOGLE_CLIENT_IDS = env_list("GOOGLE_CLIENT_IDS", "")
 ACCOUNT_DELETION_GRACE_DAYS = int(os.getenv("ACCOUNT_DELETION_GRACE_DAYS", "30"))
 
 # Text-to-speech (generated once by `manage.py generate_audio`, stored as AudioResource files).
-ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
-ELEVENLABS_PLAN = os.getenv("ELEVENLABS_PLAN", "free").strip().lower()
-ELEVENLABS_VOICE_ID = os.getenv("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")
-ELEVENLABS_MODEL_ID = os.getenv("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2")
 
 # ---------------------------------------------------------------- Security (production)
 if not DEBUG:
@@ -378,11 +374,10 @@ WEB_REVALIDATE_URL = os.getenv("WEB_REVALIDATE_URL", "")  # e.g. http://127.0.0.
 WEB_REVALIDATE_SECRET = os.getenv("WEB_REVALIDATE_SECRET", "")
 
 # Audio engine
-TTS_PROVIDER = os.getenv("TTS_PROVIDER", "elevenlabs")
+TTS_PROVIDER = os.getenv("TTS_PROVIDER", "tiny_voca")
 TTS_AUTO_ENQUEUE = env_bool("TTS_AUTO_ENQUEUE", True)  # queue TTS for new/changed words and phrases (not run)
 # Server speech-to-text, tried in order when the browser cannot recognise speech. Empty = browser only.
-STT_PROVIDERS = [p.strip() for p in os.getenv("STT_PROVIDERS", "").split(",") if p.strip()]  # e.g. "elevenlabs"
-ELEVENLABS_STT_MODEL = os.getenv("ELEVENLABS_STT_MODEL", "scribe_v1")
+STT_PROVIDERS = [p.strip() for p in os.getenv("STT_PROVIDERS", "").split(",") if p.strip()]
 STT_MAX_UPLOAD_MB = int(os.getenv("STT_MAX_UPLOAD_MB", "5"))
 
 # Free self-hosted Arabic TTS (arabic_tts app, CPU only). Models: `manage.py tts_download_models`;

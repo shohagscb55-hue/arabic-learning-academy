@@ -144,7 +144,7 @@ const en: typeof bn = {
   },
   footer: {
     copyright: "No text or audio from the Madinah Arabic Course or Al-Arabiyyah Bayna Yadayk is included; all lessons are original.",
-    audio: "Some pronunciation audio was generated with ElevenLabs.",
+    audio: "Pronunciation audio is generated on our own server with the free Tiny-Voca Arabic voice.",
     rights: "All rights reserved.",
   },
   notFound: { title: "Page not found", body: "The link is wrong or the page has been removed.", home: "Back to home" },

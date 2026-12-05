@@ -2277,7 +2277,7 @@ export interface components {
             readonly file: string;
             purpose: components["schemas"]["PurposeEnum"];
             source: components["schemas"]["SourceEnum"];
-            /** @description e.g. elevenlabs */
+            /** @description e.g. tiny_voca */
             provider: string;
             speaker: string;
             dialect: components["schemas"]["RegisterEnum"];
@@ -2291,7 +2291,7 @@ export interface components {
         AudioResourceRequest: {
             purpose?: components["schemas"]["PurposeEnum"];
             source?: components["schemas"]["SourceEnum"];
-            /** @description e.g. elevenlabs */
+            /** @description e.g. tiny_voca */
             provider?: string;
             speaker?: string;
             dialect?: components["schemas"]["RegisterEnum"];
