@@ -1,7 +1,6 @@
 "use client";
 
 import { AlertTriangle, Download, Keyboard, Loader2, Volume2 } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { ArabicKeyboard } from "@/components/arabic-keyboard";
@@ -13,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, backendFileUrl, errorMessage, post, useApi, type Paginated } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { bnNum } from "@/lib/labels";
+import { arabicVoice, speakArabic, ttsSupported } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
 type TTSAudio = components["schemas"]["TTSAudio"];
@@ -28,6 +28,7 @@ const SPEEDS = [
   { value: "1.20", label: "দ্রুত" },
 ];
 const EXAMPLES = ["السَّلَامُ عَلَيْكُمْ", "مَا اسْمُكَ؟", "هَذَا كِتَابٌ جَمِيلٌ.", "أَيْنَ الْمَسْجِدُ؟"];
+const SAUDI_EXAMPLES = ["وش أخبارك؟", "كيف الحال؟", "أبغى قهوة لو سمحت.", "وين المسجد؟"];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -88,10 +89,34 @@ export default function ReadAloudPage() {
   const voice = voices.data?.find((v) => v.dialect === "msa");
   const saudiAvailable = !!voices.data?.some((v) => v.dialect === "saudi");
   const tooLong = text.length > MAX_CHARS;
+  // No server voice speaks Saudi dialect yet: Saudi text is read by the device's own Arabic voice instead.
+  const useDevice = dialect === "saudi" && !saudiAvailable;
+  const [deviceVoice, setDeviceVoice] = useState<string | null>(null);
+
+  async function speakOnDevice() {
+    if (!ttsSupported()) {
+      setError("আপনার ব্রাউজারে আরবি পড়ার সুবিধা নেই। Chrome ব্রাউজার ব্যবহার করুন।");
+      return;
+    }
+    const v = await arabicVoice();
+    if (!v) {
+      setError("আপনার ডিভাইসে কোনো আরবি কণ্ঠ ইনস্টল করা নেই। ফোনের সেটিংস → \"Text-to-speech\" → Google ইঞ্জিন → " +
+        "\"Install voice data\" থেকে Arabic ডাউনলোড করুন, তারপর আবার চেষ্টা করুন।");
+      return;
+    }
+    setDeviceVoice(`${v.name} (${v.lang})`);
+    setBusy(true);
+    try {
+      await speakArabic(text, Number(speed) * 0.9); // device voices sound fast at 1.0
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function speak() {
     setError(null);
     setResult(null);
+    if (useDevice) return speakOnDevice();
     setBusy(true);
     cancel.current = { cancelled: false };
     try {
@@ -138,7 +163,7 @@ export default function ReadAloudPage() {
             />
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <div className="flex flex-wrap gap-1.5">
-                {EXAMPLES.map((ex) => (
+                {(dialect === "saudi" ? SAUDI_EXAMPLES : EXAMPLES).map((ex) => (
                   <button key={ex} type="button" onClick={() => setText(ex)} lang="ar" dir="rtl"
                           className="arabic rounded-full border px-3 py-0.5 text-base hover:bg-muted">
                     {ex}
@@ -188,17 +213,18 @@ export default function ReadAloudPage() {
             </div>
           </div>
 
-          {dialect === "saudi" && !saudiAvailable && (
+          {useDevice && (
             <p className="bengali rounded-lg bg-muted p-3 text-sm">
-              সৌদি কথ্য আরবির জন্য বিনামূল্যের কোনো কণ্ঠ এখনো নেই। বর্তমান কণ্ঠ শুধু শুদ্ধ আরবি পড়ে — সৌদি বাক্যকে আমরা
-              ফুসহায় বদলে পড়াই না। সৌদি বাক্য শুনতে <Link href="/saudi" className="underline">সৌদি আরবি</Link> পাতার 🔊 বোতাম
-              ব্যবহার করুন (আপনার ডিভাইসের কণ্ঠ)।
+              সৌদি কথ্য বাক্য পড়বে <strong>আপনার ফোন/কম্পিউটারের নিজের আরবি কণ্ঠ</strong> (সম্ভব হলে সৌদি আরবি, ar-SA)।
+              আমাদের সার্ভারের কণ্ঠ শুধু শুদ্ধ আরবি পড়ে, তাই সৌদি বাক্যে সেটি ব্যবহার করা হয় না। ডিভাইসের কণ্ঠের উচ্চারণ
+              পুরোপুরি কথ্য সৌদির মতো না-ও হতে পারে; এখানে ডাউনলোড করা যায় না।
+              {deviceVoice && <span className="mt-1 block text-muted-foreground">ব্যবহৃত কণ্ঠ: {deviceVoice}</span>}
             </p>
           )}
 
-          <Button type="button" onClick={() => void speak()}
-                  disabled={busy || !text.trim() || tooLong || (dialect === "saudi" && !saudiAvailable)}>
-            {busy ? <Loader2 className="animate-spin" /> : <Volume2 />} {busy ? "তৈরি হচ্ছে…" : "শুনুন"}
+          <Button type="button" onClick={() => void speak()} disabled={busy || !text.trim() || tooLong}>
+            {busy ? <Loader2 className="animate-spin" /> : <Volume2 />}{" "}
+            {busy ? (useDevice ? "পড়ছে…" : "তৈরি হচ্ছে…") : useDevice ? "ডিভাইসের কণ্ঠে শুনুন" : "শুনুন"}
           </Button>
 
           {error && <p role="alert" className="bengali text-sm text-destructive">{error}</p>}
