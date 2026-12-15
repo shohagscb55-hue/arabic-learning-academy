@@ -9,13 +9,13 @@ import { ArabicText } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { api, backendFileUrl, errorMessage, post, useApi, type Paginated } from "@/lib/api";
+import { backendFileUrl, errorMessage, useApi, type Paginated } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { bnNum } from "@/lib/labels";
 import { arabicVoice, speakArabic, ttsSupported } from "@/lib/speech";
+import { speakOnServer, TTSTimeout, type TTSAudio } from "@/lib/tts";
 import { cn } from "@/lib/utils";
 
-type TTSAudio = components["schemas"]["TTSAudio"];
 type TTSVoice = components["schemas"]["TTSVoice"];
 type TTSHealth = components["schemas"]["TTSHealth"];
 type TTSHistory = components["schemas"]["TTSHistory"];
@@ -29,18 +29,6 @@ const SPEEDS = [
 ];
 const EXAMPLES = ["السَّلَامُ عَلَيْكُمْ", "مَا اسْمُكَ؟", "هَذَا كِتَابٌ جَمِيلٌ.", "أَيْنَ الْمَسْجِدُ؟"];
 const SAUDI_EXAMPLES = ["وش أخبارك؟", "كيف الحال؟", "أبغى قهوة لو سمحت.", "وين المسجد؟"];
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** Wait for the server's speech worker (it usually needs well under a second). */
-async function waitForAudio(id: string, signal: { cancelled: boolean }): Promise<TTSAudio> {
-  for (let i = 0; i < 90 && !signal.cancelled; i++) {
-    await sleep(i < 5 ? 500 : 1000);
-    const job = await api<TTSAudio>(`tts/jobs/${id}/`);
-    if (job.status === "done" || job.status === "failed") return job;
-  }
-  throw new Error("timeout");
-}
 
 function Player({ audio }: { audio: TTSAudio }) {
   if (!audio.audio_url) return null;
@@ -120,13 +108,12 @@ export default function ReadAloudPage() {
     setBusy(true);
     cancel.current = { cancelled: false };
     try {
-      let audio = await post<TTSAudio>("tts/generate/", { text, dialect, speed });
-      if (audio.status !== "done") audio = await waitForAudio(audio.id, cancel.current);
+      const audio = await speakOnServer(text, { dialect, speed, signal: cancel.current });
       if (audio.status === "failed") setError("এই লেখাটির অডিও তৈরি করা যায়নি। লেখাটি একটু বদলে আবার চেষ্টা করুন।");
       else setResult(audio);
       void history.mutate();
     } catch (e) {
-      setError(e instanceof Error && e.message === "timeout"
+      setError(e instanceof TTSTimeout
         ? "সার্ভার এখন ব্যস্ত। একটু পরে আবার চেষ্টা করুন।"
         : errorMessage(e));
     } finally {

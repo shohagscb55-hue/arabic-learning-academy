@@ -1741,6 +1741,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/typing/words/lookup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Meaning and Bengali pronunciation of a typed word from the academy's own word lists (harakat ignored). */
+        get: operations["typing_words_lookup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/": {
         parameters: {
             query?: never;
@@ -4274,6 +4291,11 @@ export interface components {
              * @default 1.00
              */
             speed: string;
+            /**
+             * @description False for typing practice words
+             * @default true
+             */
+            save_history: boolean;
         };
         TTSHealth: {
             ready: boolean;
@@ -4417,6 +4439,30 @@ export interface components {
             action: components["schemas"]["ActionEnum"];
             note?: string;
         };
+        TypingWordLookup: {
+            match: components["schemas"]["TypingWordMatch"] | null;
+            word: string;
+        };
+        TypingWordMatch: {
+            kind: components["schemas"]["TypingWordMatchKindEnum"];
+            id: number;
+            /** @description The academy's spelling, with tashkeel */
+            arabic: string;
+            pronunciation_bn: string;
+            meaning_bn: string;
+            /** @description fusha, saudi or both */
+            register: string;
+            /** @description False when found only without الـ / with another alif form */
+            exact: boolean;
+            /** @description Stored recording, if any */
+            audio_url: string | null;
+        };
+        /**
+         * @description * `vocabulary` - vocabulary
+         *     * `expression` - expression
+         * @enum {string}
+         */
+        TypingWordMatchKindEnum: "vocabulary" | "expression";
         Unit: {
             readonly id: number;
             course: number;
@@ -9429,6 +9475,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArabicLetter"][];
+                };
+            };
+        };
+    };
+    typing_words_lookup_retrieve: {
+        parameters: {
+            query: {
+                /** @description One Arabic word */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypingWordLookup"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

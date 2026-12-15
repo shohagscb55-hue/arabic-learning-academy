@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 
 import { ErrorState, LoadingState, PageHeader } from "@/components/states";
 import { TypingKeyboard } from "@/components/typing-keyboard";
+import { TypingWordPanel } from "@/components/typing-word-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -16,6 +17,7 @@ import { LetterAudio } from "@/lib/letter-audio";
 import {
   arabicWords, classify, countLetters, isCharacterKey, mapPhysicalKey, wordAt, type TypedEvent,
 } from "@/lib/typing";
+import { useWordPronunciation } from "@/lib/use-word-pronunciation";
 import { cn } from "@/lib/utils";
 
 type Letter = components["schemas"]["ArabicLetter"];
@@ -27,9 +29,16 @@ interface Settings {
   mapEnglish: boolean;
   showKeyboard: boolean;
   queue: boolean;
+  wordSound: boolean;
+  autoWord: boolean;
+  wordDelay: number;
+  wordSpeed: string;
 }
 
-const DEFAULTS: Settings = { letterSound: "name", volume: 0.9, mapEnglish: false, showKeyboard: true, queue: false };
+const DEFAULTS: Settings = {
+  letterSound: "name", volume: 0.9, mapEnglish: false, showKeyboard: true, queue: false,
+  wordSound: true, autoWord: true, wordDelay: 400, wordSpeed: "1.00",
+};
 const STORE = "typing-settings";
 
 function useSettings(): [Settings, (patch: Partial<Settings>) => void] {
@@ -169,7 +178,10 @@ export default function TypingPage() {
     pressTimer.current = setTimeout(() => setPressed(null), 180);
   }, []);
 
-  const react = useCallback((ev: TypedEvent) => {
+  const word = useWordPronunciation(audio, { speed: settings.wordSpeed });
+  const [done, setDone] = useState<{ start: number; word: string } | null>(null);
+
+  const react = useCallback((ev: TypedEvent, value: string, caret: number) => {
     if (ev.type === "letter") {
       const letter = byChar.get(ev.char) ?? null;
       setCurrent(letter);
@@ -184,17 +196,25 @@ export default function TypingPage() {
     } else if (ev.type === "paste") {
       setCurrent(null);
       setNote(`${bnNum(countLetters(ev.text))}টি অক্ষর একসাথে বসানো হয়েছে — একে একে অক্ষরের শব্দ বাজবে না।`);
+    } else if (ev.type === "space") {
+      // Space / Enter finished the word before the cursor: pronounce the whole word (never per keystroke).
+      const w = wordAt(value, Math.max(0, caret - 1));
+      if (/[\u0621-\u064A]/.test(w.word)) {
+        setDone({ start: w.start, word: w.word });
+        if (settings.wordSound) word.wordDone(w.word, settings.autoWord, settings.wordDelay);
+      }
     } else if (ev.type === "other" && /[A-Za-z]/.test(ev.text) && !settings.mapEnglish) {
       setLatinHint(true);
     }
-  }, [audio, byChar, settings.letterSound, settings.mapEnglish]);
+  }, [audio, byChar, settings.letterSound, settings.mapEnglish, settings.wordSound, settings.autoWord,
+      settings.wordDelay, word]);
 
   const update = useCallback((value: string, caret?: number) => {
     const ev = classify(prev.current, value);
     prev.current = value;
     setText(value);
     if (caret !== undefined) setCursor(caret);
-    react(ev);
+    react(ev, value, caret ?? value.length);
   }, [react]);
 
   /** Insert at the cursor (on-screen keyboard and "English keyboard → Arabic" mode). */
@@ -284,15 +304,17 @@ export default function TypingPage() {
                     if (!part.trim()) return null;
                     const start = all.slice(0, i).join("").length;
                     const active = start === here.start && part === here.word;
+                    const finished = done?.start === start && done.word === part;
                     return (
-                      <span key={i} className={cn("rounded px-1", active && "bg-emerald-100 dark:bg-emerald-900/60")}>{part}</span>
+                      <span key={i} className={cn("rounded px-1", finished && "bg-amber-100 dark:bg-amber-900/50",
+                                                  active && "bg-emerald-100 dark:bg-emerald-900/60")}>{part}</span>
                     );
                   })}
                 </p>
               )}
               <div className="bengali flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
                 <span>অক্ষর: {bnNum(countLetters(text))} · শব্দ: {bnNum(words.length)}</span>
-                <Button type="button" size="sm" variant="ghost" onClick={() => { update("", 0); setCurrent(null); setNote(null); }}>
+                <Button type="button" size="sm" variant="ghost" onClick={() => { update("", 0); setCurrent(null); setNote(null); setDone(null); word.clear(); }}>
                   মুছে নতুন করে শুরু
                 </Button>
               </div>
@@ -312,6 +334,11 @@ export default function TypingPage() {
         </div>
 
         <div className="space-y-4">
+          <Card aria-live="polite">
+            <CardHeader><CardTitle className="text-base">শেষ লেখা শব্দ</CardTitle></CardHeader>
+            <CardContent><TypingWordPanel info={word.info} onReplay={word.replay} onRetry={word.retry} /></CardContent>
+          </Card>
+
           <Card aria-live="polite">
             <CardHeader><CardTitle className="text-base">উচ্চারণ</CardTitle></CardHeader>
             <CardContent><LetterPanel letter={current} audio={audio} note={note} /></CardContent>
@@ -349,6 +376,36 @@ export default function TypingPage() {
                 <span>ইংরেজি কিবোর্ডে আরবি (Q → ض)</span>
                 <Switch checked={settings.mapEnglish} onCheckedChange={(v) => set({ mapEnglish: v })} />
               </label>
+              <label className="flex items-center justify-between gap-3">
+                <span>Space চাপলে পুরো শব্দের উচ্চারণ</span>
+                <Switch checked={settings.wordSound} onCheckedChange={(v) => set({ wordSound: v })} />
+              </label>
+              {settings.wordSound && (
+                <>
+                  <label className="flex items-center justify-between gap-3">
+                    <span>শব্দ নিজে থেকে বাজবে (বন্ধ থাকলে 🔊 চাপুন)</span>
+                    <Switch checked={settings.autoWord} onCheckedChange={(v) => set({ autoWord: v })} />
+                  </label>
+                  <label className="flex items-center justify-between gap-3">
+                    <span>শব্দ বাজার আগে অপেক্ষা: {bnNum((settings.wordDelay / 1000).toFixed(1))} সে.</span>
+                    <input type="range" min={0} max={2000} step={100} value={settings.wordDelay} aria-label="শব্দ বাজার আগে অপেক্ষা"
+                           onChange={(e) => set({ wordDelay: Number(e.target.value) })} className="w-28 accent-emerald-600" />
+                  </label>
+                  <fieldset className="flex items-center justify-between gap-3">
+                    <legend className="sr-only">শব্দের গতি</legend>
+                    <span>শব্দের গতি</span>
+                    <div className="flex gap-1">
+                      {([["0.80", "ধীরে"], ["1.00", "স্বাভাবিক"]] as const).map(([v, label]) => (
+                        <Button key={v} type="button" size="sm" variant={settings.wordSpeed === v ? "default" : "outline"}
+                                onClick={() => set({ wordSpeed: v })}>{label}</Button>
+                      ))}
+                    </div>
+                  </fieldset>
+                </>
+              )}
+              <p className="text-xs text-muted-foreground">
+                কণ্ঠ: শুদ্ধ আরবি (পুরুষ) — এখন এই একটিই কণ্ঠ আছে। সৌদি কথ্য শব্দ আপনার ডিভাইসের কণ্ঠে বাজে।
+              </p>
               <label className="flex items-center justify-between gap-3">
                 <span>পর্দার কিবোর্ড দেখাও</span>
                 <Switch checked={settings.showKeyboard} onCheckedChange={(v) => set({ showKeyboard: v })} />

@@ -5278,6 +5278,35 @@ paths:
                 items:
                   $ref: '#/components/schemas/ArabicLetter'
           description: ''
+  /api/v1/typing/words/lookup/:
+    get:
+      operationId: typing_words_lookup_retrieve
+      description: Meaning and Bengali pronunciation of a typed word from the academy's
+        own word lists (harakat ignored).
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: One Arabic word
+        required: true
+      tags:
+      - typing
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TypingWordLookup'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
   /api/v1/units/:
     get:
       operationId: units_list
@@ -12148,6 +12177,10 @@ components:
           format: decimal
           pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
           default: '1.00'
+        save_history:
+          type: boolean
+          default: true
+          description: False for typing practice words
       required:
       - text
     TTSHealth:
@@ -12515,6 +12548,59 @@ components:
           maxLength: 1000
       required:
       - action
+    TypingWordLookup:
+      type: object
+      properties:
+        match:
+          allOf:
+          - $ref: '#/components/schemas/TypingWordMatch'
+          nullable: true
+        word:
+          type: string
+      required:
+      - match
+      - word
+    TypingWordMatch:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/TypingWordMatchKindEnum'
+        id:
+          type: integer
+        arabic:
+          type: string
+          description: The academy's spelling, with tashkeel
+        pronunciation_bn:
+          type: string
+        meaning_bn:
+          type: string
+        register:
+          type: string
+          description: fusha, saudi or both
+        exact:
+          type: boolean
+          description: False when found only without الـ / with another alif form
+        audio_url:
+          type: string
+          nullable: true
+          description: Stored recording, if any
+      required:
+      - arabic
+      - audio_url
+      - exact
+      - id
+      - kind
+      - meaning_bn
+      - pronunciation_bn
+      - register
+    TypingWordMatchKindEnum:
+      enum:
+      - vocabulary
+      - expression
+      type: string
+      description: |-
+        * `vocabulary` - vocabulary
+        * `expression` - expression
     Unit:
       type: object
       properties:

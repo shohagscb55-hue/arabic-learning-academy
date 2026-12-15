@@ -122,6 +122,23 @@ class GenerateTests(TTSBase):
         self.assertEqual(len(self.engine.calls), 1)
         self.assertEqual(TTSAudio.objects.get().hits, 1)
 
+    def test_only_new_audio_counts_against_the_limit(self):
+        from arabic_tts.views import TTSRateThrottle
+        self.login()
+        with mock.patch.object(TTSRateThrottle, "THROTTLE_RATES", {"tts": "1/hour"}):
+            self.assertEqual(self.generate(text="كِتَابٌ").status_code, 202)
+            res = self.generate(text="قَلَمٌ")
+            self.assertEqual((res.status_code, res.json()["error"]["code"]), (429, "throttled"))
+            service.process_next()
+            for _ in range(3):  # already made: replays are free
+                self.assertEqual(self.generate(text="كِتَابٌ").status_code, 200)
+
+    def test_typing_words_can_skip_history(self):
+        self.login()
+        self.generate(text="بَابٌ", save_history=False)
+        self.assertEqual(SpeechRequest.objects.count(), 0)
+        self.assertEqual(TTSAudio.objects.count(), 1)
+
     def test_saudi_dialect_is_refused_not_converted(self):
         self.login()
         res = self.generate(text="وش أخبارك؟", dialect="saudi")

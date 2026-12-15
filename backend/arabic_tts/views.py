@@ -66,6 +66,7 @@ class TTSGenerateSerializer(serializers.Serializer):
     voice = serializers.CharField(required=False, allow_blank=True, max_length=60)
     speed = serializers.DecimalField(max_digits=3, decimal_places=2, min_value=Decimal("0.70"),
                                      max_value=Decimal("1.30"), default=Decimal("1.00"))
+    save_history = serializers.BooleanField(default=True, help_text="False for typing practice words")
 
 
 class TTSHistorySerializer(serializers.ModelSerializer):
@@ -117,15 +118,22 @@ class HealthView(APIView):
 class GenerateView(APIView):
     """Arabic text → speech. 200 when the audio already exists (cache), otherwise 202: poll jobs/{id}/."""
 
-    throttle_classes = [TTSRateThrottle]
-
     def post(self, request):
         ser = TTSGenerateSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         data = ser.validated_data
+        voice = data.get("voice") or None
         try:
-            audio, _ = service.request_speech(request.user, data["text"], dialect=data["dialect"],
-                                              voice_name=data.get("voice") or None, speed=data["speed"])
+            key = service.prepare(data["text"], data["dialect"], voice, data["speed"])[3]
+            # Only new audio counts against THROTTLE_TTS: replaying something already made costs nothing.
+            if not service.is_ready(key):
+                throttle = TTSRateThrottle()
+                if not throttle.allow_request(request, self):
+                    wait = int(throttle.wait() or 60)
+                    return error_response("throttled", 429, retry_after=wait,
+                                          message_bn=f"অনেক নতুন অডিও চাওয়া হয়েছে। {wait // 60 + 1} মিনিট পরে আবার চেষ্টা করুন।")
+            audio, _ = service.request_speech(request.user, data["text"], dialect=data["dialect"], voice_name=voice,
+                                              speed=data["speed"], history=data["save_history"])
         except service.SpeechError as exc:
             return error_response(exc.code, exc.status, message_bn=exc.message_bn)
         body = TTSAudioSerializer(audio, context={"request": request}).data

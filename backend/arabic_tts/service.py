@@ -67,23 +67,33 @@ def _dialect_message(dialect: str) -> str:
     return "এই উপভাষার জন্য কোনো চালু কণ্ঠ নেই।"
 
 
-def request_speech(user, text: str, *, dialect: str = Dialect.MSA, voice_name: str | None = None,
-                   speed: Decimal = Decimal("1.00")) -> tuple[TTSAudio, bool]:
-    """Find or queue audio for the text. Returns (audio, created). Never synthesises in the request."""
+def prepare(text: str, dialect: str, voice_name: str | None, speed: Decimal):
+    """Validate a request: (normalised text, voice, model version, cache key). Raises SpeechError."""
     text = normalize_text(text)
     if not text:
         raise SpeechError("validation_error", "আরবি লেখা দিন।")
     if len(text) > settings.TTS_MAX_CHARS:
         raise SpeechError("text_too_long", f"লেখা অনেক বড়। সর্বোচ্চ {settings.TTS_MAX_CHARS} অক্ষর দিন।")
-    if not re.search(r"[ء-ي]", text):
+    if not re.search(r"[\u0621-\u064A]", text):
         raise SpeechError("validation_error", "লেখায় কোনো আরবি শব্দ নেই।")
     voice = resolve_voice(voice_name, dialect)
-    provider = get_provider(voice.model.key)
-    key = make_cache_key(text, dialect, voice, provider.version, speed, "wav")
+    version = get_provider(voice.model.key).version
+    return text, voice, version, make_cache_key(text, dialect, voice, version, speed, "wav")
+
+
+def is_ready(key: str) -> bool:
+    """Audio for this cache key is already made (serving it costs nothing)."""
+    return TTSAudio.objects.filter(cache_key=key, status=TTSAudio.Status.DONE).exists()
+
+
+def request_speech(user, text: str, *, dialect: str = Dialect.MSA, voice_name: str | None = None,
+                   speed: Decimal = Decimal("1.00"), history: bool = True) -> tuple[TTSAudio, bool]:
+    """Find or queue audio for the text. Returns (audio, created). Never synthesises in the request."""
+    text, voice, version, key = prepare(text, dialect, voice_name, speed)
     with transaction.atomic():
         audio, created = TTSAudio.objects.get_or_create(
             cache_key=key, defaults={"text": text, "dialect": dialect, "voice": voice, "speed": speed,
-                                     "model_version": provider.version})
+                                     "model_version": version})
         if not created:
             if audio.status == TTSAudio.Status.FAILED and audio.attempts < MAX_ATTEMPTS + 2:
                 audio.status, audio.error = TTSAudio.Status.QUEUED, ""  # a learner asked again: one more try
@@ -91,7 +101,7 @@ def request_speech(user, text: str, *, dialect: str = Dialect.MSA, voice_name: s
             audio.last_used_at = timezone.now()
             audio.save(update_fields=["status", "error", "hits", "last_used_at"])
             audio.refresh_from_db()
-        if user is not None:
+        if user is not None and history:
             SpeechRequest.objects.create(user=user, audio=audio)
     return audio, created
 

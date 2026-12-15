@@ -94,6 +94,14 @@ export class LetterAudio {
     else if (this.queue.length < this.maxQueue) this.queue.push(url);
   }
 
+  /** Download if needed, then play (for word audio that is not preloaded). False when it cannot be played. */
+  async playWhenReady(url: string): Promise<boolean> {
+    const buf = await this.load(url);
+    if (!buf) return false;
+    this.play(url);
+    return true;
+  }
+
   private start(url: string) {
     const ctx = this.context();
     const buf = this.buffers.get(url);
