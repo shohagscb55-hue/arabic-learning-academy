@@ -198,14 +198,15 @@ class TinyVocaEngine:
             raise T.NothingToPronounce("nothing to pronounce")
         return [T.SYMBOL_TO_ID[s] for s in symbols], stress, list(res.phrases)
 
-    def synthesize(self, text: str, *, speed: float = 1.0, voice: int = 0) -> SpeechAudio:
+    def synthesize(self, text: str, *, speed: float = 1.0, voice: int = 0, tashkeel: str = "auto") -> SpeechAudio:
+        """tashkeel: "auto" (own vowels if the text is vowelled, else CATT), or force "given" / "catt"."""
         import numpy as np
 
         from .tiny_voca_ar.numbers import expand_numbers
         from .tiny_voca_ar.text import NothingToPronounce
         self.load()
         start = time.perf_counter()
-        mode = "given" if is_vowelled(text) else "catt"
+        mode = tashkeel if tashkeel in ("given", "catt") else ("given" if is_vowelled(text) else "catt")
         pieces, diacritized = [], []
         one = lambda v: np.array([v], dtype=np.float32)  # noqa: E731
         for chunk in chunks(expand_numbers(text)):

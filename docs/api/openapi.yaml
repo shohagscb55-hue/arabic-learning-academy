@@ -5244,6 +5244,40 @@ paths:
                 items:
                   $ref: '#/components/schemas/TTSVoice'
           description: ''
+  /api/v1/typing/letters/:
+    get:
+      operationId: typing_letters_list
+      description: |-
+        Every typeable character: letters, hamza forms / special letters and diacritics, with audio links.
+
+        The page loads this once and keeps the audio in memory, so typing never waits for the network.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - typing
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ArabicLetter'
+          description: ''
   /api/v1/units/:
     get:
       operationId: units_list
@@ -6971,6 +7005,99 @@ components:
       - meaning_bn
       - pronunciation_bn
       - situation
+    ArabicLetter:
+      type: object
+      properties:
+        character:
+          type: string
+          maxLength: 4
+        kind:
+          $ref: '#/components/schemas/ArabicLetterKindEnum'
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        letter_name_ar:
+          type: string
+          description: Name with full tashkeel, e.g. مِيم
+          maxLength: 60
+        bengali_pronunciation:
+          type: string
+          description: How the name is said, in Bengali letters
+          maxLength: 60
+        transliteration:
+          type: string
+          maxLength: 30
+        sound_bn:
+          type: string
+          description: The letter's actual sound, e.g. 'ম'
+          maxLength: 80
+        sound_note_bn:
+          type: string
+          description: How to produce a difficult sound
+        is_difficult:
+          type: boolean
+        syllables_text:
+          type: string
+          description: The letter with fatha, kasra and damma, e.g. "مَ، مِ، مُ" (only
+            for alphabet letters, not alif).
+          readOnly: true
+        example_ar:
+          type: string
+          maxLength: 40
+        example_bn:
+          type: string
+          description: Bengali pronunciation of the example
+          maxLength: 40
+        example_meaning_bn:
+          type: string
+          maxLength: 60
+        audio_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: The letter's name
+        syllables_audio_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: The letter with fatha, kasra, damma
+        example_audio_url:
+          type: string
+          nullable: true
+          readOnly: true
+        audio_source:
+          type: string
+          maxLength: 120
+      required:
+      - audio_source
+      - audio_url
+      - bengali_pronunciation
+      - character
+      - example_ar
+      - example_audio_url
+      - example_bn
+      - example_meaning_bn
+      - is_difficult
+      - kind
+      - letter_name_ar
+      - order
+      - sound_bn
+      - sound_note_bn
+      - syllables_audio_url
+      - syllables_text
+      - transliteration
+    ArabicLetterKindEnum:
+      enum:
+      - letter
+      - form
+      - diacritic
+      type: string
+      description: |-
+        * `letter` - Alphabet letter
+        * `form` - Hamza form / special letter
+        * `diacritic` - Diacritic (haraka)
     ArabicLevelEnum:
       enum:
       - absolute_beginner

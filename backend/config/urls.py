@@ -12,7 +12,7 @@ def health(request):
 
 # Every app's urls.py holds paths relative to /api/v1/ (e.g. "lessons/", "auth/login/").
 API_V1_APPS = ["accounts", "courses", "textbooks", "vocabulary", "saudi_arabic", "culture", "examinations",
-               "progress", "youtube", "ai_teacher", "audio", "notifications", "core", "subscriptions", "arabic_tts"]
+               "progress", "youtube", "ai_teacher", "audio", "notifications", "core", "subscriptions", "arabic_tts", "typing_practice"]
 
 from core.ops import ready  # noqa: E402
 

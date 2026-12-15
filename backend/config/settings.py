@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "progress",
     "ai_teacher",
     "arabic_tts",
+    "typing_practice",
 ]
 
 MIDDLEWARE = [

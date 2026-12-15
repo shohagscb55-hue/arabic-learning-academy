@@ -1720,6 +1720,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/typing/letters/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Every typeable character: letters, hamza forms / special letters and diacritics, with audio links.
+         *
+         *     The page loads this once and keeps the audio in memory, so typing never waits for the network.
+         */
+        get: operations["typing_letters_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/": {
         parameters: {
             query?: never;
@@ -2241,6 +2262,41 @@ export interface components {
             /** @description Regional form of another phrase with the same meaning (e.g. Hijazi إيش for general وش). */
             variant_of?: number | null;
         };
+        ArabicLetter: {
+            character: string;
+            kind: components["schemas"]["ArabicLetterKindEnum"];
+            /** Format: int64 */
+            order: number;
+            /** @description Name with full tashkeel, e.g. مِيم */
+            letter_name_ar: string;
+            /** @description How the name is said, in Bengali letters */
+            bengali_pronunciation: string;
+            transliteration: string;
+            /** @description The letter's actual sound, e.g. 'ম' */
+            sound_bn: string;
+            /** @description How to produce a difficult sound */
+            sound_note_bn: string;
+            is_difficult: boolean;
+            /** @description The letter with fatha, kasra and damma, e.g. "مَ، مِ، مُ" (only for alphabet letters, not alif). */
+            readonly syllables_text: string;
+            example_ar: string;
+            /** @description Bengali pronunciation of the example */
+            example_bn: string;
+            example_meaning_bn: string;
+            /** @description The letter's name */
+            readonly audio_url: string | null;
+            /** @description The letter with fatha, kasra, damma */
+            readonly syllables_audio_url: string | null;
+            readonly example_audio_url: string | null;
+            audio_source: string;
+        };
+        /**
+         * @description * `letter` - Alphabet letter
+         *     * `form` - Hamza form / special letter
+         *     * `diacritic` - Diacritic (haraka)
+         * @enum {string}
+         */
+        ArabicLetterKindEnum: "letter" | "form" | "diacritic";
         /**
          * @description * `absolute_beginner` - Absolute beginner
          *     * `beginner` - Beginner
@@ -9349,6 +9405,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TTSVoice"][];
+                };
+            };
+        };
+    };
+    typing_letters_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArabicLetter"][];
                 };
             };
         };
