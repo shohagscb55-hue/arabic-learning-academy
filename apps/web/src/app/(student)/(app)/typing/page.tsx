@@ -1,12 +1,13 @@
 "use client";
 
-import { Info, Volume2 } from "lucide-react";
+import { GraduationCap, Info, Volume2 } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
 import { ErrorState, LoadingState, PageHeader } from "@/components/states";
 import { TypingKeyboard } from "@/components/typing-keyboard";
 import { TypingWordPanel } from "@/components/typing-word-panel";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -268,6 +269,11 @@ export default function TypingPage() {
         title="আরবি টাইপিং"
         titleAr="تَدْرِيبُ الْكِتَابَةِ"
         description="আরবিতে টাইপ করুন — প্রতিটি অক্ষর চাপার সাথে সাথে তার নাম, বাংলা উচ্চারণ আর শব্দ পাবেন।"
+        actions={
+          <Link href="/typing/lessons" className={buttonVariants()}>
+            <GraduationCap /> ৮ স্তরের টাইপিং পাঠ
+          </Link>
+        }
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">

@@ -149,3 +149,65 @@ export function keyForChar(char: string): { code: string; shift: boolean } | nul
 export function isCharacterKey(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean }): boolean {
   return e.key.length <= 2 && !e.ctrlKey && !e.metaKey && !e.altKey;
 }
+
+// ------------------------------------------------------------------------------------------ lessons
+const HARAKA_OR_TATWEEL = /^[ً-ٰٟـ]$/;
+const PUNCTUATION = /^[.،؟?,!؛;:«»"'()\-]$/;
+
+/**
+ * The characters the learner must type, one unit per character. Normal (loose) lessons drop harakat and
+ * punctuation; strict lessons keep them. Runs of spaces count as one space; leading spaces are dropped and, for the
+ * target (`keepEnd` false), trailing ones too.
+ */
+export function lessonUnits(text: string, strict: boolean, keepEnd = false): string {
+  let units = "";
+  for (const c of text) {
+    if (c === "ـ" || (!strict && (HARAKA_OR_TATWEEL.test(c) || PUNCTUATION.test(c)))) continue;
+    if (/\s/.test(c)) {
+      if (units && !units.endsWith(" ")) units += " ";
+      continue;
+    }
+    units += c;
+  }
+  return keepEnd ? units : units.trimEnd();
+}
+
+export type UnitState = "correct" | "wrong" | "pending";
+
+/** Each target unit: typed right, typed wrong, or not typed yet. */
+export function compareUnits(target: string, typed: string): UnitState[] {
+  return Array.from(target, (c, i) => (i >= typed.length ? "pending" : typed[i] === c ? "correct" : "wrong"));
+}
+
+/** Mistakes made by one edit: only characters added at the end are judged (fixing earlier text is not a mistake). */
+export function newMistakes(target: string, prev: string, next: string): number {
+  if (next.length <= prev.length || !next.startsWith(prev)) return 0;
+  let wrong = 0;
+  for (let i = prev.length; i < next.length; i++) if (next[i] !== target[i]) wrong++;
+  return wrong;
+}
+
+export type WordState = "correct" | "wrong" | "current" | "pending";
+
+/**
+ * The target's words as shown (with harakat), each with its state. Colouring whole words keeps the Arabic letters
+ * joined, which colouring single letters would break.
+ */
+export function lessonWords(text: string, strict: boolean, typed: string): { text: string; state: WordState }[] {
+  const target = lessonUnits(text, strict);
+  const states = compareUnits(target, typed);
+  let pos = 0;
+  return text.split(/\s+/).filter(Boolean).map((word) => {
+    const len = lessonUnits(word, strict).length;
+    const start = pos;
+    const end = start + len;
+    if (len) pos = end + 1;
+    const mine = states.slice(start, end);
+    let state: WordState;
+    if (mine.includes("wrong") || (typed.length > end && typed[end] !== " " && end < target.length)) state = "wrong";
+    else if (len && mine.every((s) => s === "correct")) state = "correct";
+    else if (typed.length >= start && typed.length <= end) state = "current";
+    else state = "pending";
+    return { text: word, state };
+  });
+}

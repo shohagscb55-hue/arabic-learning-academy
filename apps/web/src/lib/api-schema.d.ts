@@ -1720,6 +1720,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/typing/lessons/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The 8-level typing course in order, with the signed-in learner's progress on each lesson. */
+        get: operations["typing_lessons_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/typing/lessons/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One typing lesson. */
+        get: operations["typing_lessons_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/typing/letters/": {
         parameters: {
             query?: never;
@@ -1735,6 +1769,49 @@ export interface paths {
         get: operations["typing_letters_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/typing/progress/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The learner's best result on every lesson practised so far. */
+        get: operations["typing_progress_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/typing/sessions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The learner's typing sessions (newest first). POST saves one finished practice.
+         *
+         *     WPM = (correct characters ÷ 5) per minute; accuracy = correct ÷ (correct + incorrect) × 100.
+         */
+        get: operations["typing_sessions_list"];
+        put?: never;
+        /**
+         * @description The learner's typing sessions (newest first). POST saves one finished practice.
+         *
+         *     WPM = (correct characters ÷ 5) per minute; accuracy = correct ÷ (correct + incorrect) × 100.
+         */
+        post: operations["typing_sessions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3476,6 +3553,21 @@ export interface components {
             previous: string | null;
             results: components["schemas"]["TTSJob"][];
         };
+        PaginatedTypingSessionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous: string | null;
+            results: components["schemas"]["TypingSession"][];
+        };
         PaginatedVideoResourceList: {
             /** @example 123 */
             count: number;
@@ -4438,6 +4530,104 @@ export interface components {
         TransitionRequest: {
             action: components["schemas"]["ActionEnum"];
             note?: string;
+        };
+        TypingLesson: {
+            readonly id: number;
+            level: components["schemas"]["TypingLessonLevelEnum"];
+            readonly level_label: string;
+            /** Format: int64 */
+            order: number;
+            title_bn: string;
+            /** @description What the learner types (with tashkeel). Empty = free typing. */
+            target_text: string;
+            bengali_pronunciation: string;
+            bengali_meaning: string;
+            instructions_bn: string;
+            /** @description Harakat (tashkeel) must be typed too; otherwise they are ignored. */
+            strict: boolean;
+            /** @description The target text read by the server voice (Fusha) */
+            readonly audio_url: string | null;
+            readonly progress: components["schemas"]["TypingProgress"] | null;
+        };
+        /**
+         * @description * `1` - বর্ণমালা
+         *     * `2` - আলাদা অক্ষর ও কিবোর্ডের সারি
+         *     * `3` - দুই অক্ষরের শব্দ
+         *     * `4` - তিন অক্ষরের শব্দ
+         *     * `5` - প্রচলিত শব্দ
+         *     * `6` - দৈনন্দিন কথাবার্তা
+         *     * `7` - সম্পূর্ণ বাক্য
+         *     * `8` - মুক্ত লেখা
+         * @enum {integer}
+         */
+        TypingLessonLevelEnum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+        /**
+         * @description * `free` - Free typing
+         *     * `lesson` - Lesson
+         *     * `test` - Timed test
+         * @enum {string}
+         */
+        TypingModeEnum: "free" | "lesson" | "test";
+        TypingProgress: {
+            lesson: number;
+            completed: boolean;
+            /**
+             * Format: decimal
+             * @description Best words per minute (5 characters = 1 word)
+             */
+            best_speed: string;
+            /** Format: decimal */
+            best_accuracy: string;
+            /** Format: int64 */
+            attempts: number;
+            /** Format: date-time */
+            last_practiced_at: string | null;
+        };
+        TypingSession: {
+            readonly id: number;
+            mode: components["schemas"]["TypingModeEnum"];
+            lesson: number | null;
+            /** Format: date-time */
+            started_at: string | null;
+            /** Format: date-time */
+            readonly completed_at: string;
+            /** Format: int64 */
+            duration_seconds: number;
+            /** Format: int64 */
+            total_characters: number;
+            /** Format: int64 */
+            correct_characters: number;
+            /** Format: int64 */
+            incorrect_characters: number;
+            /**
+             * Format: decimal
+             * @description (correct characters ÷ 5) per minute
+             */
+            words_per_minute: string;
+            /** Format: decimal */
+            characters_per_minute: string;
+            /**
+             * Format: decimal
+             * @description percent
+             */
+            accuracy: string;
+            /** @description The whole target text was typed. */
+            finished: boolean;
+            /** Format: int64 */
+            test_minutes: number | null;
+        };
+        TypingSessionCreateRequest: {
+            mode: components["schemas"]["TypingModeEnum"];
+            lesson?: number | null;
+            /** Format: date-time */
+            started_at?: string | null;
+            duration_seconds: number;
+            total_characters: number;
+            correct_characters: number;
+            incorrect_characters: number;
+            /** @default false */
+            finished: boolean;
+            test_minutes?: number | null;
         };
         TypingWordLookup: {
             match: components["schemas"]["TypingWordMatch"] | null;
@@ -9455,6 +9645,51 @@ export interface operations {
             };
         };
     };
+    typing_lessons_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypingLesson"][];
+                };
+            };
+        };
+    };
+    typing_lessons_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypingLesson"];
+                };
+            };
+        };
+    };
     typing_letters_list: {
         parameters: {
             query?: {
@@ -9475,6 +9710,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArabicLetter"][];
+                };
+            };
+        };
+    };
+    typing_progress_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypingProgress"][];
+                };
+            };
+        };
+    };
+    typing_sessions_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTypingSessionList"];
+                };
+            };
+        };
+    };
+    typing_sessions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TypingSessionCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TypingSessionCreateRequest"];
+                "multipart/form-data": components["schemas"]["TypingSessionCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypingSession"];
+                };
+            };
+            /** @description Error (see `error.code`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

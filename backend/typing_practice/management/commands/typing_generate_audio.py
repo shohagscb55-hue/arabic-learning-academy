@@ -1,5 +1,6 @@
 """Make the letter audio with our own free Tiny-Voca voice: the name (مِيم), the three short-vowel
-syllables (مَ، مِ، مُ) and the example word. Existing files are kept unless --force.
+syllables (مَ، مِ، مُ) and the example word; then the target text of the typing lessons from level 3 up
+(levels 1-2 are single letters, which already have their own audio). Existing files are kept unless --force.
 
 Run once after deploying (it loads the model itself, ≈ 300 MB for a few seconds).
 """
@@ -7,7 +8,7 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 
 from arabic_tts.engines import tiny_voca
-from typing_practice.models import ArabicLetter
+from typing_practice.models import ArabicLetter, TypingLesson
 
 FIELDS = [("audio_file", lambda l: l.letter_name_ar, "name"),
           ("syllables_audio_file", lambda l: l.syllables_text, "syllables"),
@@ -45,4 +46,20 @@ class Command(BaseCommand):
             if changed:
                 letter.audio_source = f"Generated with {tiny_voca.MODEL_VERSION} (Apache-2.0) on our server"
                 letter.save()
+        made += self.lessons(engine, force, speed)
         self.stdout.write(self.style.SUCCESS(f"{made} audio file(s) made"))
+
+    def lessons(self, engine, force, speed):
+        made = 0
+        for lesson in TypingLesson.objects.filter(level__gte=3).exclude(target_text=""):
+            if lesson.audio_file and not force:
+                continue
+            # A word list is read with a short pause between the words.
+            text = lesson.target_text if lesson.level >= 6 else "، ".join(lesson.target_text.split())
+            speech = engine.synthesize(text, speed=speed, tashkeel="given")
+            if lesson.audio_file:
+                lesson.audio_file.delete(save=False)
+            lesson.audio_file.save(f"typing-lesson-{lesson.pk}.wav", ContentFile(speech.wav), save=True)
+            self.stdout.write(f"lesson {lesson.pk}: {text} ({speech.duration_s}s)")
+            made += 1
+        return made

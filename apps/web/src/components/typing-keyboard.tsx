@@ -12,10 +12,12 @@ const show = (c: string) => (/^[ً-ْٰ]$/.test(c) ? `◌${c}` : c);
 
 /**
  * The standard Windows "Arabic (101)" keyboard: the Arabic character on each key, the English key under it.
- * `pressed` is the physical key code to highlight (from the real keyboard or a click).
+ * `pressed` is the physical key code to highlight (from the real keyboard or a click); `hint` marks the key to press
+ * next in a lesson.
  */
-export function TypingKeyboard({ pressed, shiftHeld, onKey, onBackspace, onEnter }: {
+export function TypingKeyboard({ pressed, hint = null, shiftHeld, onKey, onBackspace, onEnter }: {
   pressed: string | null;
+  hint?: { code: string; shift: boolean } | null;
   shiftHeld: boolean;
   onKey: (text: string, code: string) => void;
   onBackspace: () => void;
@@ -45,6 +47,7 @@ export function TypingKeyboard({ pressed, shiftHeld, onKey, onBackspace, onEnter
                 className={cn(
                   "flex h-12 min-w-0 flex-1 basis-0 flex-col items-center justify-center rounded-md border bg-card shadow-sm transition-colors sm:max-w-14",
                   "active:scale-95 disabled:opacity-40",
+                  hint?.code === k.code && "ring-2 ring-amber-400",
                   pressed === k.code && "border-emerald-500 bg-emerald-100 dark:bg-emerald-900/60",
                   i === 0 && "max-w-14",
                 )}
@@ -57,11 +60,12 @@ export function TypingKeyboard({ pressed, shiftHeld, onKey, onBackspace, onEnter
         </div>
       ))}
       <div className="flex justify-center gap-1">
-        <Button type="button" variant={shift ? "default" : "outline"} className="h-11" onMouseDown={(e) => e.preventDefault()}
+        <Button type="button" variant={shift ? "default" : "outline"} className={cn("h-11", hint?.shift && "ring-2 ring-amber-400")}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setShiftLatched((s) => !s)} aria-pressed={shift}>
           Shift (হরকত)
         </Button>
-        <Button type="button" variant="outline" className={cn("h-11 max-w-64 flex-1", pressed === "Space" && "bg-emerald-100 dark:bg-emerald-900/60")}
+        <Button type="button" variant="outline" className={cn("h-11 max-w-64 flex-1", hint?.code === "Space" && "ring-2 ring-amber-400", pressed === "Space" && "bg-emerald-100 dark:bg-emerald-900/60")}
                 onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(" ", "Space")}>
           স্পেস
         </Button>

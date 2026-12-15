@@ -68,3 +68,31 @@ test("control keys are not character keys", () => {
   assert.equal(isCharacterKey({ key: "م", ctrlKey: false, metaKey: false, altKey: false }), true);
   assert.equal(isCharacterKey({ key: "v", ctrlKey: true, metaKey: false, altKey: false }), false);
 });
+
+test("loose lessons ignore harakat and punctuation, strict ones keep harakat", async () => {
+  const { lessonUnits } = await import("../src/lib/typing.ts");
+  assert.equal(lessonUnits("أَنَا بِخَيْرٍ، وَالْحَمْدُ لِلَّهِ", false), "أنا بخير والحمد لله");
+  assert.equal(lessonUnits("هَذَا كِتَابٌ.", false), "هذا كتاب");
+  assert.equal(lessonUnits("كَيْفَ حَالُكَ؟", false), "كيف حالك");
+  assert.equal(lessonUnits("بَ بِ", true), "بَ بِ");
+  assert.equal(lessonUnits("  ب  ت ", false, true), "ب ت ");
+});
+
+test("typed text is compared unit by unit, and only new characters can be mistakes", async () => {
+  const { compareUnits, newMistakes } = await import("../src/lib/typing.ts");
+  assert.deepEqual(compareUnits("باب", "بب"), ["correct", "wrong", "pending"]);
+  assert.equal(newMistakes("باب", "ب", "با"), 0);
+  assert.equal(newMistakes("باب", "ب", "بب"), 1);
+  assert.equal(newMistakes("باب", "بب", "ب"), 0); // backspace
+  assert.equal(newMistakes("لا", "", "لا"), 0); // the lam-alif key types two right characters
+});
+
+test("lesson words are coloured as whole words", async () => {
+  const { lessonWords } = await import("../src/lib/typing.ts");
+  const text = "مِنْ فِي لَا";
+  assert.deepEqual(lessonWords(text, false, "").map((w) => w.state), ["current", "pending", "pending"]);
+  assert.deepEqual(lessonWords(text, false, "من ف").map((w) => w.state), ["correct", "current", "pending"]);
+  assert.deepEqual(lessonWords(text, false, "من فب").map((w) => w.state), ["correct", "wrong", "pending"]);
+  assert.deepEqual(lessonWords(text, false, "من في لا").map((w) => w.state), ["correct", "correct", "correct"]);
+  assert.equal(lessonWords("هَذَا كِتَابٌ.", false, "")[1].text, "كِتَابٌ.");
+});

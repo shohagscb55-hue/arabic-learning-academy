@@ -251,6 +251,8 @@ SPECTACULAR_SETTINGS = {
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"] if DEBUG else ["rest_framework.permissions.IsAdminUser"],
     "ENUM_NAME_OVERRIDES": {
         "LevelEnum": "core.models.Level",
+        "ModeEnum": "ai_teacher.models.AIConversation.Mode",
+        "TypingModeEnum": "typing_practice.models.TypingSession.Mode",
         "TTSDialectEnum": "arabic_tts.models.Dialect",
         "TTSAudioStatusEnum": "arabic_tts.models.TTSAudio.Status",
         "RegisterEnum": "core.models.Register",

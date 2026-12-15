@@ -88,12 +88,17 @@ class LetterApiAndAudioTests(TestCase):
             call_command("typing_generate_audio", stdout=io.StringIO())
             first = len(engine.calls)
             call_command("typing_generate_audio", stdout=io.StringIO())  # nothing new
-        # 37 names + 37 examples + 27 syllable sets (28 letters minus alif)
-        self.assertEqual(first, 101)
-        self.assertEqual(len(engine.calls), 101)
+        # 37 names + 37 examples + 27 syllable sets (28 letters minus alif) + 27 lessons of levels 3-7
+        self.assertEqual(first, 128)
+        self.assertEqual(len(engine.calls), 128)
         self.assertTrue(all(mode == "given" for _, mode in engine.calls))
         texts = [t for t, _ in engine.calls]
         self.assertNotIn("فَتْحَة", texts)
+        self.assertIn("مِنْ، فِي، لَا", texts)  # word lists are read with pauses
+        self.assertIn("شُكْرًا", texts)
+        self.assertNotIn("ا ب ت ث ج ح خ", texts)  # letter lessons use the letters' own audio
+        lessons = self.client.get(reverse("typing-lessons")).json()
+        self.assertTrue(all(bool(r["audio_url"]) == (3 <= r["level"] <= 7) for r in lessons))
         mim = self.client.get(reverse("typing-letters")).json()
         mim = next(r for r in mim if r["character"] == "م")
         self.assertTrue(mim["audio_url"].startswith("/media/audio/letters/"))

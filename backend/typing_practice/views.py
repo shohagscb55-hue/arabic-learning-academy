@@ -1,6 +1,10 @@
 """Arabic typing practice API (/api/v1/typing/)."""
+from decimal import ROUND_HALF_UP, Decimal
+
+from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
-from rest_framework import generics, permissions, serializers
+from rest_framework import generics, permissions, serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -8,8 +12,11 @@ from core.exceptions import error_response
 from core.schema import errors
 
 from .lookup import lookup
-from .models import ArabicLetter
-from .serializers import ArabicLetterSerializer
+from .models import ArabicLetter, TypingLesson, TypingProgress, TypingSession
+from .serializers import (ArabicLetterSerializer, TypingLessonSerializer, TypingProgressSerializer,
+                          TypingSessionCreateSerializer, TypingSessionSerializer)
+
+PASS_ACCURACY = Decimal("90")  # a lesson counts as completed when finished with at least this accuracy
 
 
 @extend_schema(tags=["typing"])
@@ -46,3 +53,97 @@ class WordLookupView(APIView):
         if not word:
             return error_response("validation_error", 400, message_bn="একটি আরবি শব্দ দিন।")
         return Response({"word": word, "match": lookup(word, request.user)})
+
+
+class LessonMixin:
+    permission_classes = [permissions.AllowAny]
+    serializer_class = TypingLessonSerializer
+    queryset = TypingLesson.objects.filter(is_active=True)
+
+    def get_serializer_context(self):
+        ctx = super().get_serializer_context()
+        user = self.request.user
+        ctx["progress"] = ({p.lesson_id: p for p in TypingProgress.objects.filter(user=user)}
+                           if user.is_authenticated else {})
+        return ctx
+
+
+@extend_schema(tags=["typing"])
+class LessonListView(LessonMixin, generics.ListAPIView):
+    """The 8-level typing course in order, with the signed-in learner's progress on each lesson."""
+
+    pagination_class = None
+
+
+@extend_schema(tags=["typing"])
+class LessonDetailView(LessonMixin, generics.RetrieveAPIView):
+    """One typing lesson."""
+
+
+def _rate(value, minutes):
+    return Decimal(value / minutes).quantize(Decimal("0.1"), ROUND_HALF_UP)
+
+
+def record_session(user, data) -> TypingSession:
+    """Save a finished practice. Speed and accuracy are always computed here, never taken from the client."""
+    minutes = data["duration_seconds"] / 60
+    correct, incorrect = data["correct_characters"], data["incorrect_characters"]
+    typed = correct + incorrect
+    lesson = data.get("lesson")
+    with transaction.atomic():
+        session = TypingSession.objects.create(
+            user=user, lesson=lesson, mode=data["mode"], started_at=data.get("started_at"),
+            duration_seconds=data["duration_seconds"], total_characters=data["total_characters"],
+            correct_characters=correct, incorrect_characters=incorrect,
+            words_per_minute=_rate(correct / 5, minutes), characters_per_minute=_rate(correct, minutes),
+            accuracy=_rate(correct * 100, typed) if typed else Decimal("0"),
+            finished=data.get("finished", False), test_minutes=data.get("test_minutes"))
+        if lesson:
+            progress, _ = TypingProgress.objects.select_for_update().get_or_create(user=user, lesson=lesson)
+            progress.attempts += 1
+            progress.best_speed = max(progress.best_speed, session.words_per_minute)
+            progress.best_accuracy = max(progress.best_accuracy, session.accuracy)
+            progress.completed = progress.completed or (session.finished and session.accuracy >= PASS_ACCURACY)
+            progress.last_practiced_at = timezone.now()
+            progress.save()
+    return session
+
+
+@extend_schema(tags=["typing"])
+class SessionListCreateView(generics.ListCreateAPIView):
+    """The learner's typing sessions (newest first). POST saves one finished practice.
+
+    WPM = (correct characters ÷ 5) per minute; accuracy = correct ÷ (correct + incorrect) × 100.
+    """
+
+    serializer_class = TypingSessionSerializer
+    queryset = TypingSession.objects.none()
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return TypingSession.objects.none()
+        qs = TypingSession.objects.filter(user=self.request.user)
+        if mode := self.request.query_params.get("mode"):
+            qs = qs.filter(mode=mode)
+        return qs
+
+    @extend_schema(request=TypingSessionCreateSerializer, responses={201: TypingSessionSerializer, **errors(400)})
+    def post(self, request):
+        data = TypingSessionCreateSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        session = record_session(request.user, data.validated_data)
+        return Response(TypingSessionSerializer(session).data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema(tags=["typing"])
+class ProgressListView(generics.ListAPIView):
+    """The learner's best result on every lesson practised so far."""
+
+    serializer_class = TypingProgressSerializer
+    pagination_class = None
+    queryset = TypingProgress.objects.none()
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return TypingProgress.objects.none()
+        return TypingProgress.objects.filter(user=self.request.user).order_by("lesson__level", "lesson__order")

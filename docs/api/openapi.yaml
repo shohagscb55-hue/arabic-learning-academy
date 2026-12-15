@@ -5244,6 +5244,60 @@ paths:
                 items:
                   $ref: '#/components/schemas/TTSVoice'
           description: ''
+  /api/v1/typing/lessons/:
+    get:
+      operationId: typing_lessons_list
+      description: The 8-level typing course in order, with the signed-in learner's
+        progress on each lesson.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - typing
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TypingLesson'
+          description: ''
+  /api/v1/typing/lessons/{id}/:
+    get:
+      operationId: typing_lessons_retrieve
+      description: One typing lesson.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - typing
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TypingLesson'
+          description: ''
   /api/v1/typing/letters/:
     get:
       operationId: typing_letters_list
@@ -5278,6 +5332,114 @@ paths:
                 items:
                   $ref: '#/components/schemas/ArabicLetter'
           description: ''
+  /api/v1/typing/progress/:
+    get:
+      operationId: typing_progress_list
+      description: The learner's best result on every lesson practised so far.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - typing
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TypingProgress'
+          description: ''
+  /api/v1/typing/sessions/:
+    get:
+      operationId: typing_sessions_list
+      description: |-
+        The learner's typing sessions (newest first). POST saves one finished practice.
+
+        WPM = (correct characters ÷ 5) per minute; accuracy = correct ÷ (correct + incorrect) × 100.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - typing
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTypingSessionList'
+          description: ''
+    post:
+      operationId: typing_sessions_create
+      description: |-
+        The learner's typing sessions (newest first). POST saves one finished practice.
+
+        WPM = (correct characters ÷ 5) per minute; accuracy = correct ÷ (correct + incorrect) × 100.
+      tags:
+      - typing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TypingSessionCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TypingSessionCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TypingSessionCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TypingSession'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Error (see `error.code`)
   /api/v1/typing/words/lookup/:
     get:
       operationId: typing_words_lookup_retrieve
@@ -10159,6 +10321,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TTSJob'
+    PaginatedTypingSessionList:
+      type: object
+      required:
+      - count
+      - next
+      - previous
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypingSession'
     PaginatedVideoResourceList:
       type: object
       required:
@@ -12548,6 +12735,246 @@ components:
           maxLength: 1000
       required:
       - action
+    TypingLesson:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        level:
+          allOf:
+          - $ref: '#/components/schemas/TypingLessonLevelEnum'
+          minimum: 0
+          maximum: 9223372036854775807
+        level_label:
+          type: string
+          readOnly: true
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        title_bn:
+          type: string
+          maxLength: 120
+        target_text:
+          type: string
+          description: What the learner types (with tashkeel). Empty = free typing.
+        bengali_pronunciation:
+          type: string
+          maxLength: 300
+        bengali_meaning:
+          type: string
+          maxLength: 300
+        instructions_bn:
+          type: string
+        strict:
+          type: boolean
+          description: Harakat (tashkeel) must be typed too; otherwise they are ignored.
+        audio_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: The target text read by the server voice (Fusha)
+        progress:
+          allOf:
+          - $ref: '#/components/schemas/TypingProgress'
+          nullable: true
+          readOnly: true
+      required:
+      - audio_url
+      - bengali_meaning
+      - bengali_pronunciation
+      - id
+      - instructions_bn
+      - level
+      - level_label
+      - order
+      - progress
+      - strict
+      - target_text
+      - title_bn
+    TypingLessonLevelEnum:
+      enum:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      type: integer
+      description: |-
+        * `1` - বর্ণমালা
+        * `2` - আলাদা অক্ষর ও কিবোর্ডের সারি
+        * `3` - দুই অক্ষরের শব্দ
+        * `4` - তিন অক্ষরের শব্দ
+        * `5` - প্রচলিত শব্দ
+        * `6` - দৈনন্দিন কথাবার্তা
+        * `7` - সম্পূর্ণ বাক্য
+        * `8` - মুক্ত লেখা
+    TypingModeEnum:
+      enum:
+      - free
+      - lesson
+      - test
+      type: string
+      description: |-
+        * `free` - Free typing
+        * `lesson` - Lesson
+        * `test` - Timed test
+    TypingProgress:
+      type: object
+      properties:
+        lesson:
+          type: integer
+        completed:
+          type: boolean
+        best_speed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          description: Best words per minute (5 characters = 1 word)
+        best_accuracy:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        attempts:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        last_practiced_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - attempts
+      - best_accuracy
+      - best_speed
+      - completed
+      - last_practiced_at
+      - lesson
+    TypingSession:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        mode:
+          $ref: '#/components/schemas/TypingModeEnum'
+        lesson:
+          type: integer
+          nullable: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        duration_seconds:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        total_characters:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        correct_characters:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        incorrect_characters:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        words_per_minute:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          description: (correct characters ÷ 5) per minute
+        characters_per_minute:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,1})?$
+        accuracy:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          description: percent
+        finished:
+          type: boolean
+          description: The whole target text was typed.
+        test_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+      required:
+      - accuracy
+      - characters_per_minute
+      - completed_at
+      - correct_characters
+      - duration_seconds
+      - finished
+      - id
+      - incorrect_characters
+      - lesson
+      - mode
+      - started_at
+      - test_minutes
+      - total_characters
+      - words_per_minute
+    TypingSessionCreateRequest:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/TypingModeEnum'
+        lesson:
+          type: integer
+          nullable: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        duration_seconds:
+          type: integer
+          maximum: 10800
+          minimum: 1
+        total_characters:
+          type: integer
+          maximum: 50000
+          minimum: 0
+        correct_characters:
+          type: integer
+          maximum: 50000
+          minimum: 0
+        incorrect_characters:
+          type: integer
+          maximum: 50000
+          minimum: 0
+        finished:
+          type: boolean
+          default: false
+        test_minutes:
+          type: integer
+          maximum: 10
+          minimum: 1
+          nullable: true
+      required:
+      - correct_characters
+      - duration_seconds
+      - incorrect_characters
+      - mode
+      - total_characters
     TypingWordLookup:
       type: object
       properties:
