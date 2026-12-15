@@ -1,0 +1,151 @@
+/**
+ * Arabic typing practice: pure helpers (no React, no imports) so they can be tested with `node --test`.
+ */
+
+export type LetterKind = "letter" | "form" | "diacritic";
+
+export interface TypingLetter {
+  character: string;
+  kind: LetterKind;
+  letter_name_ar: string;
+  bengali_pronunciation: string;
+  sound_bn: string;
+}
+
+/** What the last edit of the text did. */
+export type TypedEvent =
+  | { type: "letter"; char: string }      // one letter / hamza form / lam-alif was added
+  | { type: "diacritic"; char: string }   // a haraka was added (never spoken as a letter)
+  | { type: "space" }                     // a word may be complete
+  | { type: "paste"; text: string }       // several characters at once: shown, not spoken letter by letter
+  | { type: "other"; text: string }       // Latin, Bengali, digits, punctuation …
+  | { type: "delete" }
+  | { type: "none" };
+
+const DIACRITICS = /^[ً-ْٰ]$/;
+const ARABIC_LETTER = /^[ء-غف-ي]$/;
+const LAM_ALIF = /^ل[اأإآ]$/; // the lam-alif key types two characters
+
+/** The part of `next` that is new compared with `prev` (works for typing, paste and edits in the middle). */
+export function diffText(prev: string, next: string): { inserted: string; removed: number } {
+  let start = 0;
+  while (start < prev.length && start < next.length && prev[start] === next[start]) start++;
+  let endPrev = prev.length;
+  let endNext = next.length;
+  while (endPrev > start && endNext > start && prev[endPrev - 1] === next[endNext - 1]) {
+    endPrev--;
+    endNext--;
+  }
+  return { inserted: next.slice(start, endNext), removed: endPrev - start };
+}
+
+export function classify(prev: string, next: string): TypedEvent {
+  const { inserted, removed } = diffText(prev, next);
+  if (!inserted) return removed ? { type: "delete" } : { type: "none" };
+  if (LAM_ALIF.test(inserted)) return { type: "letter", char: "لا" };
+  if (inserted.length > 1) return { type: "paste", text: inserted };
+  if (/\s/.test(inserted)) return { type: "space" };
+  if (DIACRITICS.test(inserted)) return { type: "diacritic", char: inserted };
+  if (ARABIC_LETTER.test(inserted)) return { type: "letter", char: inserted };
+  return { type: "other", text: inserted };
+}
+
+/** Whitespace-separated words that contain at least one Arabic letter. */
+export function arabicWords(text: string): string[] {
+  return text.split(/\s+/).filter((w) => /[ء-ي]/.test(w));
+}
+
+/** The word the cursor is in (or just after), and its start/end offsets. */
+export function wordAt(text: string, cursor: number): { word: string; start: number; end: number } {
+  let start = cursor;
+  while (start > 0 && !/\s/.test(text[start - 1])) start--;
+  let end = cursor;
+  while (end < text.length && !/\s/.test(text[end])) end++;
+  return { word: text.slice(start, end), start, end };
+}
+
+/** Letters only (harakat removed, hamza/alif forms kept) — for comparing a typed word with a dictionary entry. */
+export function stripHarakat(text: string): string {
+  return text.replace(/[ً-ٰٟـ]/g, "").trim();
+}
+
+export function countLetters(text: string): number {
+  return Array.from(text).filter((c) => ARABIC_LETTER.test(c)).length;
+}
+
+// ------------------------------------------------------------------------------------------ keyboard
+/** One key of the standard Windows "Arabic (101)" layout, by physical key code. */
+export interface ArabicKey {
+  code: string;
+  latin: string;
+  base: string;
+  shift?: string;
+}
+
+export const KEY_ROWS: ArabicKey[][] = [
+  [
+    { code: "Backquote", latin: "`", base: "ذ", shift: "ّ" },
+  ],
+  [
+    { code: "KeyQ", latin: "Q", base: "ض", shift: "َ" },
+    { code: "KeyW", latin: "W", base: "ص", shift: "ً" },
+    { code: "KeyE", latin: "E", base: "ث", shift: "ُ" },
+    { code: "KeyR", latin: "R", base: "ق", shift: "ٌ" },
+    { code: "KeyT", latin: "T", base: "ف", shift: "لإ" },
+    { code: "KeyY", latin: "Y", base: "غ", shift: "إ" },
+    { code: "KeyU", latin: "U", base: "ع" },
+    { code: "KeyI", latin: "I", base: "ه" },
+    { code: "KeyO", latin: "O", base: "خ" },
+    { code: "KeyP", latin: "P", base: "ح", shift: "؛" },
+    { code: "BracketLeft", latin: "[", base: "ج" },
+    { code: "BracketRight", latin: "]", base: "د" },
+  ],
+  [
+    { code: "KeyA", latin: "A", base: "ش", shift: "ِ" },
+    { code: "KeyS", latin: "S", base: "س", shift: "ٍ" },
+    { code: "KeyD", latin: "D", base: "ي" },
+    { code: "KeyF", latin: "F", base: "ب" },
+    { code: "KeyG", latin: "G", base: "ل", shift: "لأ" },
+    { code: "KeyH", latin: "H", base: "ا", shift: "أ" },
+    { code: "KeyJ", latin: "J", base: "ت" },
+    { code: "KeyK", latin: "K", base: "ن", shift: "،" },
+    { code: "KeyL", latin: "L", base: "م" },
+    { code: "Semicolon", latin: ";", base: "ك" },
+    { code: "Quote", latin: "'", base: "ط" },
+  ],
+  [
+    { code: "KeyZ", latin: "Z", base: "ئ" },
+    { code: "KeyX", latin: "X", base: "ء", shift: "ْ" },
+    { code: "KeyC", latin: "C", base: "ؤ" },
+    { code: "KeyV", latin: "V", base: "ر" },
+    { code: "KeyB", latin: "B", base: "لا", shift: "لآ" },
+    { code: "KeyN", latin: "N", base: "ى", shift: "آ" },
+    { code: "KeyM", latin: "M", base: "ة" },
+    { code: "Comma", latin: ",", base: "و" },
+    { code: "Period", latin: ".", base: "ز" },
+    { code: "Slash", latin: "/", base: "ظ", shift: "؟" },
+  ],
+];
+
+const BY_CODE = new Map(KEY_ROWS.flat().map((k) => [k.code, k]));
+
+/** What the Arabic layout would type for a physical key, or null (used when the computer has no Arabic keyboard). */
+export function mapPhysicalKey(code: string, shift: boolean): string | null {
+  const key = BY_CODE.get(code);
+  if (!key) return null;
+  return shift ? key.shift ?? null : key.base;
+}
+
+/** The physical key that types this character (for highlighting), or null. */
+export function keyForChar(char: string): { code: string; shift: boolean } | null {
+  for (const k of BY_CODE.values()) {
+    if (k.base === char) return { code: k.code, shift: false };
+    if (k.shift === char) return { code: k.code, shift: true };
+  }
+  return null;
+}
+
+/** True when a key press is a plain character key (not Backspace, Shift, Ctrl, arrows …). */
+export function isCharacterKey(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean }): boolean {
+  return e.key.length <= 2 && !e.ctrlKey && !e.metaKey && !e.altKey;
+}
