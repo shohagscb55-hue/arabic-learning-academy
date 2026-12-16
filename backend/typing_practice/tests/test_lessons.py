@@ -95,3 +95,21 @@ class SessionTests(ApiTestCase):
         self.assertEqual(self.client.get(reverse("typing-sessions")).status_code, 401)
         self.assertEqual(self.client.get(reverse("typing-progress")).status_code, 401)
         self.assertEqual(self.send().status_code, 401)
+
+
+class QueryCountTests(ApiTestCase):
+    """Pages must not get slower as lessons and practice history grow (no query per row)."""
+
+    def test_lesson_list_and_stats_use_a_fixed_number_of_queries(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        self.login()
+        for lesson in TypingLesson.objects.exclude(target_text="")[:10]:
+            self.client.post(reverse("typing-sessions"), {
+                "mode": "lesson", "lesson": lesson.pk, "duration_seconds": 60, "total_characters": 10,
+                "correct_characters": 10, "incorrect_characters": 0, "finished": True}, format="json")
+        for name in ("typing-lessons", "typing-stats", "typing-progress", "typing-letters"):
+            with CaptureQueriesContext(connection) as ctx:
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+            self.assertLessEqual(len(ctx), 12, f"{name}: {len(ctx)} queries")

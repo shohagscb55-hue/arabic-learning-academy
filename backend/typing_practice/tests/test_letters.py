@@ -99,6 +99,19 @@ class LetterApiAndAudioTests(TestCase):
         self.assertNotIn("ا ب ت ث ج ح خ", texts)  # letter lessons use the letters' own audio
         lessons = self.client.get(reverse("typing-lessons")).json()
         self.assertTrue(all(bool(r["audio_url"]) == (3 <= r["level"] <= 7) for r in lessons))
+        # Editing a lesson's text removes its old audio; the next run makes it again.
+        from typing_practice.models import TypingLesson
+        lesson = TypingLesson.objects.get(level=6, order=3)
+        lesson.title_bn = "ধন্যবাদ!"
+        lesson.save()
+        self.assertTrue(TypingLesson.objects.get(pk=lesson.pk).audio_file)  # title only: audio kept
+        lesson.target_text = "شُكْرًا جَزِيلًا"
+        lesson.save()
+        self.assertFalse(TypingLesson.objects.get(pk=lesson.pk).audio_file)
+        with mock.patch.object(tiny_voca, "_engine", engine):
+            call_command("typing_generate_audio", stdout=io.StringIO())
+        self.assertEqual(engine.calls[-1][0], "شُكْرًا جَزِيلًا")
+        self.assertTrue(TypingLesson.objects.get(pk=lesson.pk).audio_file)
         mim = self.client.get(reverse("typing-letters")).json()
         mim = next(r for r in mim if r["character"] == "م")
         self.assertTrue(mim["audio_url"].startswith("/media/audio/letters/"))

@@ -29,6 +29,25 @@ next, and remove old columns only one release later. Data migrations must be rev
 old code. The blocks migration of milestone 6 was checked forward and backward on a copy of the data first —
 do the same for anything that rewrites data (`docs/CONTENT.md`).
 
+Start `deploy` from a directory the site user can read (e.g. `cd /tmp` first), otherwise the backup step stops
+with "Failed to restore initial working directory".
+
+### Heavy one-off commands (TTS audio generation)
+
+The VPS hosts other sites, so commands that load the TTS model (`typing_generate_audio`, `tts_download_model`, bulk
+lesson audio) run with limits, as the site user, from the live release:
+
+```sh
+B=/home/<site user>
+systemd-run --quiet --wait --pipe --uid=$(id -u <site user>) \
+  -p MemoryMax=800M -p CPUQuota=100% -p Nice=10 \
+  -p WorkingDirectory=$B/current/backend -p EnvironmentFile=$B/shared/.env \
+  $B/current/backend/.venv/bin/python manage.py typing_generate_audio
+```
+
+After adding or editing typing lessons in the admin, run `typing_generate_audio` again; it only makes missing files
+(`--force` remakes all). See [TYPING.md](TYPING.md).
+
 ## Rolling back
 
 - Automatic: a failed health check after deploy.

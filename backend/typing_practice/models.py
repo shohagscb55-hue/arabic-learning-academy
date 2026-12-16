@@ -81,6 +81,20 @@ class TypingLesson(TimeStampedModel):
     def __str__(self):
         return f"L{self.level}.{self.order} {self.title_bn}"
 
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        obj = super().from_db(db, field_names, values)
+        obj._loaded_target = obj.__dict__.get("target_text")
+        return obj
+
+    def save(self, *args, **kwargs):
+        # Audio of the old text must never be played for new text: drop it, typing_generate_audio makes it again.
+        loaded = getattr(self, "_loaded_target", None)
+        if self.pk and loaded is not None and loaded != self.target_text and self.audio_file:
+            self.audio_file.delete(save=False)
+        super().save(*args, **kwargs)
+        self._loaded_target = self.target_text
+
 
 class TypingSession(models.Model):
     """One finished practice: free typing, a lesson attempt or a timed test. Speed is computed on the server."""

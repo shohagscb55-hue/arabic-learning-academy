@@ -65,6 +65,7 @@ export function LessonPractice({ id }: { id: string }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const prevRaw = useRef("");
   const startedIso = useRef<string | null>(null);
+  const saving = useRef(false); // the result is saved once, even if more keys arrive while it is being sent
 
   const strict = lesson?.strict ?? false;
   const target = useMemo(() => lessonUnits(lesson?.target_text ?? "", strict), [lesson, strict]);
@@ -98,12 +99,15 @@ export function LessonPractice({ id }: { id: string }) {
     setResult(null);
     setSaveError(null);
     startedIso.current = null;
+    saving.current = false;
     requestAnimationFrame(() => box.current?.focus());
   }, []);
 
-  const finish = useCallback(async (errors: number) => {
-    if (!lesson || !startedAt) return;
-    const seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+  const finish = useCallback(async (errors: number, since: number) => {
+    if (!lesson || saving.current) return;
+    saving.current = true;
+    setSaveError(null);
+    const seconds = Math.max(1, Math.round((Date.now() - since) / 1000));
     try {
       const saved = await post<Session>("typing/sessions/", {
         mode: "lesson", lesson: lesson.id, started_at: startedIso.current, duration_seconds: seconds,
@@ -114,8 +118,9 @@ export function LessonPractice({ id }: { id: string }) {
       void mutate();
     } catch (e) {
       setSaveError(errorMessage(e));
+      saving.current = false; // allow "try again"
     }
-  }, [lesson, startedAt, target, mutate]);
+  }, [lesson, target, mutate]);
 
   const update = useCallback((value: string) => {
     if (result) return;
@@ -126,16 +131,18 @@ export function LessonPractice({ id }: { id: string }) {
     const errors = mistakes + newMistakes(target, typed, units);
     setMistakes(errors);
     setTyped(units);
+    // The first input starts the clock (it can also finish a short lesson at once, e.g. a phone's word suggestion).
+    const since = startedAt ?? Date.now();
     if (!startedAt && units) {
-      setStartedAt(Date.now());
-      setNow(Date.now());
-      startedIso.current = new Date().toISOString();
+      setStartedAt(since);
+      setNow(since);
+      startedIso.current = new Date(since).toISOString();
     }
     if (ev.type === "letter" && settings.letterSound !== "off") {
       const url = byChar.get(ev.char)?.audio_url;
       if (url) audio.play(url); // the letter's name; diacritics and control keys are never spoken
     }
-    if (units.trimEnd() === target && target) void finish(errors);
+    if (units.trimEnd() === target && target) void finish(errors, since);
   }, [result, strict, mistakes, target, typed, startedAt, settings.letterSound, byChar, audio, finish]);
 
   const insert = useCallback((chars: string) => {
@@ -289,7 +296,7 @@ export function LessonPractice({ id }: { id: string }) {
             {saveError && (
               <p className="bengali text-sm text-red-600">
                 ফল সংরক্ষণ হয়নি: {saveError}{" "}
-                <Button type="button" size="sm" variant="outline" onClick={() => void finish(mistakes)}>আবার চেষ্টা</Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => void finish(mistakes, startedAt ?? Date.now())}>আবার চেষ্টা</Button>
               </p>
             )}
             <div className="bengali flex flex-wrap items-center gap-4 text-sm">
