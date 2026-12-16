@@ -2,7 +2,10 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
-from django.db.models import Avg, Max, Sum
+from datetime import timedelta
+
+from django.db.models import Avg, Count, Max, Sum
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import generics, permissions, serializers, status
@@ -156,7 +159,8 @@ def _one(value):
 
 @extend_schema(tags=["typing"], responses=TypingStatsSerializer)
 class StatsView(APIView):
-    """The learner's typing summary: best and recent timed-test results, practice time, lessons completed."""
+    """The learner's typing summary: best and recent timed-test results, practice time, lessons completed per
+    level, and the last 14 days (for the progress chart)."""
 
     def get(self, request):
         mine = TypingSession.objects.filter(user=request.user)
@@ -165,7 +169,7 @@ class StatsView(APIView):
         recent = list(tests[:10])
         last = TypingSession.objects.filter(pk__in=[t.pk for t in recent]).aggregate(
             wpm=Avg("words_per_minute"), acc=Avg("accuracy"))
-        lessons = TypingLesson.objects.filter(is_active=True).exclude(target_text="")
+        lessons = TypingLesson.objects.filter(is_active=True).exclude(target_text="").order_by("level", "order")
         return Response(TypingStatsSerializer({
             "tests_taken": tests.count(), "best_test_wpm": _one(best["wpm"]), "best_test_accuracy": _one(best["acc"]),
             "recent_test_wpm": _one(last["wpm"]), "recent_test_accuracy": _one(last["acc"]),
@@ -173,4 +177,32 @@ class StatsView(APIView):
             "lessons_completed": TypingProgress.objects.filter(user=request.user, completed=True,
                                                                lesson__in=lessons).count(),
             "lessons_total": lessons.count(), "recent_tests": recent,
+            "daily": self.daily(mine), "levels": self.levels(request.user, lessons),
         }).data)
+
+    @staticmethod
+    def daily(sessions, days=14):
+        today = timezone.localdate()
+        first = today - timedelta(days=days - 1)
+        rows = {r["day"]: r for r in sessions.filter(completed_at__date__gte=first)
+                .annotate(day=TruncDate("completed_at")).values("day")
+                .annotate(seconds=Sum("duration_seconds"), n=Count("id"), wpm=Max("words_per_minute"),
+                          acc=Avg("accuracy"))}
+        out = []
+        for i in range(days):
+            day = first + timedelta(days=i)
+            r = rows.get(day)
+            out.append({"date": day, "minutes": round((r["seconds"] if r else 0) / 60), "sessions": r["n"] if r else 0,
+                        "best_wpm": _one(r["wpm"]) if r else None, "accuracy": _one(r["acc"]) if r else None})
+        return out
+
+    @staticmethod
+    def levels(user, lessons):
+        done = set(TypingProgress.objects.filter(user=user, completed=True).values_list("lesson_id", flat=True))
+        out = {}
+        for lesson in lessons:
+            row = out.setdefault(lesson.level, {"level": lesson.level, "label": lesson.get_level_display(),
+                                                "completed": 0, "total": 0})
+            row["total"] += 1
+            row["completed"] += lesson.pk in done
+        return list(out.values())

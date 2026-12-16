@@ -5443,8 +5443,9 @@ paths:
   /api/v1/typing/stats/:
     get:
       operationId: typing_stats_retrieve
-      description: 'The learner''s typing summary: best and recent timed-test results,
-        practice time, lessons completed.'
+      description: |-
+        The learner's typing summary: best and recent timed-test results, practice time, lessons completed per
+        level, and the last 14 days (for the progress chart).
       tags:
       - typing
       security:
@@ -12751,6 +12752,34 @@ components:
           maxLength: 1000
       required:
       - action
+    TypingDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        minutes:
+          type: integer
+        sessions:
+          type: integer
+        best_wpm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          nullable: true
+          description: Best words per minute that day (lessons and tests)
+        accuracy:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+          description: Average that day
+      required:
+      - accuracy
+      - best_wpm
+      - date
+      - minutes
+      - sessions
     TypingLesson:
       type: object
       properties:
@@ -12831,6 +12860,22 @@ components:
         * `6` - দৈনন্দিন কথাবার্তা
         * `7` - সম্পূর্ণ বাক্য
         * `8` - মুক্ত লেখা
+    TypingLevel:
+      type: object
+      properties:
+        level:
+          type: integer
+        label:
+          type: string
+        completed:
+          type: integer
+        total:
+          type: integer
+      required:
+      - completed
+      - label
+      - level
+      - total
     TypingModeEnum:
       enum:
       - free
@@ -13033,11 +13078,22 @@ components:
           items:
             $ref: '#/components/schemas/TypingSession'
           description: The last 10 tests, newest first
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypingDay'
+          description: The last 14 days, oldest first (days without practice are zero)
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypingLevel'
       required:
       - best_test_accuracy
       - best_test_wpm
+      - daily
       - lessons_completed
       - lessons_total
+      - levels
       - practice_minutes
       - recent_test_accuracy
       - recent_test_wpm

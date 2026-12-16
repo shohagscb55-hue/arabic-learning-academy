@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { ErrorState, LoadingState, PageHeader } from "@/components/states";
+import { TypingProgressSection } from "@/components/typing-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useApi, type Paginated } from "@/lib/api";
@@ -91,6 +92,8 @@ export default function ProgressPage() {
           </div>
         </>
       )}
+
+      <TypingProgressSection />
 
       <Card>
         <CardHeader><CardTitle className="text-lg">পাঠের অবস্থা</CardTitle></CardHeader>

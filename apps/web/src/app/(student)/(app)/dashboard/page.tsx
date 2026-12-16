@@ -6,6 +6,7 @@ import Link from "next/link";
 import { VocabCard } from "@/components/cards";
 import { useUser } from "@/components/providers";
 import { ErrorState, LoadingState, PageHeader } from "@/components/states";
+import { TypingProgressCard } from "@/components/typing-progress";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -128,6 +129,8 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       )}
+
+      <TypingProgressCard />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">

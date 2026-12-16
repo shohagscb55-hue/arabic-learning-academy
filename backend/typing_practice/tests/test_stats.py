@@ -43,6 +43,25 @@ class TimedTestAndStatsTests(ApiTestCase):
         self.assertEqual(stats["practice_minutes"], 4)  # 60 + 120 + 30 seconds
         self.assertEqual(stats["lessons_completed"], 1)
         self.assertEqual([t["test_minutes"] for t in stats["recent_tests"]], [2, 1])
+        self.assertEqual(len(stats["daily"]), 14)
+        today = stats["daily"][-1]
+        self.assertEqual((today["minutes"], today["sessions"], Decimal(today["best_wpm"])), (4, 3, Decimal("30.0")))
+        self.assertEqual(stats["daily"][0]["sessions"], 0)
+        self.assertIsNone(stats["daily"][0]["best_wpm"])
+        levels = {row["level"]: row for row in stats["levels"]}
+        self.assertEqual(sorted(levels), list(range(1, 8)))  # level 8 (free typing) has nothing to complete
+        self.assertEqual((levels[3]["completed"], levels[3]["total"]), (1, 4))
+        self.assertEqual(sum(r["total"] for r in stats["levels"]), 37)
+
+    def test_old_sessions_fall_out_of_the_chart(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+        self.run_test()
+        TypingSession.objects.update(completed_at=timezone.now() - timedelta(days=20))
+        stats = self.client.get(reverse("typing-stats")).json()
+        self.assertEqual(sum(d["sessions"] for d in stats["daily"]), 0)
+        self.assertEqual(stats["tests_taken"], 1)
 
     def test_stats_are_private(self):
         self.run_test()

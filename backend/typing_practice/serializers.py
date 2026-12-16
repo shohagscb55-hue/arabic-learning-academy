@@ -96,6 +96,22 @@ class TypingSessionSerializer(serializers.ModelSerializer):
         extra_kwargs = {"words_per_minute": {"help_text": "(correct characters ÷ 5) per minute"}}
 
 
+class TypingDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    minutes = serializers.IntegerField()
+    sessions = serializers.IntegerField()
+    best_wpm = serializers.DecimalField(max_digits=6, decimal_places=1, allow_null=True,
+                                        help_text="Best words per minute that day (lessons and tests)")
+    accuracy = serializers.DecimalField(max_digits=5, decimal_places=1, allow_null=True, help_text="Average that day")
+
+
+class TypingLevelSerializer(serializers.Serializer):
+    level = serializers.IntegerField()
+    label = serializers.CharField()
+    completed = serializers.IntegerField()
+    total = serializers.IntegerField()
+
+
 class TypingStatsSerializer(serializers.Serializer):
     tests_taken = serializers.IntegerField()
     best_test_wpm = serializers.DecimalField(max_digits=6, decimal_places=1, allow_null=True,
@@ -109,3 +125,5 @@ class TypingStatsSerializer(serializers.Serializer):
     lessons_completed = serializers.IntegerField()
     lessons_total = serializers.IntegerField()
     recent_tests = TypingSessionSerializer(many=True, help_text="The last 10 tests, newest first")
+    daily = TypingDaySerializer(many=True, help_text="The last 14 days, oldest first (days without practice are zero)")
+    levels = TypingLevelSerializer(many=True)

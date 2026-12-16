@@ -1825,7 +1825,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The learner's typing summary: best and recent timed-test results, practice time, lessons completed. */
+        /**
+         * @description The learner's typing summary: best and recent timed-test results, practice time, lessons completed per
+         *     level, and the last 14 days (for the progress chart).
+         */
         get: operations["typing_stats_retrieve"];
         put?: never;
         post?: never;
@@ -4548,6 +4551,22 @@ export interface components {
             action: components["schemas"]["ActionEnum"];
             note?: string;
         };
+        TypingDay: {
+            /** Format: date */
+            date: string;
+            minutes: number;
+            sessions: number;
+            /**
+             * Format: decimal
+             * @description Best words per minute that day (lessons and tests)
+             */
+            best_wpm: string | null;
+            /**
+             * Format: decimal
+             * @description Average that day
+             */
+            accuracy: string | null;
+        };
         TypingLesson: {
             readonly id: number;
             level: components["schemas"]["TypingLessonLevelEnum"];
@@ -4578,6 +4597,12 @@ export interface components {
          * @enum {integer}
          */
         TypingLessonLevelEnum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+        TypingLevel: {
+            level: number;
+            label: string;
+            completed: number;
+            total: number;
+        };
         /**
          * @description * `free` - Free typing
          *     * `lesson` - Lesson
@@ -4669,6 +4694,9 @@ export interface components {
             lessons_total: number;
             /** @description The last 10 tests, newest first */
             recent_tests: components["schemas"]["TypingSession"][];
+            /** @description The last 14 days, oldest first (days without practice are zero) */
+            daily: components["schemas"]["TypingDay"][];
+            levels: components["schemas"]["TypingLevel"][];
         };
         TypingWordLookup: {
             match: components["schemas"]["TypingWordMatch"] | null;
