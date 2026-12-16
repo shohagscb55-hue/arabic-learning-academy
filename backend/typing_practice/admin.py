@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ArabicLetter, TypingLesson, TypingProgress, TypingSession
+from .models import ArabicLetter, TypingLesson, TypingLetterStat, TypingProgress, TypingSession
 
 
 @admin.register(ArabicLetter)
@@ -41,3 +41,10 @@ class TypingProgressAdmin(admin.ModelAdmin):
     list_display = ["user", "lesson", "completed", "best_speed", "best_accuracy", "attempts", "last_practiced_at"]
     list_filter = ["completed"]
     raw_id_fields = ["user", "lesson"]
+
+
+@admin.register(TypingLetterStat)
+class TypingLetterStatAdmin(admin.ModelAdmin):
+    list_display = ["user", "character", "attempts", "mistakes", "updated_at"]
+    search_fields = ["user__username", "character"]
+    raw_id_fields = ["user"]

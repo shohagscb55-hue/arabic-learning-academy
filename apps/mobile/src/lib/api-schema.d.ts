@@ -2258,9 +2258,10 @@ export interface components {
          *     * `listening` - listening
          *     * `speaking` - speaking
          *     * `revision` - revision
+         *     * `writing` - writing
          * @enum {string}
          */
-        ActivityCategoryEnum: "vocabulary" | "grammar" | "listening" | "speaking" | "revision";
+        ActivityCategoryEnum: "vocabulary" | "grammar" | "listening" | "speaking" | "revision" | "writing";
         ActivityRequest: {
             category: components["schemas"]["ActivityCategoryEnum"];
             /** Format: double */
@@ -2877,6 +2878,20 @@ export interface components {
             /** Format: int64 */
             order?: number;
         };
+        DifficultLetter: {
+            character: string;
+            /** @description Bengali name of the letter */
+            name_bn: string;
+            attempts: number;
+            mistakes: number;
+            /**
+             * Format: decimal
+             * @description percent of attempts typed wrong
+             */
+            error_rate: string;
+            /** @description What was typed most often instead, most common first */
+            typed_instead: string[];
+        };
         /**
          * @description * `none` - None
          *     * `basic` - Basic
@@ -3333,6 +3348,14 @@ export interface components {
             source_reference?: string;
             /** @description The textbook lesson this lesson refers to (from a verified table of contents). */
             toc_entry?: number | null;
+        };
+        LetterTallyRequest: {
+            attempts: number;
+            mistakes: number;
+            /** @description {character typed by mistake: count} */
+            typed_instead?: {
+                [key: string]: number;
+            };
         };
         /**
          * @description * `beginner` - Beginner
@@ -4670,6 +4693,10 @@ export interface components {
             /** @default false */
             finished: boolean;
             test_minutes?: number | null;
+            /** @description Lessons and tests: per expected letter, how often it was typed and how often wrongly */
+            letters?: {
+                [key: string]: components["schemas"]["LetterTallyRequest"];
+            };
         };
         TypingStats: {
             tests_taken: number;
@@ -4697,6 +4724,8 @@ export interface components {
             /** @description The last 14 days, oldest first (days without practice are zero) */
             daily: components["schemas"]["TypingDay"][];
             levels: components["schemas"]["TypingLevel"][];
+            /** @description Up to 5 letters with the highest error rate (at least 5 attempts and 2 mistakes) */
+            difficult_letters: components["schemas"]["DifficultLetter"][];
         };
         TypingWordLookup: {
             match: components["schemas"]["TypingWordMatch"] | null;

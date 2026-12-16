@@ -57,6 +57,10 @@ export default function RootLayout() {
             <Stack.Screen name="practice/[id]" options={{ title: "অনুশীলন" }} />
             <Stack.Screen name="ai/index" options={{ title: "AI শিক্ষক" }} />
             <Stack.Screen name="ai/[id]" options={{ title: "AI শিক্ষক" }} />
+            <Stack.Screen name="typing/index" options={{ title: "আরবি টাইপিং" }} />
+            <Stack.Screen name="typing/lesson/[id]" options={{ title: "টাইপিং পাঠ" }} />
+            <Stack.Screen name="typing/test" options={{ title: "টাইপিং টেস্ট" }} />
+            <Stack.Screen name="typing/free" options={{ title: "মুক্ত লেখা" }} />
           </Stack>
         </UpdateGate>
       </AuthProvider>

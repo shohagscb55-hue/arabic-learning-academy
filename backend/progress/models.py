@@ -33,10 +33,10 @@ class LearningProgress(TimeStampedModel):
 
 
 class DailyGoal(TimeStampedModel):
-    """One row per learner per day. Default plan: 10+10+10+10+5 minutes."""
+    """One row per learner per day. Default plan: 10+10+10+10+5+5 minutes ("writing" = Arabic typing)."""
 
-    CATEGORIES = ("vocabulary", "grammar", "listening", "speaking", "revision")
-    DEFAULT_TARGETS = {"vocabulary": 10, "grammar": 10, "listening": 10, "speaking": 10, "revision": 5}
+    CATEGORIES = ("vocabulary", "grammar", "listening", "speaking", "revision", "writing")
+    DEFAULT_TARGETS = {"vocabulary": 10, "grammar": 10, "listening": 10, "speaking": 10, "revision": 5, "writing": 5}
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="daily_goals")
     date = models.DateField(default=today)

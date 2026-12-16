@@ -112,3 +112,21 @@ test("timed-test text is long enough, shuffled from the lesson items", async () 
   assert.equal(buildTestText([], 100), "");
   assert.deepEqual(testScore("باب بيت", "باب بت"), { correct: 5, typed: 6 });
 });
+
+test("letter mistakes are counted per expected letter, only after a correct prefix", async () => {
+  const { tallyLetters, keyLabel } = await import("../src/lib/typing.ts");
+  const t = {};
+  tallyLetters(t, "قلم", "", "ق");
+  tallyLetters(t, "قلم", "ق", "قك"); // ل typed as ك
+  tallyLetters(t, "قلم", "قك", "قكم"); // after the mistake: not judged
+  tallyLetters(t, "قلم", "قكم", "ق"); // backspace
+  tallyLetters(t, "قلم", "ق", "قلم"); // two right letters at once
+  assert.deepEqual(t["ق"], { attempts: 1, mistakes: 0, typed_instead: {} });
+  assert.deepEqual(t["ل"], { attempts: 2, mistakes: 1, typed_instead: { "ك": 1 } });
+  assert.deepEqual(t["م"], { attempts: 1, mistakes: 0, typed_instead: {} });
+  const s = {};
+  tallyLetters(s, "ب ت", "ب", "بت"); // a letter where a space was expected: spaces are not letters
+  assert.deepEqual(s, {});
+  assert.equal(keyLabel("ق"), "R");
+  assert.equal(keyLabel("أ"), "Shift + H");
+});

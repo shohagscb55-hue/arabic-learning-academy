@@ -9,6 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { useApi } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { bnNum } from "@/lib/labels";
+import { keyLabel } from "@/lib/typing";
 import { cn } from "@/lib/utils";
 
 type Stats = components["schemas"]["TypingStats"];
@@ -95,6 +96,46 @@ function DayBars({ days, value, label, format, tone }: {
   );
 }
 
+/** The letters typed wrong most often (from lessons and tests), with what was typed instead and where the key is. */
+export function DifficultLetters({ letters }: { letters: Stats["difficult_letters"] }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">যে অক্ষরগুলোতে বেশি ভুল হয়</p>
+      {letters.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          এখনো যথেষ্ট তথ্য নেই — পাঠ আর টেস্ট দিতে থাকুন। কোনো অক্ষর অন্তত ৫ বার লেখার পর তাতে ২ বা বেশি ভুল হলে এখানে দেখাবে।
+        </p>
+      ) : (
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {letters.map((l) => {
+            const key = keyLabel(l.character);
+            return (
+              <div key={l.character} className="flex items-center gap-3 rounded-lg border p-3">
+                <span lang="ar" className="arabic flex size-14 shrink-0 items-center justify-center rounded-xl bg-red-50 text-4xl text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                  {l.character}
+                </span>
+                <div className="min-w-0 space-y-0.5 text-sm">
+                  <p className="font-medium">{l.name_bn} — {bnNum(Number(l.error_rate).toFixed(0))}% ভুল</p>
+                  <p className="text-xs text-muted-foreground">{bnNum(l.attempts)} বারের মধ্যে {bnNum(l.mistakes)} বার ভুল</p>
+                  {l.typed_instead.length > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      ভুল করে লেখেন:{" "}
+                      {l.typed_instead.map((c) => (
+                        <span key={c} lang="ar" className="arabic mx-0.5 text-base">{c === " " ? "স্পেস" : c}</span>
+                      ))}
+                    </p>
+                  )}
+                  {key && <p className="text-xs text-muted-foreground">কিবোর্ডে: <kbd className="rounded border px-1">{key}</kbd></p>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Full typing section for the progress page. */
 export function TypingProgressSection() {
   const { data: s } = useApi<Stats>("typing/stats/");
@@ -128,6 +169,8 @@ export function TypingProgressSection() {
             <p className="text-xs text-muted-foreground">
               গতি = প্রতি মিনিটে সঠিক অক্ষর ÷ ৫ (৫টি অক্ষর = ১ শব্দ)। পাঠ আর টেস্ট দুটোই ধরা হয়েছে।
             </p>
+
+            <DifficultLetters letters={s.difficult_letters} />
 
             <div className="space-y-2">
               <p className="text-sm font-medium">স্তর অনুযায়ী পাঠ</p>

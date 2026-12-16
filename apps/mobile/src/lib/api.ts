@@ -32,7 +32,7 @@ export class ApiError extends Error {
 export type Result<T> = { data: T; offline: boolean };
 
 /** Content that is safe and useful to keep for offline study. */
-const CACHEABLE = /^(courses\/|lessons\/\d+\/|saudi\/expressions\/|culture\/topics\/|vocabulary\/saved\/|progress\/dashboard\/)/;
+const CACHEABLE = /^(courses\/|lessons\/\d+\/|saudi\/expressions\/|culture\/topics\/|vocabulary\/saved\/|progress\/dashboard\/|typing\/(letters|lessons)\/)/;
 
 let onSignedOut: (() => void) | null = null;
 export function setSignedOutHandler(fn: () => void) {

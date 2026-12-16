@@ -16,7 +16,8 @@ import type { components } from "@/lib/api-schema";
 import { bnNum } from "@/lib/labels";
 import { LetterAudio } from "@/lib/letter-audio";
 import {
-  classify, compareUnits, isCharacterKey, keyForChar, lessonUnits, lessonWords, mapPhysicalKey, newMistakes,
+  classify, compareUnits, isCharacterKey, keyForChar, lessonUnits, lessonWords, mapPhysicalKey, newMistakes, tallyLetters,
+  type LetterTally,
 } from "@/lib/typing";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +66,7 @@ export function LessonPractice({ id }: { id: string }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const prevRaw = useRef("");
   const startedIso = useRef<string | null>(null);
+  const tally = useRef<Record<string, LetterTally>>({}); // which letters went wrong, sent with the result
   const saving = useRef(false); // the result is saved once, even if more keys arrive while it is being sent
 
   const strict = lesson?.strict ?? false;
@@ -100,6 +102,7 @@ export function LessonPractice({ id }: { id: string }) {
     setSaveError(null);
     startedIso.current = null;
     saving.current = false;
+    tally.current = {};
     requestAnimationFrame(() => box.current?.focus());
   }, []);
 
@@ -112,7 +115,7 @@ export function LessonPractice({ id }: { id: string }) {
       const saved = await post<Session>("typing/sessions/", {
         mode: "lesson", lesson: lesson.id, started_at: startedIso.current, duration_seconds: seconds,
         total_characters: target.length, correct_characters: target.length, incorrect_characters: errors,
-        finished: true,
+        finished: true, letters: tally.current,
       });
       setResult(saved);
       void mutate();
@@ -129,6 +132,7 @@ export function LessonPractice({ id }: { id: string }) {
     setRaw(value);
     const units = lessonUnits(value, strict, true);
     const errors = mistakes + newMistakes(target, typed, units);
+    tallyLetters(tally.current, target, typed, units);
     setMistakes(errors);
     setTyped(units);
     // The first input starts the clock (it can also finish a short lesson at once, e.g. a phone's word suggestion).

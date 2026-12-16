@@ -249,3 +249,44 @@ export function testScore(target: string, typed: string): { correct: number; typ
   const states = compareUnits(target, typed.trimEnd());
   return { correct: states.filter((s) => s === "correct").length, typed: Math.min(typed.trimEnd().length, target.length) };
 }
+
+// ------------------------------------------------------------------------------------------ letter mistakes
+export interface LetterTally {
+  attempts: number;
+  mistakes: number;
+  typed_instead: Record<string, number>;
+}
+
+/**
+ * Count which target letters were typed right or wrong by one edit. Only characters typed right after a correct
+ * prefix are judged: once the text is off by one, the following letters would be "wrong" only because of the shift.
+ * Spaces and harakat in the target are not letters and are not counted.
+ */
+export function tallyLetters(tally: Record<string, LetterTally>, target: string, prev: string, next: string): void {
+  if (next.length <= prev.length || !next.startsWith(prev)) return;
+  let i = 0;
+  while (i < prev.length && prev[i] === target[i]) i++;
+  if (i < prev.length) return; // an earlier mistake is still there
+  for (; i < next.length && i < target.length; i++) {
+    const expected = target[i];
+    const typed = next[i];
+    if (ARABIC_LETTER.test(expected)) {
+      const t = (tally[expected] ??= { attempts: 0, mistakes: 0, typed_instead: {} });
+      t.attempts++;
+      if (typed !== expected) {
+        t.mistakes++;
+        const key = /\s/.test(typed) ? " " : typed;
+        t.typed_instead[key] = (t.typed_instead[key] ?? 0) + 1;
+      }
+    }
+    if (typed !== expected) break; // the rest of this edit follows a mistake
+  }
+}
+
+/** "Shift + H"-style label of the key that types a character on the Arabic 101 keyboard, or null. */
+export function keyLabel(char: string): string | null {
+  const key = keyForChar(char);
+  if (!key) return null;
+  const latin = BY_CODE.get(key.code)?.latin ?? key.code;
+  return key.shift ? `Shift + ${latin}` : latin;
+}

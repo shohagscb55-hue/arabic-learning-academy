@@ -6906,6 +6906,7 @@ components:
       - listening
       - speaking
       - revision
+      - writing
       type: string
       description: |-
         * `vocabulary` - vocabulary
@@ -6913,6 +6914,7 @@ components:
         * `listening` - listening
         * `speaking` - speaking
         * `revision` - revision
+        * `writing` - writing
     ActivityRequest:
       type: object
       properties:
@@ -8621,6 +8623,35 @@ components:
       required:
       - slug
       - title_bn
+    DifficultLetter:
+      type: object
+      properties:
+        character:
+          type: string
+        name_bn:
+          type: string
+          description: Bengali name of the letter
+        attempts:
+          type: integer
+        mistakes:
+          type: integer
+        error_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          description: percent of attempts typed wrong
+        typed_instead:
+          type: array
+          items:
+            type: string
+          description: What was typed most often instead, most common first
+      required:
+      - attempts
+      - character
+      - error_rate
+      - mistakes
+      - name_bn
+      - typed_instead
     EnglishLevelEnum:
       enum:
       - none
@@ -9907,6 +9938,27 @@ components:
             table of contents).
       required:
       - chapter
+    LetterTallyRequest:
+      type: object
+      properties:
+        attempts:
+          type: integer
+          maximum: 50000
+          minimum: 0
+        mistakes:
+          type: integer
+          maximum: 50000
+          minimum: 0
+        typed_instead:
+          type: object
+          additionalProperties:
+            type: integer
+            maximum: 50000
+            minimum: 1
+          description: '{character typed by mistake: count}'
+      required:
+      - attempts
+      - mistakes
     LevelEnum:
       enum:
       - beginner
@@ -13031,6 +13083,12 @@ components:
           maximum: 10
           minimum: 1
           nullable: true
+        letters:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LetterTallyRequest'
+          description: 'Lessons and tests: per expected letter, how often it was typed
+            and how often wrongly'
       required:
       - correct_characters
       - duration_seconds
@@ -13087,10 +13145,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TypingLevel'
+        difficult_letters:
+          type: array
+          items:
+            $ref: '#/components/schemas/DifficultLetter'
+          description: Up to 5 letters with the highest error rate (at least 5 attempts
+            and 2 mistakes)
       required:
       - best_test_accuracy
       - best_test_wpm
       - daily
+      - difficult_letters
       - lessons_completed
       - lessons_total
       - levels

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import { ErrorState, LoadingState, PageHeader } from "@/components/states";
 import { TypingKeyboard } from "@/components/typing-keyboard";
 import { TypingStats } from "@/components/typing-stats";
+import { DifficultLetters } from "@/components/typing-progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -17,7 +18,7 @@ import { bnNum } from "@/lib/labels";
 import { LetterAudio } from "@/lib/letter-audio";
 import {
   buildTestText, classify, compareUnits, isCharacterKey, keyForChar, lessonUnits, lessonWords, mapPhysicalKey,
-  newMistakes, testItems, testScore,
+  newMistakes, tallyLetters, testItems, testScore, type LetterTally,
 } from "@/lib/typing";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,7 @@ export default function TypingTestPage() {
   const prevRaw = useRef("");
   const startedIso = useRef<string | null>(null);
   const finishing = useRef(false);
+  const tally = useRef<Record<string, LetterTally>>({}); // which letters went wrong, sent with the result
 
   const items = useMemo(() => testItems(lessons ?? [], kind), [lessons, kind]);
   const target = useMemo(() => lessonUnits(text ?? "", false), [text]);
@@ -89,6 +91,7 @@ export default function TypingTestPage() {
       const saved = await post<Session>("typing/sessions/", {
         mode: "test", test_minutes: minutes, started_at: startedIso.current, duration_seconds: Math.max(1, seconds),
         total_characters: total, correct_characters: correct, incorrect_characters: errors, finished: true,
+        letters: tally.current,
       });
       setResult(saved);
       void reloadStats();
@@ -135,6 +138,7 @@ export default function TypingTestPage() {
     setSaveError(null);
     setPending(null);
     finishing.current = false;
+    tally.current = {};
     startedIso.current = null;
     requestAnimationFrame(() => box.current?.focus());
   };
@@ -146,6 +150,7 @@ export default function TypingTestPage() {
     setRaw(value);
     const units = lessonUnits(value, false, true);
     setMistakes((m) => m + newMistakes(target, typed, units));
+    tallyLetters(tally.current, target, typed, units);
     setTyped(units);
     if (!startedAt && units) {
       const at = Date.now();
@@ -362,6 +367,7 @@ function History({ stats }: { stats: Stats }) {
             </div>
           ))}
         </div>
+        <DifficultLetters letters={stats.difficult_letters} />
         <p className="text-xs text-muted-foreground">গতি = প্রতি মিনিটে সঠিক অক্ষর ÷ ৫ (৫টি অক্ষর = ১ শব্দ)। নির্ভুলতা = সঠিক ÷ (সঠিক + ভুল চাপ)।</p>
         {stats.recent_tests.length > 0 ? (
           <div className="overflow-x-auto">

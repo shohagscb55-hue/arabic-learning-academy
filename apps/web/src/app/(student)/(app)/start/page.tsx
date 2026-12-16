@@ -32,6 +32,7 @@ const DAILY = [
   ["১০ মিনিট", "শোনা", "শোনার অনুশীলন বা ভিডিও"],
   ["১০ মিনিট", "বলা", "সৌদি বাক্য জোরে বলা ও AI শিক্ষক"],
   ["৫ মিনিট", "রিভিশন", "সংরক্ষিত শব্দ রিভিশন"],
+  ["৫ মিনিট", "লেখা", "আরবি টাইপিং পাঠ বা টেস্ট"],
 ];
 
 export default function StartPage() {
@@ -79,8 +80,8 @@ export default function StartPage() {
 
       <Card>
         <CardContent className="space-y-3">
-          <h2 className="text-lg font-bold">প্রতিদিনের ৪৫ মিনিটের রুটিন</h2>
-          <div className="grid gap-2 sm:grid-cols-5">
+          <h2 className="text-lg font-bold">প্রতিদিনের ৫০ মিনিটের রুটিন</h2>
+          <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {DAILY.map(([min, title, desc]) => (
               <div key={title} className="rounded-lg bg-muted/60 p-3">
                 <p className="text-sm font-bold text-emerald">{min}</p>

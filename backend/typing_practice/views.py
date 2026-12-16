@@ -13,10 +13,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.exceptions import error_response
+from progress.services import record_activity
 from core.schema import errors
 
 from .lookup import lookup
-from .models import ArabicLetter, TypingLesson, TypingProgress, TypingSession
+from .models import ArabicLetter, TypingLesson, TypingLetterStat, TypingProgress, TypingSession
 from .serializers import (ArabicLetterSerializer, TypingLessonSerializer, TypingProgressSerializer,
                           TypingSessionCreateSerializer, TypingSessionSerializer, TypingStatsSerializer)
 
@@ -110,7 +111,41 @@ def record_session(user, data) -> TypingSession:
             progress.completed = progress.completed or (session.finished and session.accuracy >= PASS_ACCURACY)
             progress.last_practiced_at = timezone.now()
             progress.save()
+        if data.get("letters"):
+            add_letter_tallies(user, data["letters"])
+        # Typing time counts towards today's goal ("writing"); record_activity also keeps the streak.
+        record_activity(user, category="writing", minutes=data["duration_seconds"] / 60)
     return session
+
+
+def add_letter_tallies(user, letters: dict) -> None:
+    stats = {s.character: s for s in TypingLetterStat.objects.select_for_update()
+             .filter(user=user, character__in=list(letters))}
+    for char, tally in letters.items():
+        stat = stats.get(char) or TypingLetterStat(user=user, character=char)
+        stat.attempts += tally["attempts"]
+        stat.mistakes += tally["mistakes"]
+        instead = dict(stat.typed_instead)
+        for typed, n in (tally.get("typed_instead") or {}).items():
+            instead[typed] = instead.get(typed, 0) + n
+        stat.typed_instead = dict(sorted(instead.items(), key=lambda kv: -kv[1])[:10])
+        stat.save()
+
+
+DIFFICULT_MIN_ATTEMPTS = 5
+DIFFICULT_MIN_MISTAKES = 2
+
+
+def difficult_letters(user, limit=5) -> list[dict]:
+    names = dict(ArabicLetter.objects.values_list("character", "bengali_pronunciation"))
+    rows = []
+    for s in TypingLetterStat.objects.filter(user=user, attempts__gte=DIFFICULT_MIN_ATTEMPTS,
+                                             mistakes__gte=DIFFICULT_MIN_MISTAKES):
+        rows.append({"character": s.character, "name_bn": names.get(s.character, ""), "attempts": s.attempts,
+                     "mistakes": s.mistakes, "error_rate": _one(s.mistakes * 100 / s.attempts),
+                     "typed_instead": [k for k, _ in sorted(s.typed_instead.items(), key=lambda kv: -kv[1])[:2]]})
+    rows.sort(key=lambda r: (-r["error_rate"], -r["mistakes"]))
+    return rows[:limit]
 
 
 @extend_schema(tags=["typing"])
@@ -178,6 +213,7 @@ class StatsView(APIView):
                                                                lesson__in=lessons).count(),
             "lessons_total": lessons.count(), "recent_tests": recent,
             "daily": self.daily(mine), "levels": self.levels(request.user, lessons),
+            "difficult_letters": difficult_letters(request.user),
         }).data)
 
     @staticmethod

@@ -71,3 +71,19 @@ class TimedTestAndStatsTests(ApiTestCase):
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(reverse("typing-stats")).status_code, 401)
         self.assertEqual(TypingSession.objects.count(), 1)
+
+
+class DailyGoalTests(ApiTestCase):
+    def test_typing_time_counts_as_writing_in_todays_goal(self):
+        from progress.services import get_today_goal
+        self.login()
+        res = self.client.post(reverse("typing-sessions"), {
+            "mode": "test", "test_minutes": 2, "duration_seconds": 120, "total_characters": 100,
+            "correct_characters": 100, "incorrect_characters": 0, "finished": True}, format="json")
+        self.assertEqual(res.status_code, 201)
+        goal = get_today_goal(self.user)
+        self.assertEqual(goal.targets["writing"], 5)
+        self.assertEqual(goal.minutes_done["writing"], 2)
+        self.assertEqual(goal.total_target, 50)
+        self.assertEqual(goal.percent, 4)  # 2 of 50 minutes
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)

@@ -13,7 +13,7 @@ jest.mock("expo-secure-store", () => {
 });
 
 jest.mock("expo-audio", () => ({
-  createAudioPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), remove: jest.fn(), setPlaybackRate: jest.fn() })),
+  createAudioPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), remove: jest.fn(), setPlaybackRate: jest.fn(), seekTo: jest.fn(async () => undefined) })),
 }));
 
 jest.mock("expo-speech", () => ({

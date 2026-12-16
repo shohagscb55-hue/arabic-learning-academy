@@ -138,3 +138,18 @@ class TypingProgress(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "lesson"], name="uniq_typing_progress")]
+
+
+class TypingLetterStat(models.Model):
+    """Per learner and letter: how often it had to be typed in lessons and tests, how often it went wrong, and
+    what was typed instead (e.g. ك for ق). Updated from every saved session."""
+
+    user = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="typing_letter_stats")
+    character = models.CharField(max_length=4)
+    attempts = models.PositiveIntegerField(default=0)
+    mistakes = models.PositiveIntegerField(default=0)
+    typed_instead = models.JSONField(default=dict, blank=True, help_text="{character typed by mistake: count}")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "character"], name="uniq_typing_letter_stat")]

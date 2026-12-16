@@ -1,7 +1,11 @@
 # Arabic typing practice
 
-Pages: `/typing` (free typing), `/typing/lessons` (8-level course), `/typing/lessons/{id}`, `/typing/test`
-(timed test). Typing progress also shows on `/dashboard` and `/progress`. Backend app: `backend/typing_practice`
+Website pages: `/typing` (free typing), `/typing/lessons` (8-level course), `/typing/lessons/{id}`, `/typing/test`
+(timed test). Typing progress also shows on `/dashboard` and `/progress`.
+
+Android app: More → "আরবি টাইপিং" (`apps/mobile/src/app/typing/`: home with progress and lessons, lesson, test,
+free typing). Phones without an Arabic keyboard can switch on the app's own on-screen Arabic keyboard. The app's
+`src/lib/typing.ts` is a copy of the website's; a test fails if the two differ. Backend app: `backend/typing_practice`
 (named so because `typing` would shadow Python's standard library).
 
 ## What happens when a key is pressed
@@ -42,6 +46,16 @@ Computed on the server from the numbers the page sends; numbers the client sends
 - Rejected: more correct than total, faster than 900 characters per minute, sessions longer than 3 hours, and tests
   longer than their length.
 
+## Daily goal and letter mistakes
+
+- Every saved session adds its minutes to today's goal under **writing** ("লেখা (টাইপিং)", target 5 minutes;
+  the default daily plan is 50 minutes). It also keeps the learning streak.
+- Lessons and tests send, per expected letter, how often it was typed and how often wrongly, and what was typed
+  instead (`letters` in `POST typing/sessions/`). A letter is judged only when everything before it is right,
+  so a missed letter does not make the following letters count as mistakes. Totals are kept in
+  `TypingLetterStat`; `typing/stats/` lists the 5 letters with the highest error rate (at least 5 attempts and
+  2 mistakes).
+
 ## API (`/api/v1/`)
 
 | | |
@@ -51,7 +65,7 @@ Computed on the server from the numbers the page sends; numbers the client sends
 | `GET typing/lessons/`, `typing/lessons/{id}/` | the course, with the learner's progress (public, progress when signed in) |
 | `GET/POST typing/sessions/` | the learner's sessions; POST saves a finished lesson, test or free typing |
 | `GET typing/progress/` | best result per lesson |
-| `GET typing/stats/` | best/recent test results, practice time, last 14 days, completion per level |
+| `GET typing/stats/` | best/recent test results, practice time, last 14 days, completion per level, hardest letters |
 
 ## Audio files
 
@@ -67,7 +81,7 @@ for all, cached by the browser for 7 days); lesson audio 2.8 MB in total.
 
 ## Known limitations
 
-- Per-letter mistake statistics ("which letters do I get wrong") are not stored.
-- Typing time does not count towards the daily goal or the monthly report minutes.
-- No leaderboard. The mobile app has no typing screens yet.
+- No leaderboard.
+- In the app, a finished word is spoken by the stored recording or the phone's own voice (the website also uses
+  the free server voice).
 - The pronunciation of the generated audio comes from a small model; teachers should listen and report mistakes.

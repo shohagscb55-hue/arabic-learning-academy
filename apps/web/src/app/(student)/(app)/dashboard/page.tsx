@@ -62,7 +62,7 @@ export default function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle>আজকের পরিকল্পনা (৪৫ মিনিট)</CardTitle>
+            <CardTitle>আজকের পরিকল্পনা ({bnNum(Object.values(today.targets).reduce((a, b) => a + b, 0))} মিনিট)</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {Object.entries(today.targets).map(([cat, target]) => {

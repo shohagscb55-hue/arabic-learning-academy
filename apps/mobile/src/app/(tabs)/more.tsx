@@ -40,6 +40,11 @@ export default function MoreScreen() {
         <Button title="AI শিক্ষক খুলুন" variant="accent" onPress={() => router.push("/ai")} />
       </Card>
       <Card>
+        <H level={2}>আরবি টাইপিং</H>
+        <T muted>আরবি লেখা শিখুন — প্রতিটি অক্ষর চাপলেই তার নাম শুনবেন। ৮ স্তরের পাঠ, টেস্ট আর অগ্রগতি।</T>
+        <Button title="টাইপিং খুলুন" variant="accent" onPress={() => router.push("/typing")} testID="open-typing" />
+      </Card>
+      <Card>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <T bold>পড়ার রিমাইন্ডার</T>
           <Switch value={reminders} onValueChange={toggleReminders} trackColor={{ true: t.accent }} accessibilityLabel="পড়ার রিমাইন্ডার" />

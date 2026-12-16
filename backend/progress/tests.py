@@ -24,7 +24,8 @@ class ProgressApiTests(ApiTestCase):
         r = self.client.get("/api/v1/progress/dashboard/")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data["today"]["targets"],
-                         {"vocabulary": 10, "grammar": 10, "listening": 10, "speaking": 10, "revision": 5})
+                         {"vocabulary": 10, "grammar": 10, "listening": 10, "speaking": 10, "revision": 5,
+                          "writing": 5})
         self.assertEqual(r.data["next_lesson"]["id"], self.lesson.id)
         self.assertEqual(len(r.data["week"]), 7)
 
@@ -32,7 +33,7 @@ class ProgressApiTests(ApiTestCase):
         self.login()
         r = self.client.post("/api/v1/progress/activity/", {"category": "listening", "minutes": 10}, format="json")
         self.assertEqual(r.data["minutes_done"]["listening"], 10)
-        self.assertEqual(r.data["percent"], round(100 * 10 / 45))
+        self.assertEqual(r.data["percent"], round(100 * 10 / 50))
         self.assertEqual(self.client.post("/api/v1/progress/activity/", {"category": "dancing", "minutes": 5},
                                           format="json").status_code, 400)
         self.assertEqual(self.client.post("/api/v1/progress/activity/", {"category": "speaking", "minutes": 999},

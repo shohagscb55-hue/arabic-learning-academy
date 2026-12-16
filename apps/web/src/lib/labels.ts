@@ -4,6 +4,7 @@ export const CATEGORY_BN: Record<string, string> = {
   listening: "শোনা",
   speaking: "বলা",
   revision: "রিভিশন",
+  writing: "লেখা (টাইপিং)",
 };
 
 export const LEVEL_BN: Record<string, string> = {
