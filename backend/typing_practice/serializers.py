@@ -74,6 +74,12 @@ class TypingSessionCreateSerializer(serializers.Serializer):
     def validate(self, data):
         if data["mode"] == TypingSession.Mode.LESSON and not data.get("lesson"):
             raise serializers.ValidationError({"lesson": "A lesson session needs a lesson."})
+        if data["mode"] == TypingSession.Mode.TEST:
+            if not data.get("test_minutes"):
+                raise serializers.ValidationError({"test_minutes": "A timed test needs its length in minutes."})
+            if data["duration_seconds"] > data["test_minutes"] * 60 + 10:
+                raise serializers.ValidationError({"duration_seconds": "Longer than the test."})
+            data["lesson"] = None
         if data["correct_characters"] > data["total_characters"]:
             raise serializers.ValidationError({"correct_characters": "Cannot exceed total_characters."})
         if data["correct_characters"] / (data["duration_seconds"] / 60) > MAX_CPM:
@@ -88,3 +94,18 @@ class TypingSessionSerializer(serializers.ModelSerializer):
                   "correct_characters", "incorrect_characters", "words_per_minute", "characters_per_minute",
                   "accuracy", "finished", "test_minutes"]
         extra_kwargs = {"words_per_minute": {"help_text": "(correct characters ÷ 5) per minute"}}
+
+
+class TypingStatsSerializer(serializers.Serializer):
+    tests_taken = serializers.IntegerField()
+    best_test_wpm = serializers.DecimalField(max_digits=6, decimal_places=1, allow_null=True,
+                                             help_text="Best words per minute in a timed test (5 characters = 1 word)")
+    best_test_accuracy = serializers.DecimalField(max_digits=5, decimal_places=1, allow_null=True)
+    recent_test_wpm = serializers.DecimalField(max_digits=6, decimal_places=1, allow_null=True,
+                                               help_text="Average of the last 10 tests")
+    recent_test_accuracy = serializers.DecimalField(max_digits=5, decimal_places=1, allow_null=True)
+    sessions = serializers.IntegerField(help_text="All saved practices: lessons, tests and free typing")
+    practice_minutes = serializers.IntegerField()
+    lessons_completed = serializers.IntegerField()
+    lessons_total = serializers.IntegerField()
+    recent_tests = TypingSessionSerializer(many=True, help_text="The last 10 tests, newest first")

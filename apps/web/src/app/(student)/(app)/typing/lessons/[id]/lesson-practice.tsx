@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 
 import { ErrorState, LoadingState, PageHeader } from "@/components/states";
 import { TypingKeyboard } from "@/components/typing-keyboard";
+import { TypingStats } from "@/components/typing-stats";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -236,7 +237,7 @@ export function LessonPractice({ id }: { id: string }) {
             <p className="bengali text-lg font-semibold">
               {Number(result.accuracy) >= 90 ? "অভিনন্দন! পাঠটি শেষ হয়েছে ✓" : "পাঠ শেষ — আরও নির্ভুল হলে ✓ পাবেন (৯০% দরকার)"}
             </p>
-            <Stats wpm={Number(result.words_per_minute)} cpm={Number(result.characters_per_minute)}
+            <TypingStats wpm={Number(result.words_per_minute)} cpm={Number(result.characters_per_minute)}
                    accuracy={Number(result.accuracy)} seconds={result.duration_seconds} mistakes={result.incorrect_characters} />
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" onClick={reset}><RotateCcw /> আবার করুন</Button>
@@ -314,28 +315,6 @@ export function LessonPractice({ id }: { id: string }) {
           </CardContent>
         </Card>
       )}
-    </div>
-  );
-}
-
-function Stats({ wpm, cpm, accuracy, seconds, mistakes }: {
-  wpm: number; cpm: number; accuracy: number; seconds: number; mistakes: number;
-}) {
-  const items = [
-    [bnNum(wpm.toFixed(1)), "শব্দ/মিনিট", "৫টি অক্ষর = ১ শব্দ ধরে হিসাব"],
-    [bnNum(cpm.toFixed(0)), "অক্ষর/মিনিট", "সঠিক অক্ষর"],
-    [`${bnNum(accuracy.toFixed(1))}%`, "নির্ভুলতা", `ভুল চাপ: ${bnNum(mistakes)}টি`],
-    [`${bnNum(Math.floor(seconds / 60))}:${bnNum(String(seconds % 60).padStart(2, "0"))}`, "সময়", "মিনিট:সেকেন্ড"],
-  ];
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {items.map(([value, label, note]) => (
-        <div key={label} className="rounded-lg border p-3 text-center">
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="bengali text-sm">{label}</p>
-          <p className="bengali text-xs text-muted-foreground">{note}</p>
-        </div>
-      ))}
     </div>
   );
 }

@@ -5440,6 +5440,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Error (see `error.code`)
+  /api/v1/typing/stats/:
+    get:
+      operationId: typing_stats_retrieve
+      description: 'The learner''s typing summary: best and recent timed-test results,
+        practice time, lessons completed.'
+      tags:
+      - typing
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TypingStats'
+          description: ''
   /api/v1/typing/words/lookup/:
     get:
       operationId: typing_words_lookup_retrieve
@@ -12770,7 +12786,8 @@ components:
           type: string
         strict:
           type: boolean
-          description: Harakat (tashkeel) must be typed too; otherwise they are ignored.
+          description: Harakat and punctuation must be typed too; otherwise they are
+            ignored.
         audio_url:
           type: string
           nullable: true
@@ -12975,6 +12992,58 @@ components:
       - incorrect_characters
       - mode
       - total_characters
+    TypingStats:
+      type: object
+      properties:
+        tests_taken:
+          type: integer
+        best_test_wpm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          nullable: true
+          description: Best words per minute in a timed test (5 characters = 1 word)
+        best_test_accuracy:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+        recent_test_wpm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          nullable: true
+          description: Average of the last 10 tests
+        recent_test_accuracy:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+        sessions:
+          type: integer
+          description: 'All saved practices: lessons, tests and free typing'
+        practice_minutes:
+          type: integer
+        lessons_completed:
+          type: integer
+        lessons_total:
+          type: integer
+        recent_tests:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypingSession'
+          description: The last 10 tests, newest first
+      required:
+      - best_test_accuracy
+      - best_test_wpm
+      - lessons_completed
+      - lessons_total
+      - practice_minutes
+      - recent_test_accuracy
+      - recent_test_wpm
+      - recent_tests
+      - sessions
+      - tests_taken
     TypingWordLookup:
       type: object
       properties:

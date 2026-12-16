@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, Keyboard } from "lucide-react";
+import { CheckCircle2, Circle, Keyboard, Timer } from "lucide-react";
 import Link from "next/link";
 
 import { ErrorState, LoadingState, PageHeader } from "@/components/states";
@@ -26,7 +26,12 @@ export default function TypingLessonsPage() {
         title="টাইপিং পাঠ"
         titleAr="دُرُوسُ الْكِتَابَةِ"
         description="৮টি স্তরে ধাপে ধাপে আরবি টাইপ শিখুন — বর্ণমালা থেকে পুরো বাক্য পর্যন্ত।"
-        actions={<Link href="/typing" className={buttonVariants({ variant: "outline" })}><Keyboard /> মুক্ত টাইপিং</Link>}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Link href="/typing/test" className={buttonVariants()}><Timer /> টাইপিং টেস্ট</Link>
+            <Link href="/typing" className={buttonVariants({ variant: "outline" })}><Keyboard /> মুক্ত টাইপিং</Link>
+          </div>
+        }
       />
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={() => mutate()} />}

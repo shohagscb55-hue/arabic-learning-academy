@@ -96,3 +96,19 @@ test("lesson words are coloured as whole words", async () => {
   assert.deepEqual(lessonWords(text, false, "من في لا").map((w) => w.state), ["correct", "correct", "correct"]);
   assert.equal(lessonWords("هَذَا كِتَابٌ.", false, "")[1].text, "كِتَابٌ.");
 });
+
+test("timed-test text is long enough, shuffled from the lesson items", async () => {
+  const { buildTestText, lessonUnits, testItems, testScore } = await import("../src/lib/typing.ts");
+  const lessons = [
+    { level: 3, target_text: "مِنْ فِي لَا" }, { level: 4, target_text: "بَاب بَيْت" },
+    { level: 6, target_text: "شُكْرًا" }, { level: 7, target_text: "هَذَا كِتَابٌ." }, { level: 1, target_text: "ا ب" },
+  ];
+  assert.deepEqual(testItems(lessons, "words"), ["مِنْ", "فِي", "لَا", "بَاب", "بَيْت"]);
+  assert.deepEqual(testItems(lessons, "sentences"), ["شُكْرًا", "هَذَا كِتَابٌ."]);
+  let seed = 1;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const text = buildTestText(testItems(lessons, "words"), 200, rnd);
+  assert.ok(lessonUnits(text, false).length >= 199);
+  assert.equal(buildTestText([], 100), "");
+  assert.deepEqual(testScore("باب بيت", "باب بت"), { correct: 5, typed: 6 });
+});

@@ -2,6 +2,7 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
+from django.db.models import Avg, Max, Sum
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import generics, permissions, serializers, status
@@ -14,7 +15,7 @@ from core.schema import errors
 from .lookup import lookup
 from .models import ArabicLetter, TypingLesson, TypingProgress, TypingSession
 from .serializers import (ArabicLetterSerializer, TypingLessonSerializer, TypingProgressSerializer,
-                          TypingSessionCreateSerializer, TypingSessionSerializer)
+                          TypingSessionCreateSerializer, TypingSessionSerializer, TypingStatsSerializer)
 
 PASS_ACCURACY = Decimal("90")  # a lesson counts as completed when finished with at least this accuracy
 
@@ -147,3 +148,29 @@ class ProgressListView(generics.ListAPIView):
         if getattr(self, "swagger_fake_view", False):
             return TypingProgress.objects.none()
         return TypingProgress.objects.filter(user=self.request.user).order_by("lesson__level", "lesson__order")
+
+
+def _one(value):
+    return None if value is None else Decimal(value).quantize(Decimal("0.1"), ROUND_HALF_UP)
+
+
+@extend_schema(tags=["typing"], responses=TypingStatsSerializer)
+class StatsView(APIView):
+    """The learner's typing summary: best and recent timed-test results, practice time, lessons completed."""
+
+    def get(self, request):
+        mine = TypingSession.objects.filter(user=request.user)
+        tests = mine.filter(mode=TypingSession.Mode.TEST)
+        best = tests.aggregate(wpm=Max("words_per_minute"), acc=Max("accuracy"))
+        recent = list(tests[:10])
+        last = TypingSession.objects.filter(pk__in=[t.pk for t in recent]).aggregate(
+            wpm=Avg("words_per_minute"), acc=Avg("accuracy"))
+        lessons = TypingLesson.objects.filter(is_active=True).exclude(target_text="")
+        return Response(TypingStatsSerializer({
+            "tests_taken": tests.count(), "best_test_wpm": _one(best["wpm"]), "best_test_accuracy": _one(best["acc"]),
+            "recent_test_wpm": _one(last["wpm"]), "recent_test_accuracy": _one(last["acc"]),
+            "sessions": mine.count(), "practice_minutes": round((mine.aggregate(s=Sum("duration_seconds"))["s"] or 0) / 60),
+            "lessons_completed": TypingProgress.objects.filter(user=request.user, completed=True,
+                                                               lesson__in=lessons).count(),
+            "lessons_total": lessons.count(), "recent_tests": recent,
+        }).data)

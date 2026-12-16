@@ -1,6 +1,6 @@
 "use client";
 
-import { GraduationCap, Info, Volume2 } from "lucide-react";
+import { GraduationCap, Info, Timer, Volume2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
@@ -270,9 +270,14 @@ export default function TypingPage() {
         titleAr="تَدْرِيبُ الْكِتَابَةِ"
         description="আরবিতে টাইপ করুন — প্রতিটি অক্ষর চাপার সাথে সাথে তার নাম, বাংলা উচ্চারণ আর শব্দ পাবেন।"
         actions={
-          <Link href="/typing/lessons" className={buttonVariants()}>
-            <GraduationCap /> ৮ স্তরের টাইপিং পাঠ
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/typing/lessons" className={buttonVariants()}>
+              <GraduationCap /> ৮ স্তরের টাইপিং পাঠ
+            </Link>
+            <Link href="/typing/test" className={buttonVariants({ variant: "outline" })}>
+              <Timer /> টাইপিং টেস্ট
+            </Link>
+          </div>
         }
       />
 

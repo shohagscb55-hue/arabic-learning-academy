@@ -1818,6 +1818,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/typing/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The learner's typing summary: best and recent timed-test results, practice time, lessons completed. */
+        get: operations["typing_stats_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/typing/words/lookup/": {
         parameters: {
             query?: never;
@@ -4543,7 +4560,7 @@ export interface components {
             bengali_pronunciation: string;
             bengali_meaning: string;
             instructions_bn: string;
-            /** @description Harakat (tashkeel) must be typed too; otherwise they are ignored. */
+            /** @description Harakat and punctuation must be typed too; otherwise they are ignored. */
             strict: boolean;
             /** @description The target text read by the server voice (Fusha) */
             readonly audio_url: string | null;
@@ -4628,6 +4645,30 @@ export interface components {
             /** @default false */
             finished: boolean;
             test_minutes?: number | null;
+        };
+        TypingStats: {
+            tests_taken: number;
+            /**
+             * Format: decimal
+             * @description Best words per minute in a timed test (5 characters = 1 word)
+             */
+            best_test_wpm: string | null;
+            /** Format: decimal */
+            best_test_accuracy: string | null;
+            /**
+             * Format: decimal
+             * @description Average of the last 10 tests
+             */
+            recent_test_wpm: string | null;
+            /** Format: decimal */
+            recent_test_accuracy: string | null;
+            /** @description All saved practices: lessons, tests and free typing */
+            sessions: number;
+            practice_minutes: number;
+            lessons_completed: number;
+            lessons_total: number;
+            /** @description The last 10 tests, newest first */
+            recent_tests: components["schemas"]["TypingSession"][];
         };
         TypingWordLookup: {
             match: components["schemas"]["TypingWordMatch"] | null;
@@ -9796,6 +9837,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    typing_stats_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypingStats"];
                 };
             };
         };

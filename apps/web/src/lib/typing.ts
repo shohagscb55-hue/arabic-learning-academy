@@ -211,3 +211,41 @@ export function lessonWords(text: string, strict: boolean, typed: string): { tex
     return { text: word, state };
   });
 }
+
+// ------------------------------------------------------------------------------------------ timed test
+/** Practice items for a timed test: single words from the word lessons, or whole phrases and sentences. */
+export function testItems(lessons: { level: number; target_text: string }[], kind: "words" | "sentences"): string[] {
+  const items = kind === "words"
+    ? lessons.filter((l) => l.level >= 3 && l.level <= 5).flatMap((l) => l.target_text.split(/\s+/))
+    : lessons.filter((l) => l.level >= 6 && l.level <= 7).map((l) => l.target_text.trim());
+  return [...new Set(items.filter(Boolean))];
+}
+
+/**
+ * A long shuffled text for a timed test: the items in random order, reshuffled and repeated until the text has at
+ * least `minUnits` typeable characters, so nobody runs out of text before the time is up.
+ */
+export function buildTestText(items: string[], minUnits: number, random: () => number = Math.random): string {
+  if (!items.length) return "";
+  const out: string[] = [];
+  let units = 0;
+  while (units < minUnits) {
+    const deck = [...items];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    if (out.length && deck[0] === out[out.length - 1] && deck.length > 1) deck.push(deck.shift()!); // no repeat
+    for (const item of deck) {
+      out.push(item);
+      units += lessonUnits(item, false).length + 1;
+    }
+  }
+  return out.join(" ");
+}
+
+/** Result of a test: correct characters in place, plus everything that was typed. */
+export function testScore(target: string, typed: string): { correct: number; typed: number } {
+  const states = compareUnits(target, typed.trimEnd());
+  return { correct: states.filter((s) => s === "correct").length, typed: Math.min(typed.trimEnd().length, target.length) };
+}
